@@ -1,0 +1,356 @@
+{
+  "batch": 171,
+  "tool": "built-in image_gen; direct pixel drawing for manifest hand jobs",
+  "parent": "79d07d073515828121b578e33145df67967d8f65",
+  "jobs": [
+    {
+      "id": "dcl_blood_wall_a",
+      "category": "props",
+      "tier": 3,
+      "canvas": [
+        64,
+        64
+      ],
+      "source": "ai",
+      "subject": "blood spray, flat on a wall",
+      "glow": false,
+      "note": "Sticks flat to a wall: seen straight on, centred, with clear magenta all round so no edge touches the canvas.",
+      "images": 1,
+      "tags": {
+        "role": "decal",
+        "zone": null,
+        "rooms": [],
+        "weight": 1,
+        "surface": "wall"
+      },
+      "jobs": [
+        {
+          "job": "dcl_blood_wall_a",
+          "state": null,
+          "frames": 1,
+          "type": "generate",
+          "files": [
+            "assets/sprites/props/dcl_blood_wall_a.png"
+          ],
+          "prompt": "blood spray, flat on a wall, retro pixel art decal for a 1990s boomer shooter, flat with no perspective, chunky hard-edged pixels, limited muted palette of dried-blood red, soot black and grime, solid flat magenta #FF00FF background",
+          "negative": "blurry, smooth gradients, anti-aliasing, soft edges, 3D render, photorealistic, painterly, high detail, text, letters, numbers, watermark, signature, logo, border, frame, drop shadow, cast shadow, perspective floor, cropped, cut off, multiple characters, duplicate, extra limbs"
+        }
+      ]
+    },
+    {
+      "id": "dcl_blood_wall_b",
+      "category": "props",
+      "tier": 3,
+      "canvas": [
+        64,
+        64
+      ],
+      "source": "ai",
+      "subject": "bloody handprint smear, flat on a wall",
+      "glow": false,
+      "note": "Sticks flat to a wall: seen straight on, centred, with clear magenta all round so no edge touches the canvas.",
+      "images": 1,
+      "tags": {
+        "role": "decal",
+        "zone": null,
+        "rooms": [],
+        "weight": 1,
+        "surface": "wall"
+      },
+      "jobs": [
+        {
+          "job": "dcl_blood_wall_b",
+          "state": null,
+          "frames": 1,
+          "type": "generate",
+          "files": [
+            "assets/sprites/props/dcl_blood_wall_b.png"
+          ],
+          "prompt": "bloody handprint smear, flat on a wall, retro pixel art decal for a 1990s boomer shooter, flat with no perspective, chunky hard-edged pixels, limited muted palette of dried-blood red, soot black and grime, solid flat magenta #FF00FF background",
+          "negative": "blurry, smooth gradients, anti-aliasing, soft edges, 3D render, photorealistic, painterly, high detail, text, letters, numbers, watermark, signature, logo, border, frame, drop shadow, cast shadow, perspective floor, cropped, cut off, multiple characters, duplicate, extra limbs"
+        }
+      ]
+    },
+    {
+      "id": "dcl_scorch",
+      "category": "props",
+      "tier": 3,
+      "canvas": [
+        64,
+        64
+      ],
+      "source": "ai",
+      "subject": "black scorch mark from an explosion, seen from directly above",
+      "glow": false,
+      "note": "Lies flat on the floor: seen from straight above, centred, with clear magenta all round so no edge touches the canvas. The game turns it to any angle.",
+      "images": 1,
+      "tags": {
+        "role": "decal",
+        "zone": null,
+        "rooms": [],
+        "weight": 1,
+        "surface": "floor"
+      },
+      "jobs": [
+        {
+          "job": "dcl_scorch",
+          "state": null,
+          "frames": 1,
+          "type": "generate",
+          "files": [
+            "assets/sprites/props/dcl_scorch.png"
+          ],
+          "prompt": "black scorch mark from an explosion, seen from directly above, retro pixel art decal for a 1990s boomer shooter, flat with no perspective, chunky hard-edged pixels, limited muted palette of dried-blood red, soot black and grime, solid flat magenta #FF00FF background",
+          "negative": "blurry, smooth gradients, anti-aliasing, soft edges, 3D render, photorealistic, painterly, high detail, text, letters, numbers, watermark, signature, logo, border, frame, drop shadow, cast shadow, perspective floor, cropped, cut off, multiple characters, duplicate, extra limbs"
+        }
+      ]
+    },
+    {
+      "id": "dcl_bullethole",
+      "category": "props",
+      "tier": 3,
+      "canvas": [
+        16,
+        16
+      ],
+      "source": "ai",
+      "subject": "single bullet hole with cracks",
+      "glow": false,
+      "note": "Sticks flat to a wall: seen straight on, centred, with clear magenta all round so no edge touches the canvas.",
+      "images": 1,
+      "tags": {
+        "role": "decal",
+        "zone": null,
+        "rooms": [],
+        "weight": 1,
+        "surface": "wall"
+      },
+      "jobs": [
+        {
+          "job": "dcl_bullethole",
+          "state": null,
+          "frames": 1,
+          "type": "generate",
+          "files": [
+            "assets/sprites/props/dcl_bullethole.png"
+          ],
+          "prompt": "single bullet hole with cracks, retro pixel art decal for a 1990s boomer shooter, flat with no perspective, chunky hard-edged pixels, limited muted palette of dried-blood red, soot black and grime, solid flat magenta #FF00FF background",
+          "negative": "blurry, smooth gradients, anti-aliasing, soft edges, 3D render, photorealistic, painterly, high detail, text, letters, numbers, watermark, signature, logo, border, frame, drop shadow, cast shadow, perspective floor, cropped, cut off, multiple characters, duplicate, extra limbs"
+        }
+      ]
+    },
+    {
+      "id": "dcl_puddle",
+      "category": "props",
+      "tier": 3,
+      "canvas": [
+        64,
+        64
+      ],
+      "source": "ai",
+      "subject": "dark water puddle seen from directly above",
+      "glow": false,
+      "note": "Lies flat on the floor: seen from straight above, centred, with clear magenta all round so no edge touches the canvas. The game turns it to any angle.",
+      "images": 1,
+      "tags": {
+        "role": "decal",
+        "zone": null,
+        "rooms": [],
+        "weight": 1,
+        "surface": "floor"
+      },
+      "jobs": [
+        {
+          "job": "dcl_puddle",
+          "state": null,
+          "frames": 1,
+          "type": "generate",
+          "files": [
+            "assets/sprites/props/dcl_puddle.png"
+          ],
+          "prompt": "dark water puddle seen from directly above, retro pixel art decal for a 1990s boomer shooter, flat with no perspective, chunky hard-edged pixels, limited muted palette of dried-blood red, soot black and grime, solid flat magenta #FF00FF background",
+          "negative": "blurry, smooth gradients, anti-aliasing, soft edges, 3D render, photorealistic, painterly, high detail, text, letters, numbers, watermark, signature, logo, border, frame, drop shadow, cast shadow, perspective floor, cropped, cut off, multiple characters, duplicate, extra limbs"
+        }
+      ]
+    },
+    {
+      "id": "fx_firebomb_fly",
+      "category": "fx",
+      "tier": 3,
+      "canvas": [
+        16,
+        16
+      ],
+      "source": "ai",
+      "subject": "spinning bottle firebomb with a burning rag",
+      "glow": true,
+      "images": 2,
+      "tags": {
+        "role": "fx",
+        "zone": null
+      },
+      "jobs": [
+        {
+          "job": "fx_firebomb_fly",
+          "state": null,
+          "frames": 2,
+          "type": "generate",
+          "files": [
+            "assets/sprites/fx/fx_firebomb_fly_f1.png",
+            "assets/sprites/fx/fx_firebomb_fly_f2.png"
+          ],
+          "prompt": "spinning bottle firebomb with a burning rag, visual effect sprite for a 1990s boomer-shooter first-person game, retro pixel art, centred in the frame, bold simple shapes, chunky hard-edged pixels, limited palette, solid flat magenta #FF00FF background, horizontal sprite sheet of 2 evenly spaced frames showing the effect from start to finish, the exact same effect at the same size and colours in every frame, frames do not overlap",
+          "negative": "blurry, smooth gradients, anti-aliasing, soft edges, 3D render, photorealistic, painterly, high detail, text, letters, numbers, watermark, signature, logo, border, frame, drop shadow, cast shadow, perspective floor, cropped, cut off, extra limbs, different characters, inconsistent frames, overlapping frames"
+        }
+      ]
+    },
+    {
+      "id": "fx_scream_ring",
+      "category": "fx",
+      "tier": 3,
+      "canvas": [
+        64,
+        64
+      ],
+      "source": "ai",
+      "subject": "expanding pale shockwave ring",
+      "glow": false,
+      "images": 4,
+      "tags": {
+        "role": "fx",
+        "zone": null
+      },
+      "jobs": [
+        {
+          "job": "fx_scream_ring",
+          "state": null,
+          "frames": 4,
+          "type": "generate",
+          "files": [
+            "assets/sprites/fx/fx_scream_ring_f1.png",
+            "assets/sprites/fx/fx_scream_ring_f2.png",
+            "assets/sprites/fx/fx_scream_ring_f3.png",
+            "assets/sprites/fx/fx_scream_ring_f4.png"
+          ],
+          "prompt": "expanding pale shockwave ring, visual effect sprite for a 1990s boomer-shooter first-person game, retro pixel art, centred in the frame, bold simple shapes, chunky hard-edged pixels, limited palette, solid flat magenta #FF00FF background, horizontal sprite sheet of 4 evenly spaced frames showing the effect from start to finish, the exact same effect at the same size and colours in every frame, frames do not overlap",
+          "negative": "blurry, smooth gradients, anti-aliasing, soft edges, 3D render, photorealistic, painterly, high detail, text, letters, numbers, watermark, signature, logo, border, frame, drop shadow, cast shadow, perspective floor, cropped, cut off, extra limbs, different characters, inconsistent frames, overlapping frames"
+        }
+      ]
+    },
+    {
+      "id": "fx_casing",
+      "category": "fx",
+      "tier": 3,
+      "canvas": [
+        16,
+        16
+      ],
+      "source": "hand",
+      "subject": "brass shell casing tumbling",
+      "glow": false,
+      "note": "Quicker to draw by hand in Aseprite than to generate at this size.",
+      "images": 2,
+      "tags": {
+        "role": "fx",
+        "zone": null
+      },
+      "jobs": [
+        {
+          "job": "fx_casing",
+          "state": null,
+          "frames": 2,
+          "type": "hand",
+          "files": [
+            "assets/sprites/fx/fx_casing_f1.png",
+            "assets/sprites/fx/fx_casing_f2.png"
+          ],
+          "instructions": "Draw by hand at 16 x 16: brass shell casing tumbling."
+        }
+      ]
+    },
+    {
+      "id": "fx_spawn_dirt",
+      "category": "fx",
+      "tier": 3,
+      "canvas": [
+        64,
+        64
+      ],
+      "source": "ai",
+      "subject": "burst of dirt and debris as a zombie claws up from the ground",
+      "glow": false,
+      "images": 4,
+      "tags": {
+        "role": "fx",
+        "zone": null
+      },
+      "jobs": [
+        {
+          "job": "fx_spawn_dirt",
+          "state": null,
+          "frames": 4,
+          "type": "generate",
+          "files": [
+            "assets/sprites/fx/fx_spawn_dirt_f1.png",
+            "assets/sprites/fx/fx_spawn_dirt_f2.png",
+            "assets/sprites/fx/fx_spawn_dirt_f3.png",
+            "assets/sprites/fx/fx_spawn_dirt_f4.png"
+          ],
+          "prompt": "burst of dirt and debris as a zombie claws up from the ground, visual effect sprite for a 1990s boomer-shooter first-person game, retro pixel art, centred in the frame, bold simple shapes, chunky hard-edged pixels, limited palette, solid flat magenta #FF00FF background, horizontal sprite sheet of 4 evenly spaced frames showing the effect from start to finish, the exact same effect at the same size and colours in every frame, frames do not overlap",
+          "negative": "blurry, smooth gradients, anti-aliasing, soft edges, 3D render, photorealistic, painterly, high detail, text, letters, numbers, watermark, signature, logo, border, frame, drop shadow, cast shadow, perspective floor, cropped, cut off, extra limbs, different characters, inconsistent frames, overlapping frames"
+        }
+      ]
+    },
+    {
+      "id": "fx_spark",
+      "category": "fx",
+      "tier": 3,
+      "canvas": [
+        16,
+        16
+      ],
+      "source": "hand",
+      "subject": "electrical spark crackle",
+      "glow": true,
+      "note": "Quicker to draw by hand in Aseprite than to generate at this size.",
+      "images": 3,
+      "tags": {
+        "role": "fx",
+        "zone": null
+      },
+      "jobs": [
+        {
+          "job": "fx_spark",
+          "state": null,
+          "frames": 3,
+          "type": "hand",
+          "files": [
+            "assets/sprites/fx/fx_spark_f1.png",
+            "assets/sprites/fx/fx_spark_f2.png",
+            "assets/sprites/fx/fx_spark_f3.png"
+          ],
+          "instructions": "Draw by hand at 16 x 16: electrical spark crackle."
+        }
+      ]
+    }
+  ],
+  "generationPrompts": {
+    "dcl_blood_wall_a": "Use case: stylized-concept\nAsset type: transparent pixel-art game asset for Wallrot.\nPrimary request: blood spray, flat on a wall, retro pixel art decal for a 1990s boomer shooter, flat with no perspective, chunky hard-edged pixels, limited muted palette of dried-blood red, soot black and grime, genuinely transparent background\nA flat asymmetric wall blood spray: dense dark-red patch near upper centre, short outward spatters, several narrow drips running DOWN under gravity. Not the radial floor splatter. No actual wall, wound, person or scene.\nStrict front-on wall view or direct overhead floor view as specified. Centred isolated stain with clear empty margin on EVERY edge, artwork within central80percent of squarecanvas. No edge contact. Bold chunky clusters, flat2-3 color steps, no smooth gradients, dithering, cast shadow, perspective floor, scenery, dimensional bevel or surrounding surface. No text, letters, digits, logos, symbols, borders or watermark. No fullbright colors.\nCrisp chunky hard-edged1990s pixel art, flat colors. Genuine transparent alpha, no magenta and no painted checkerboard. No annotations or cell divider lines.\nAvoid: blurry, smooth gradients, anti-aliasing, soft edges, 3D render, photorealistic, painterly, high detail, text, letters, numbers, watermark, signature, logo, border, frame, drop shadow, cast shadow, perspective floor, cropped, cut off, multiple characters, duplicate, extra limbs",
+    "dcl_blood_wall_b": "Use case: stylized-concept\nAsset type: transparent pixel-art game asset for Wallrot.\nPrimary request: bloody handprint smear, flat on a wall, retro pixel art decal for a 1990s boomer shooter, flat with no perspective, chunky hard-edged pixels, limited muted palette of dried-blood red, soot black and grime, genuinely transparent background\nOne unmistakable smeared bloody HANDPRINT, palm and EXACTLY FIVE finger marks: four long fingers together above palm and ONE shorter thumb angled to one side. Red graphic handprint stain only, no actual hand or anatomy. Slight downward smear from palm, modest drips. Keep all five finger marks identifiable and separated near their tips.\nStrict front-on wall view or direct overhead floor view as specified. Centred isolated stain with clear empty margin on EVERY edge, artwork within central80percent of squarecanvas. No edge contact. Bold chunky clusters, flat2-3 color steps, no smooth gradients, dithering, cast shadow, perspective floor, scenery, dimensional bevel or surrounding surface. No text, letters, digits, logos, symbols, borders or watermark. No fullbright colors.\nCrisp chunky hard-edged1990s pixel art, flat colors. Genuine transparent alpha, no magenta and no painted checkerboard. No annotations or cell divider lines.\nAvoid: blurry, smooth gradients, anti-aliasing, soft edges, 3D render, photorealistic, painterly, high detail, text, letters, numbers, watermark, signature, logo, border, frame, drop shadow, cast shadow, perspective floor, cropped, cut off, multiple characters, duplicate, extra limbs",
+    "dcl_scorch": "Use case: stylized-concept\nAsset type: transparent pixel-art game asset for Wallrot.\nPrimary request: black scorch mark from an explosion, seen from directly above, retro pixel art decal for a 1990s boomer shooter, flat with no perspective, chunky hard-edged pixels, limited muted palette of dried-blood red, soot black and grime, genuinely transparent background\nOne flat charcoal explosion scorch: broad irregular dark soot patch with short ragged radial streaks, broken charcoal clusters near perimeter. No crater depth, fire, smoke or ground texture. Black charcoal #0B0A0C #1A1820 #2B2A33 #45434D with muted dark brown #2A160F. No red blood.\nStrict front-on wall view or direct overhead floor view as specified. Centred isolated stain with clear empty margin on EVERY edge, artwork within central80percent of squarecanvas. No edge contact. Bold chunky clusters, flat2-3 color steps, no smooth gradients, dithering, cast shadow, perspective floor, scenery, dimensional bevel or surrounding surface. No text, letters, digits, logos, symbols, borders or watermark. No fullbright colors.\nCrisp chunky hard-edged1990s pixel art, flat colors. Genuine transparent alpha, no magenta and no painted checkerboard. No annotations or cell divider lines.\nAvoid: blurry, smooth gradients, anti-aliasing, soft edges, 3D render, photorealistic, painterly, high detail, text, letters, numbers, watermark, signature, logo, border, frame, drop shadow, cast shadow, perspective floor, cropped, cut off, multiple characters, duplicate, extra limbs",
+    "dcl_bullethole": "Use case: stylized-concept\nAsset type: transparent pixel-art game asset for Wallrot.\nPrimary request: single bullet hole with cracks, retro pixel art decal for a 1990s boomer shooter, flat with no perspective, chunky hard-edged pixels, limited muted palette of dried-blood red, soot black and grime, genuinely transparent background\nOne SINGLE small impact hole as a flat wall decal, central black irregular cavity surrounded by a narrow chipped grey rim, three or four short hairline cracks radiating out. Strong simple shapes for a16x16 native sprite, no massive rubble or wall tile. Charcoal black and concrete grey.\nStrict front-on wall view or direct overhead floor view as specified. Centred isolated stain with clear empty margin on EVERY edge, artwork within central80percent of squarecanvas. No edge contact. Bold chunky clusters, flat2-3 color steps, no smooth gradients, dithering, cast shadow, perspective floor, scenery, dimensional bevel or surrounding surface. No text, letters, digits, logos, symbols, borders or watermark. No fullbright colors.\nCrisp chunky hard-edged1990s pixel art, flat colors. Genuine transparent alpha, no magenta and no painted checkerboard. No annotations or cell divider lines.\nAvoid: blurry, smooth gradients, anti-aliasing, soft edges, 3D render, photorealistic, painterly, high detail, text, letters, numbers, watermark, signature, logo, border, frame, drop shadow, cast shadow, perspective floor, cropped, cut off, multiple characters, duplicate, extra limbs",
+    "dcl_puddle": "Use case: stylized-concept\nAsset type: transparent pixel-art game asset for Wallrot.\nPrimary request: dark water puddle seen from directly above, retro pixel art decal for a 1990s boomer shooter, flat with no perspective, chunky hard-edged pixels, limited muted palette of dried-blood red, soot black and grime, genuinely transparent background\nOne dark water puddle stain, overhead flat irregular rounded pool, navy-grey #10182A #1F3048 with restrained dull #35506E reflected streaks. Broad low-contrast interior, irregular rounded outline. No white shine, blue glow, bubbles, waves, splash or scenery.\nStrict front-on wall view or direct overhead floor view as specified. Centred isolated stain with clear empty margin on EVERY edge, artwork within central80percent of squarecanvas. No edge contact. Bold chunky clusters, flat2-3 color steps, no smooth gradients, dithering, cast shadow, perspective floor, scenery, dimensional bevel or surrounding surface. No text, letters, digits, logos, symbols, borders or watermark. No fullbright colors.\nCrisp chunky hard-edged1990s pixel art, flat colors. Genuine transparent alpha, no magenta and no painted checkerboard. No annotations or cell divider lines.\nAvoid: blurry, smooth gradients, anti-aliasing, soft edges, 3D render, photorealistic, painterly, high detail, text, letters, numbers, watermark, signature, logo, border, frame, drop shadow, cast shadow, perspective floor, cropped, cut off, multiple characters, duplicate, extra limbs",
+    "fx_firebomb_fly": "Use case: stylized-concept\nAsset type: transparent pixel-art game asset for Wallrot.\nPrimary request: spinning bottle firebomb with a burning rag, visual effect sprite for a 1990s boomer-shooter first-person game, retro pixel art, centred in the frame, bold simple shapes, chunky hard-edged pixels, limited palette, genuinely transparent background, horizontal sprite sheet of 2 evenly spaced frames showing the effect from start to finish, the exact same effect at the same size and colours in every frame, frames do not overlap\nA horizontal strip of EXACTLY TWO equal square cells. Same small plain olive glass bottle with short burning rag at neck, turning end-over-end through air: frame1 bottle diagonal neck upper-right, frame2 bottle diagonal neck lower-left, visibly180degree rotation. Tiny orange/yellow rag flame in both frames. No hand, scene, construction details or text. Simple silhouette for16x16. Entire object incl flame contained in central75percent of each cell. Transparent background. No explosion. Same size and palette in both cells. Green glass #34452A #52663B with #9A5A2C brown band; flame #FF9A2E #FFD25A #FFF3B0 only.\nCrisp chunky hard-edged1990s pixel art, flat colors. Genuine transparent alpha, no magenta and no painted checkerboard. No annotations or cell divider lines.\nAvoid: blurry, smooth gradients, anti-aliasing, soft edges, 3D render, photorealistic, painterly, high detail, text, letters, numbers, watermark, signature, logo, border, frame, drop shadow, cast shadow, perspective floor, cropped, cut off, extra limbs, different characters, inconsistent frames, overlapping frames",
+    "fx_scream_ring": "Use case: stylized-concept\nAsset type: transparent pixel-art game asset for Wallrot.\nPrimary request: expanding pale shockwave ring, visual effect sprite for a 1990s boomer-shooter first-person game, retro pixel art, centred in the frame, bold simple shapes, chunky hard-edged pixels, limited palette, genuinely transparent background, horizontal sprite sheet of 4 evenly spaced frames showing the effect from start to finish, the exact same effect at the same size and colours in every frame, frames do not overlap\nEXACTLY FOUR evenly spaced equal SQUARE cells in ONE horizontal row. A pale hollow circular shockwave expanding, same visual effect four distinct successive phases. Outer ring diameters as fraction of cell: frame1 25percent, frame2 45percent, frame3 65percent, frame4 85percent. All ring centres exactly at cell centres. Entire interior of ring transparent. Thickness about3 native pixels; final ring a little thinner and broken into broad arcs. Pale neutral-grey #9A97A0 #CFCBD0 #F2ECE0, no fullbright yellow. No shaded sphere, bubble, flames, impact star, smoke or background. Rings must not touch cell edges or overlap. Chunky pixel arcs.\nCrisp chunky hard-edged1990s pixel art, flat colors. Genuine transparent alpha, no magenta and no painted checkerboard. No annotations or cell divider lines.\nAvoid: blurry, smooth gradients, anti-aliasing, soft edges, 3D render, photorealistic, painterly, high detail, text, letters, numbers, watermark, signature, logo, border, frame, drop shadow, cast shadow, perspective floor, cropped, cut off, extra limbs, different characters, inconsistent frames, overlapping frames",
+    "fx_spawn_dirt": "Use case: stylized-concept\nAsset type: transparent pixel-art game asset for Wallrot.\nPrimary request: burst of dirt and debris as a zombie claws up from the ground, visual effect sprite for a 1990s boomer-shooter first-person game, retro pixel art, centred in the frame, bold simple shapes, chunky hard-edged pixels, limited palette, genuinely transparent background, horizontal sprite sheet of 4 evenly spaced frames showing the effect from start to finish, the exact same effect at the same size and colours in every frame, frames do not overlap\nEXACTLY FOUR evenly spaced equal SQUARE cells in ONE horizontal row. ONLY brown dirt clods and soil dust, NO zombie, hand, body, grass or ground plane. Four successive eruption phases centered at same place:1 compact mound beginning to burst at bottomcentre;2 clods driven upward in a low plume;3 tall wider peak with separated chunky flying clods;4 clods falling and dust dispersing, fewer smaller fragments. Each cell has a different recognisable phase. Same earth palette #2A160F #4A2617 #6E3A1F #9A5A2C #827C5E. No glow. All effect pixels inside central85percent of each cell. No overlap or cropping. Stylized debris cloud, transparent holes between clods.\nCrisp chunky hard-edged1990s pixel art, flat colors. Genuine transparent alpha, no magenta and no painted checkerboard. No annotations or cell divider lines.\nAvoid: blurry, smooth gradients, anti-aliasing, soft edges, 3D render, photorealistic, painterly, high detail, text, letters, numbers, watermark, signature, logo, border, frame, drop shadow, cast shadow, perspective floor, cropped, cut off, extra limbs, different characters, inconsistent frames, overlapping frames"
+  },
+  "deferredTier2": [
+    "pkp_ammo_pipebomb",
+    "pkp_ammo_pipebomb_x3",
+    "wpk_nailgun",
+    "wpk_flamer",
+    "wpk_pipebomb",
+    "fx_pipebomb_fly"
+  ],
+  "note": "Seven previously blocked tier2 frames remain deferred; no retries."
+}

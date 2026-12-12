@@ -1,0 +1,608 @@
+[
+  {
+    "file": "assets/sprites/props/dcl_blood_wall_a.png",
+    "previousEntry": {
+      "raw": "art-source/dcl_blood_wall_a/raw-v1.png",
+      "box": [
+        176,
+        99,
+        1081,
+        1138
+      ],
+      "at": [
+        9,
+        6,
+        45,
+        52
+      ],
+      "score": 0.123,
+      "status": "ok"
+    },
+    "finalEntry": {
+      "raw": "art-source/dcl_blood_wall_a/raw-v1.png",
+      "box": [
+        176,
+        99,
+        1081,
+        1138
+      ],
+      "at": [
+        9,
+        6,
+        45,
+        52
+      ],
+      "score": 0.123,
+      "status": "ok",
+      "normalPalette": [
+        0,
+        23,
+        24,
+        25,
+        26
+      ],
+      "locked": true
+    },
+    "reason": "Reviewed complete source crop and shared strip scaling; transparent margins, native alignment and exact non-emissive palette."
+  },
+  {
+    "file": "assets/sprites/props/dcl_blood_wall_b.png",
+    "previousEntry": {
+      "raw": "art-source/dcl_blood_wall_b/raw-v1.png",
+      "box": [
+        246,
+        132,
+        940,
+        1148
+      ],
+      "at": [
+        14,
+        6,
+        36,
+        52
+      ],
+      "score": 0.19,
+      "status": "ok"
+    },
+    "finalEntry": {
+      "raw": "art-source/dcl_blood_wall_b/raw-v1.png",
+      "box": [
+        246,
+        132,
+        940,
+        1148
+      ],
+      "at": [
+        14,
+        6,
+        36,
+        52
+      ],
+      "score": 0.19,
+      "status": "ok",
+      "normalPalette": [
+        0,
+        23,
+        24,
+        25,
+        26
+      ],
+      "locked": true
+    },
+    "reason": "Reviewed complete source crop and shared strip scaling; transparent margins, native alignment and exact non-emissive palette."
+  },
+  {
+    "file": "assets/sprites/props/dcl_scorch.png",
+    "previousEntry": {
+      "raw": "art-source/dcl_scorch/raw-v1.png",
+      "box": [
+        162,
+        155,
+        1077,
+        1094
+      ],
+      "at": [
+        6,
+        6,
+        51,
+        52
+      ],
+      "score": 0.026,
+      "status": "ok"
+    },
+    "finalEntry": {
+      "raw": "art-source/dcl_scorch/raw-v1.png",
+      "box": [
+        162,
+        155,
+        1077,
+        1094
+      ],
+      "at": [
+        6,
+        6,
+        51,
+        52
+      ],
+      "score": 0.026,
+      "status": "ok",
+      "normalPalette": [
+        0,
+        1,
+        2,
+        3,
+        8
+      ],
+      "locked": true
+    },
+    "reason": "Reviewed complete source crop and shared strip scaling; transparent margins, native alignment and exact non-emissive palette."
+  },
+  {
+    "file": "assets/sprites/props/dcl_bullethole.png",
+    "previousEntry": {
+      "raw": "art-source/dcl_bullethole/raw-v1.png",
+      "box": [
+        377.9,
+        320.9,
+        921.2,
+        861.8
+      ],
+      "at": [
+        3,
+        2,
+        10,
+        10
+      ],
+      "score": 0.148,
+      "status": "ok"
+    },
+    "finalEntry": {
+      "raw": "art-source/dcl_bullethole/raw-v1.png",
+      "box": [
+        323,
+        321,
+        974,
+        967
+      ],
+      "at": [
+        2,
+        2,
+        12,
+        12
+      ],
+      "score": 0.148,
+      "status": "ok",
+      "normalPalette": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "locked": true
+    },
+    "reason": "Reviewed complete source crop and shared strip scaling; transparent margins, native alignment and exact non-emissive palette."
+  },
+  {
+    "file": "assets/sprites/props/dcl_puddle.png",
+    "previousEntry": {
+      "raw": "art-source/dcl_puddle/raw-v1.png",
+      "box": [
+        110,
+        345.7,
+        1147.5,
+        997.9
+      ],
+      "at": [
+        6,
+        15,
+        52,
+        33
+      ],
+      "score": 0.05,
+      "status": "ok"
+    },
+    "finalEntry": {
+      "raw": "art-source/dcl_puddle/raw-v1.png",
+      "box": [
+        110,
+        344,
+        1148,
+        998
+      ],
+      "at": [
+        6,
+        15,
+        52,
+        33
+      ],
+      "score": 0.05,
+      "status": "ok",
+      "normalPalette": [
+        0,
+        31,
+        32,
+        33
+      ],
+      "locked": true
+    },
+    "reason": "Reviewed complete source crop and shared strip scaling; transparent margins, native alignment and exact non-emissive palette."
+  },
+  {
+    "file": "assets/sprites/fx/fx_scream_ring_f1.png",
+    "previousEntry": {
+      "raw": "art-source/fx_scream_ring/raw-v2.png",
+      "box": [
+        193,
+        281,
+        353.1,
+        442
+      ],
+      "at": [
+        22,
+        22,
+        19,
+        19
+      ],
+      "score": 0.052,
+      "status": "ok"
+    },
+    "finalEntry": {
+      "raw": "art-source/fx_scream_ring/raw-v2.png",
+      "box": [
+        193,
+        281,
+        351,
+        442
+      ],
+      "at": [
+        22,
+        22,
+        19,
+        19
+      ],
+      "score": 0.052,
+      "status": "ok",
+      "normalPalette": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "locked": true
+    },
+    "reason": "Reviewed complete source crop and shared strip scaling; transparent margins, native alignment and exact non-emissive palette."
+  },
+  {
+    "file": "assets/sprites/fx/fx_scream_ring_f2.png",
+    "previousEntry": {
+      "raw": "art-source/fx_scream_ring/raw-v2.png",
+      "box": [
+        676,
+        224,
+        952,
+        500.2
+      ],
+      "at": [
+        16,
+        16,
+        32,
+        32
+      ],
+      "score": 0.055,
+      "status": "ok"
+    },
+    "finalEntry": {
+      "raw": "art-source/fx_scream_ring/raw-v2.png",
+      "box": [
+        676,
+        224,
+        952,
+        498
+      ],
+      "at": [
+        16,
+        16,
+        32,
+        32
+      ],
+      "score": 0.055,
+      "status": "ok",
+      "normalPalette": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "locked": true
+    },
+    "reason": "Reviewed complete source crop and shared strip scaling; transparent margins, native alignment and exact non-emissive palette."
+  },
+  {
+    "file": "assets/sprites/fx/fx_scream_ring_f3.png",
+    "previousEntry": {
+      "raw": "art-source/fx_scream_ring/raw-v2.png",
+      "box": [
+        1170,
+        164,
+        1545,
+        549
+      ],
+      "at": [
+        10,
+        9,
+        44,
+        45
+      ],
+      "score": 0.059,
+      "status": "ok"
+    },
+    "finalEntry": {
+      "raw": "art-source/fx_scream_ring/raw-v2.png",
+      "box": [
+        1170,
+        164,
+        1545,
+        549
+      ],
+      "at": [
+        10,
+        9,
+        44,
+        45
+      ],
+      "score": 0.059,
+      "status": "ok",
+      "normalPalette": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "locked": true
+    },
+    "reason": "Reviewed complete source crop and shared strip scaling; transparent margins, native alignment and exact non-emissive palette."
+  },
+  {
+    "file": "assets/sprites/fx/fx_scream_ring_f4.png",
+    "previousEntry": {
+      "raw": "art-source/fx_scream_ring/raw-v2.png",
+      "box": [
+        1664,
+        118,
+        2136,
+        594
+      ],
+      "at": [
+        4,
+        4,
+        56,
+        56
+      ],
+      "score": 0.075,
+      "status": "ok"
+    },
+    "finalEntry": {
+      "raw": "art-source/fx_scream_ring/raw-v2.png",
+      "box": [
+        1664,
+        118,
+        2136,
+        594
+      ],
+      "at": [
+        4,
+        4,
+        56,
+        56
+      ],
+      "score": 0.075,
+      "status": "ok",
+      "normalPalette": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "locked": true
+    },
+    "reason": "Reviewed complete source crop and shared strip scaling; transparent margins, native alignment and exact non-emissive palette."
+  },
+  {
+    "file": "assets/sprites/fx/fx_spawn_dirt_f1.png",
+    "previousEntry": {
+      "raw": "art-source/fx_spawn_dirt/raw-v1.png",
+      "box": [
+        85.5,
+        414.7,
+        471.8,
+        621.3
+      ],
+      "at": [
+        11,
+        38,
+        42,
+        22
+      ],
+      "score": 0.05,
+      "status": "ok"
+    },
+    "finalEntry": {
+      "raw": "art-source/fx_spawn_dirt/raw-v1.png",
+      "box": [
+        87,
+        417,
+        469,
+        619
+      ],
+      "at": [
+        11,
+        38,
+        42,
+        22
+      ],
+      "score": 0.05,
+      "status": "ok",
+      "normalPalette": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        14,
+        15,
+        16
+      ],
+      "locked": true
+    },
+    "reason": "Reviewed complete source crop and shared strip scaling; transparent margins, native alignment and exact non-emissive palette."
+  },
+  {
+    "file": "assets/sprites/fx/fx_spawn_dirt_f2.png",
+    "previousEntry": {
+      "raw": "art-source/fx_spawn_dirt/raw-v1.png",
+      "box": [
+        604.3,
+        277.2,
+        1012,
+        621.3
+      ],
+      "at": [
+        9,
+        23,
+        45,
+        37
+      ],
+      "score": 0.058,
+      "status": "ok"
+    },
+    "finalEntry": {
+      "raw": "art-source/fx_spawn_dirt/raw-v1.png",
+      "box": [
+        602,
+        278,
+        1012,
+        619
+      ],
+      "at": [
+        9,
+        23,
+        45,
+        37
+      ],
+      "score": 0.058,
+      "status": "ok",
+      "normalPalette": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        14,
+        15,
+        16
+      ],
+      "locked": true
+    },
+    "reason": "Reviewed complete source crop and shared strip scaling; transparent margins, native alignment and exact non-emissive palette."
+  },
+  {
+    "file": "assets/sprites/fx/fx_spawn_dirt_f3.png",
+    "previousEntry": {
+      "raw": "art-source/fx_spawn_dirt/raw-v1.png",
+      "box": [
+        1119,
+        106,
+        1588.3,
+        621.3
+      ],
+      "at": [
+        6,
+        4,
+        51,
+        56
+      ],
+      "score": 0.069,
+      "status": "ok"
+    },
+    "finalEntry": {
+      "raw": "art-source/fx_spawn_dirt/raw-v1.png",
+      "box": [
+        1119,
+        106,
+        1588,
+        619
+      ],
+      "at": [
+        6,
+        4,
+        51,
+        56
+      ],
+      "score": 0.069,
+      "status": "ok",
+      "normalPalette": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        14,
+        15,
+        16
+      ],
+      "locked": true
+    },
+    "reason": "Reviewed complete source crop and shared strip scaling; transparent margins, native alignment and exact non-emissive palette."
+  },
+  {
+    "file": "assets/sprites/fx/fx_spawn_dirt_f4.png",
+    "previousEntry": {
+      "raw": "art-source/fx_spawn_dirt/raw-v1.png",
+      "box": [
+        1698.5,
+        279,
+        2099,
+        620
+      ],
+      "at": [
+        10,
+        23,
+        44,
+        37
+      ],
+      "score": 0.065,
+      "status": "ok"
+    },
+    "finalEntry": {
+      "raw": "art-source/fx_spawn_dirt/raw-v1.png",
+      "box": [
+        1697,
+        278,
+        2099,
+        620
+      ],
+      "at": [
+        10,
+        23,
+        44,
+        37
+      ],
+      "score": 0.065,
+      "status": "ok",
+      "normalPalette": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        14,
+        15,
+        16
+      ],
+      "locked": true
+    },
+    "reason": "Reviewed complete source crop and shared strip scaling; transparent margins, native alignment and exact non-emissive palette."
+  }
+]

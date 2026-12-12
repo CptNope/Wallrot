@@ -1266,6 +1266,22 @@
    64,
    64
   ],
+  "assets/sprites/fx/fx_scream_ring_f1.png": [
+   256,
+   256
+  ],
+  "assets/sprites/fx/fx_scream_ring_f2.png": [
+   256,
+   256
+  ],
+  "assets/sprites/fx/fx_scream_ring_f3.png": [
+   256,
+   256
+  ],
+  "assets/sprites/fx/fx_scream_ring_f4.png": [
+   256,
+   256
+  ],
   "assets/sprites/fx/fx_smoke_f1.png": [
    128,
    128
@@ -1281,6 +1297,22 @@
   "assets/sprites/fx/fx_smoke_f4.png": [
    128,
    128
+  ],
+  "assets/sprites/fx/fx_spawn_dirt_f1.png": [
+   256,
+   256
+  ],
+  "assets/sprites/fx/fx_spawn_dirt_f2.png": [
+   256,
+   256
+  ],
+  "assets/sprites/fx/fx_spawn_dirt_f3.png": [
+   256,
+   256
+  ],
+  "assets/sprites/fx/fx_spawn_dirt_f4.png": [
+   256,
+   256
   ],
   "assets/sprites/fx/fx_spore_f1.png": [
    128,
@@ -1431,6 +1463,26 @@
    256
   ],
   "assets/sprites/props/dcl_blood_floor_b.png": [
+   256,
+   256
+  ],
+  "assets/sprites/props/dcl_blood_wall_a.png": [
+   256,
+   256
+  ],
+  "assets/sprites/props/dcl_blood_wall_b.png": [
+   256,
+   256
+  ],
+  "assets/sprites/props/dcl_bullethole.png": [
+   64,
+   64
+  ],
+  "assets/sprites/props/dcl_puddle.png": [
+   256,
+   256
+  ],
+  "assets/sprites/props/dcl_scorch.png": [
    256,
    256
   ],

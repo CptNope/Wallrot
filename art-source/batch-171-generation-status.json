@@ -1,0 +1,42 @@
+{
+  "generated": [
+    {
+      "id": "dcl_blood_wall_a",
+      "raw": "art-source/dcl_blood_wall_a/raw-v1.png"
+    },
+    {
+      "id": "dcl_blood_wall_b",
+      "raw": "art-source/dcl_blood_wall_b/raw-v1.png"
+    },
+    {
+      "id": "dcl_scorch",
+      "raw": "art-source/dcl_scorch/raw-v1.png"
+    },
+    {
+      "id": "dcl_bullethole",
+      "raw": "art-source/dcl_bullethole/raw-v1.png"
+    },
+    {
+      "id": "dcl_puddle",
+      "raw": "art-source/dcl_puddle/raw-v1.png"
+    },
+    {
+      "id": "fx_scream_ring",
+      "raw": "art-source/fx_scream_ring/raw-v2.png"
+    },
+    {
+      "id": "fx_spawn_dirt",
+      "raw": "art-source/fx_spawn_dirt/raw-v1.png"
+    }
+  ],
+  "replacementPrompt": "Use case: stylized-concept\nAsset type: transparent pixel-art game asset for Wallrot.\nPrimary request: expanding pale shockwave ring, visual effect sprite for a 1990s boomer-shooter first-person game, retro pixel art, centred in the frame, bold simple shapes, chunky hard-edged pixels, limited palette, genuinely transparent background, horizontal sprite sheet of 4 evenly spaced frames showing the effect from start to finish, the exact same effect at the same size and colours in every frame, frames do not overlap\nEXACTLY FOUR evenly spaced equal SQUARE cells in ONE horizontal row. A pale hollow circular shockwave expanding, same visual effect four distinct successive phases. Outer ring diameters as fraction of cell: frame1 25percent, frame2 45percent, frame3 65percent, frame4 85percent. All ring centres exactly at cell centres. Entire interior of ring transparent. Thickness about3 native pixels; final ring a little thinner and broken into broad arcs. Pale neutral-grey #9A97A0 #CFCBD0 #F2ECE0, no fullbright yellow. No shaded sphere, bubble, flames, impact star, smoke or background. Rings must not touch cell edges or overlap. Chunky pixel arcs.\nCrisp chunky hard-edged1990s pixel art, flat colors. Genuine transparent alpha, no magenta and no painted checkerboard. No annotations or cell divider lines.\nAvoid: blurry, smooth gradients, anti-aliasing, soft edges, 3D render, photorealistic, painterly, high detail, text, letters, numbers, watermark, signature, logo, border, frame, drop shadow, cast shadow, perspective floor, cropped, cut off, extra limbs, different characters, inconsistent frames, overlapping frames\nCorrection for this replacement: ONLY the four ring outlines may be opaque. Each ring interior must be perfectly empty transparent alpha, with NO white flecks, black fill, noise, smoke or scattered fragments. Plain clean continuous chunky circular outline in frames1–3, four broad separated arcs in frame4. The centers must be completely empty. Use large solid pixel clusters, not distressed texture.",
+  "rejected": {
+    "id": "fx_firebomb_fly",
+    "frames": 2,
+    "error": "moderation_blocked",
+    "stage": "output",
+    "category": "illicit",
+    "requestId": "ecc6015f-05cf-4ee6-8d1e-7476f5c4c3cb",
+    "retry": false
+  }
+}

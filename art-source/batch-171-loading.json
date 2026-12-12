@@ -1,0 +1,22 @@
+{
+  "parent": "79d07d073515828121b578e33145df67967d8f65",
+  "real": 18,
+  "placeholders": 0,
+  "ids": [
+    "dcl_blood_wall_a",
+    "dcl_blood_wall_b",
+    "dcl_scorch",
+    "dcl_bullethole",
+    "dcl_puddle",
+    "fx_scream_ring",
+    "fx_spawn_dirt",
+    "fx_casing",
+    "fx_spark"
+  ],
+  "hdFrames": 13,
+  "handFramesAtNative": 5,
+  "clearMargins": true,
+  "manifestSurfaceAndFxTags": true,
+  "kind": "Actual AssetStore loading and PNG/HD metadata checks; no browser surface-rendering or gameplay animation test",
+  "gameplayCodeChanges": false
+}

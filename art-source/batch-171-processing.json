@@ -1,0 +1,515 @@
+{
+  "pipeline": "preserved raw alpha; alpha128; NN fit, common scale for strips, exact restricted palette, no dithering; direct pixels for hand jobs",
+  "frames": [
+    {
+      "id": "dcl_blood_wall_a",
+      "file": "assets/sprites/props/dcl_blood_wall_a.png",
+      "raw": "art-source/dcl_blood_wall_a/raw-v1.png",
+      "rawCanvas": [
+        1254,
+        1254
+      ],
+      "sourceBox": [
+        176,
+        99,
+        1081,
+        1138
+      ],
+      "destination": [
+        9,
+        6,
+        45,
+        52
+      ],
+      "normalPalette": [
+        0,
+        23,
+        24,
+        25,
+        26
+      ],
+      "nativeCanvas": [
+        64,
+        64
+      ],
+      "kind": "decal",
+      "frame": 1
+    },
+    {
+      "id": "dcl_blood_wall_b",
+      "file": "assets/sprites/props/dcl_blood_wall_b.png",
+      "raw": "art-source/dcl_blood_wall_b/raw-v1.png",
+      "rawCanvas": [
+        1254,
+        1254
+      ],
+      "sourceBox": [
+        246,
+        132,
+        940,
+        1148
+      ],
+      "destination": [
+        14,
+        6,
+        36,
+        52
+      ],
+      "normalPalette": [
+        0,
+        23,
+        24,
+        25,
+        26
+      ],
+      "nativeCanvas": [
+        64,
+        64
+      ],
+      "kind": "decal",
+      "frame": 1
+    },
+    {
+      "id": "dcl_scorch",
+      "file": "assets/sprites/props/dcl_scorch.png",
+      "raw": "art-source/dcl_scorch/raw-v1.png",
+      "rawCanvas": [
+        1254,
+        1254
+      ],
+      "sourceBox": [
+        162,
+        155,
+        1077,
+        1094
+      ],
+      "destination": [
+        6,
+        6,
+        51,
+        52
+      ],
+      "normalPalette": [
+        0,
+        1,
+        2,
+        3,
+        8
+      ],
+      "nativeCanvas": [
+        64,
+        64
+      ],
+      "kind": "decal",
+      "frame": 1
+    },
+    {
+      "id": "dcl_bullethole",
+      "file": "assets/sprites/props/dcl_bullethole.png",
+      "raw": "art-source/dcl_bullethole/raw-v1.png",
+      "rawCanvas": [
+        1254,
+        1254
+      ],
+      "sourceBox": [
+        323,
+        321,
+        974,
+        967
+      ],
+      "destination": [
+        2,
+        2,
+        12,
+        12
+      ],
+      "normalPalette": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "nativeCanvas": [
+        16,
+        16
+      ],
+      "kind": "decal",
+      "frame": 1
+    },
+    {
+      "id": "dcl_puddle",
+      "file": "assets/sprites/props/dcl_puddle.png",
+      "raw": "art-source/dcl_puddle/raw-v1.png",
+      "rawCanvas": [
+        1254,
+        1254
+      ],
+      "sourceBox": [
+        110,
+        344,
+        1148,
+        998
+      ],
+      "destination": [
+        6,
+        15,
+        52,
+        33
+      ],
+      "normalPalette": [
+        0,
+        31,
+        32,
+        33
+      ],
+      "nativeCanvas": [
+        64,
+        64
+      ],
+      "kind": "decal",
+      "frame": 1
+    },
+    {
+      "id": "fx_scream_ring",
+      "file": "assets/sprites/fx/fx_scream_ring_f1.png",
+      "raw": "art-source/fx_scream_ring/raw-v2.png",
+      "rawCanvas": [
+        2172,
+        724
+      ],
+      "sourceBox": [
+        193,
+        281,
+        351,
+        442
+      ],
+      "destination": [
+        22,
+        22,
+        19,
+        19
+      ],
+      "normalPalette": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "nativeCanvas": [
+        64,
+        64
+      ],
+      "kind": "fx",
+      "frame": 1
+    },
+    {
+      "id": "fx_scream_ring",
+      "file": "assets/sprites/fx/fx_scream_ring_f2.png",
+      "raw": "art-source/fx_scream_ring/raw-v2.png",
+      "rawCanvas": [
+        2172,
+        724
+      ],
+      "sourceBox": [
+        676,
+        224,
+        952,
+        498
+      ],
+      "destination": [
+        16,
+        16,
+        32,
+        32
+      ],
+      "normalPalette": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "nativeCanvas": [
+        64,
+        64
+      ],
+      "kind": "fx",
+      "frame": 2
+    },
+    {
+      "id": "fx_scream_ring",
+      "file": "assets/sprites/fx/fx_scream_ring_f3.png",
+      "raw": "art-source/fx_scream_ring/raw-v2.png",
+      "rawCanvas": [
+        2172,
+        724
+      ],
+      "sourceBox": [
+        1170,
+        164,
+        1545,
+        549
+      ],
+      "destination": [
+        10,
+        9,
+        44,
+        45
+      ],
+      "normalPalette": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "nativeCanvas": [
+        64,
+        64
+      ],
+      "kind": "fx",
+      "frame": 3
+    },
+    {
+      "id": "fx_scream_ring",
+      "file": "assets/sprites/fx/fx_scream_ring_f4.png",
+      "raw": "art-source/fx_scream_ring/raw-v2.png",
+      "rawCanvas": [
+        2172,
+        724
+      ],
+      "sourceBox": [
+        1664,
+        118,
+        2136,
+        594
+      ],
+      "destination": [
+        4,
+        4,
+        56,
+        56
+      ],
+      "normalPalette": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "nativeCanvas": [
+        64,
+        64
+      ],
+      "kind": "fx",
+      "frame": 4
+    },
+    {
+      "id": "fx_spawn_dirt",
+      "file": "assets/sprites/fx/fx_spawn_dirt_f1.png",
+      "raw": "art-source/fx_spawn_dirt/raw-v1.png",
+      "rawCanvas": [
+        2172,
+        724
+      ],
+      "sourceBox": [
+        87,
+        417,
+        469,
+        619
+      ],
+      "destination": [
+        11,
+        38,
+        42,
+        22
+      ],
+      "normalPalette": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        14,
+        15,
+        16
+      ],
+      "nativeCanvas": [
+        64,
+        64
+      ],
+      "kind": "fx",
+      "frame": 1
+    },
+    {
+      "id": "fx_spawn_dirt",
+      "file": "assets/sprites/fx/fx_spawn_dirt_f2.png",
+      "raw": "art-source/fx_spawn_dirt/raw-v1.png",
+      "rawCanvas": [
+        2172,
+        724
+      ],
+      "sourceBox": [
+        602,
+        278,
+        1012,
+        619
+      ],
+      "destination": [
+        9,
+        23,
+        45,
+        37
+      ],
+      "normalPalette": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        14,
+        15,
+        16
+      ],
+      "nativeCanvas": [
+        64,
+        64
+      ],
+      "kind": "fx",
+      "frame": 2
+    },
+    {
+      "id": "fx_spawn_dirt",
+      "file": "assets/sprites/fx/fx_spawn_dirt_f3.png",
+      "raw": "art-source/fx_spawn_dirt/raw-v1.png",
+      "rawCanvas": [
+        2172,
+        724
+      ],
+      "sourceBox": [
+        1119,
+        106,
+        1588,
+        619
+      ],
+      "destination": [
+        6,
+        4,
+        51,
+        56
+      ],
+      "normalPalette": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        14,
+        15,
+        16
+      ],
+      "nativeCanvas": [
+        64,
+        64
+      ],
+      "kind": "fx",
+      "frame": 3
+    },
+    {
+      "id": "fx_spawn_dirt",
+      "file": "assets/sprites/fx/fx_spawn_dirt_f4.png",
+      "raw": "art-source/fx_spawn_dirt/raw-v1.png",
+      "rawCanvas": [
+        2172,
+        724
+      ],
+      "sourceBox": [
+        1697,
+        278,
+        2099,
+        620
+      ],
+      "destination": [
+        10,
+        23,
+        44,
+        37
+      ],
+      "normalPalette": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        14,
+        15,
+        16
+      ],
+      "nativeCanvas": [
+        64,
+        64
+      ],
+      "kind": "fx",
+      "frame": 4
+    },
+    {
+      "id": "fx_casing",
+      "file": "assets/sprites/fx/fx_casing_f1.png",
+      "source": "art-source/fx_casing/source-f1.png",
+      "nativeCanvas": [
+        16,
+        16
+      ],
+      "kind": "hand",
+      "frame": 1,
+      "hd": "retained at native resolution per official pipeline"
+    },
+    {
+      "id": "fx_casing",
+      "file": "assets/sprites/fx/fx_casing_f2.png",
+      "source": "art-source/fx_casing/source-f2.png",
+      "nativeCanvas": [
+        16,
+        16
+      ],
+      "kind": "hand",
+      "frame": 2,
+      "hd": "retained at native resolution per official pipeline"
+    },
+    {
+      "id": "fx_spark",
+      "file": "assets/sprites/fx/fx_spark_f1.png",
+      "source": "art-source/fx_spark/source-f1.png",
+      "nativeCanvas": [
+        16,
+        16
+      ],
+      "kind": "hand",
+      "frame": 1,
+      "hd": "retained at native resolution per official pipeline"
+    },
+    {
+      "id": "fx_spark",
+      "file": "assets/sprites/fx/fx_spark_f2.png",
+      "source": "art-source/fx_spark/source-f2.png",
+      "nativeCanvas": [
+        16,
+        16
+      ],
+      "kind": "hand",
+      "frame": 2,
+      "hd": "retained at native resolution per official pipeline"
+    },
+    {
+      "id": "fx_spark",
+      "file": "assets/sprites/fx/fx_spark_f3.png",
+      "source": "art-source/fx_spark/source-f3.png",
+      "nativeCanvas": [
+        16,
+        16
+      ],
+      "kind": "hand",
+      "frame": 3,
+      "hd": "retained at native resolution per official pipeline"
+    }
+  ]
+}
