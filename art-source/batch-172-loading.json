@@ -1,0 +1,16 @@
+{
+  "parent": "c5fcad32dee5e723c112a935a7b5821c83d6b741",
+  "real": 9,
+  "placeholders": 0,
+  "ids": [
+    "pkp_ammo_pipebomb",
+    "pkp_ammo_pipebomb_x3",
+    "wpk_nailgun",
+    "wpk_flamer",
+    "wpk_pipebomb",
+    "fx_pipebomb_fly",
+    "fx_firebomb_fly"
+  ],
+  "hdFrames": 9,
+  "kind": "AssetStore loading plus PNG, anchor and HD metadata checks; not an in-browser render"
+}

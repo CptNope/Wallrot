@@ -1,0 +1,174 @@
+{
+ "model": "MOSS-Image SFT (moss_image_sft_int8_convrot), local ComfyUI, workflow moss-sprite_api.json",
+ "picks": [
+  {
+   "id": "pkp_ammo_pipebomb",
+   "raw": "art-source/pkp_ammo_pipebomb/raw-comfy.png",
+   "comfyFile": "pkp_ammo_pipebomb_v2_00001_.png",
+   "seed": 25363,
+   "prompt": "one short straight steel pipe cylinder lying on its side, threaded metal screw cap on each end, a short fuse cord poking out of one cap, long thin cylinder shape, not round, single item pickup sprite for a 1990s boomer-shooter first-person game, retro pixel art, front three-quarter view, resting on the floor, bottom touching the bottom edge, centred, one bright highlight pixel, chunky hard-edged pixels, 1-pixel dark outline, limited muted palette of rust brown, concrete grey, sickly green and dried-blood red, flat lighting from the upper left, solid flat magenta #FF00FF background, no ground shadow, no scenery",
+   "canvas": [
+    32,
+    32
+   ],
+   "fit": [
+    30,
+    30
+   ],
+   "anchor": "bottom",
+   "frames": [
+    "assets/sprites/pickups/pkp_ammo_pipebomb.png"
+   ]
+  },
+  {
+   "id": "pkp_ammo_pipebomb_x3",
+   "raw": "art-source/pkp_ammo_pipebomb_x3/raw-comfy.png",
+   "comfyFile": "pkp_ammo_pipebomb_x3_v2_00002_.png",
+   "seed": 61129,
+   "prompt": "three short straight steel pipe cylinders bundled side by side with grey duct tape, threaded screw caps on the ends, short fuse cords, long thin cylinder shapes, not round, single item pickup sprite for a 1990s boomer-shooter first-person game, retro pixel art, front three-quarter view, resting on the floor, bottom touching the bottom edge, centred, one bright highlight pixel, chunky hard-edged pixels, 1-pixel dark outline, limited muted palette of rust brown, concrete grey, sickly green and dried-blood red, flat lighting from the upper left, solid flat magenta #FF00FF background, no ground shadow, no scenery",
+   "canvas": [
+    32,
+    32
+   ],
+   "fit": [
+    30,
+    30
+   ],
+   "anchor": "bottom",
+   "frames": [
+    "assets/sprites/pickups/pkp_ammo_pipebomb_x3.png"
+   ]
+  },
+  {
+   "id": "wpk_nailgun",
+   "raw": "art-source/wpk_nailgun/raw-comfy.png",
+   "comfyFile": "wpk_nailgun_00003_.png",
+   "seed": 49041,
+   "prompt": "modified nail gun with a drum magazine, single weapon pickup sprite for a 1990s boomer-shooter first-person game, retro pixel art, side view, lying flat on the floor, bottom touching the bottom edge, centred, one bright highlight pixel, chunky hard-edged pixels, 1-pixel dark outline, limited muted palette of rust brown, concrete grey, sickly green and dried-blood red, flat lighting from the upper left, solid flat magenta #FF00FF background, no ground shadow, no scenery",
+   "canvas": [
+    64,
+    32
+   ],
+   "fit": [
+    62,
+    20
+   ],
+   "anchor": "bottom",
+   "frames": [
+    "assets/sprites/pickups/wpk_nailgun.png"
+   ]
+  },
+  {
+   "id": "wpk_flamer",
+   "raw": "art-source/wpk_flamer/raw-comfy.png",
+   "comfyFile": "wpk_flamer_v2_00003_.png",
+   "seed": 43184,
+   "prompt": "unlit home-made flamethrower made from a pipe nozzle and a propane tank strapped under it, no fire, no flame, single weapon pickup sprite for a 1990s boomer-shooter first-person game, retro pixel art, side view, lying flat on the floor, bottom touching the bottom edge, centred, one bright highlight pixel, chunky hard-edged pixels, 1-pixel dark outline, limited muted palette of rust brown, concrete grey, sickly green and dried-blood red, flat lighting from the upper left, solid flat magenta #FF00FF background, no ground shadow, no scenery",
+   "canvas": [
+    64,
+    32
+   ],
+   "fit": [
+    62,
+    20
+   ],
+   "anchor": "bottom",
+   "frames": [
+    "assets/sprites/pickups/wpk_flamer.png"
+   ]
+  },
+  {
+   "id": "wpk_pipebomb",
+   "raw": "art-source/wpk_pipebomb/raw-comfy.png",
+   "comfyFile": "wpk_pipebomb_v2_00002_.png",
+   "seed": 97415,
+   "prompt": "small open wooden crate, lid propped open, packed with short straight steel pipe cylinders with screw caps and fuse cords, single weapon pickup sprite for a 1990s boomer-shooter first-person game, retro pixel art, side view, lying flat on the floor, bottom touching the bottom edge, centred, one bright highlight pixel, chunky hard-edged pixels, 1-pixel dark outline, limited muted palette of rust brown, concrete grey, sickly green and dried-blood red, flat lighting from the upper left, solid flat magenta #FF00FF background, no ground shadow, no scenery",
+   "canvas": [
+    64,
+    32
+   ],
+   "fit": [
+    56,
+    20
+   ],
+   "anchor": "bottom",
+   "frames": [
+    "assets/sprites/pickups/wpk_pipebomb.png"
+   ]
+  },
+  {
+   "id": "fx_pipebomb_fly",
+   "raw": "art-source/pkp_ammo_pipebomb/raw-comfy.png",
+   "comfyFile": "pkp_ammo_pipebomb_v2_00001_.png",
+   "seed": 25363,
+   "prompt": "one short straight steel pipe cylinder lying on its side, threaded metal screw cap on each end, a short fuse cord poking out of one cap, long thin cylinder shape, not round, single item pickup sprite for a 1990s boomer-shooter first-person game, retro pixel art, front three-quarter view, resting on the floor, bottom touching the bottom edge, centred, one bright highlight pixel, chunky hard-edged pixels, 1-pixel dark outline, limited muted palette of rust brown, concrete grey, sickly green and dried-blood red, flat lighting from the upper left, solid flat magenta #FF00FF background, no ground shadow, no scenery",
+   "canvas": [
+    16,
+    16
+   ],
+   "fit": [
+    14,
+    14
+   ],
+   "anchor": "center",
+   "frames": [
+    "assets/sprites/fx/fx_pipebomb_fly_f1.png",
+    "assets/sprites/fx/fx_pipebomb_fly_f2.png"
+   ],
+   "fullbright": true,
+   "derive": {
+    "cell": 0,
+    "cells": 1,
+    "rotate": [
+     -35,
+     55
+    ],
+    "spark": [
+     19,
+     17,
+     55
+    ],
+    "why": "the flight-strip raws lay flat with no fuse, so the chosen single pipe-bomb raw is turned to two angles with its fuse tip lit, giving a real tumble that matches the pickup"
+   },
+   "glow_min": [
+    0.8,
+    0.13
+   ]
+  },
+  {
+   "id": "fx_firebomb_fly",
+   "raw": "art-source/fx_firebomb_fly/raw-comfy.png",
+   "comfyFile": "fx_firebomb_fly_v2_00003_.png",
+   "seed": 61711,
+   "prompt": "tall glass bottle with a burning cloth rag stuffed in its neck, tumbling through the air, small flames on the rag, bottle shape, not round, visual effect sprite for a 1990s boomer-shooter first-person game, retro pixel art, centred in the frame, bold simple shapes, chunky hard-edged pixels, limited palette, solid flat magenta #FF00FF background, horizontal sprite sheet of 2 evenly spaced frames showing the effect from start to finish, the exact same effect at the same size and colours in every frame, frames do not overlap",
+   "canvas": [
+    16,
+    16
+   ],
+   "fit": [
+    14,
+    14
+   ],
+   "anchor": "center",
+   "frames": [
+    "assets/sprites/fx/fx_firebomb_fly_f1.png",
+    "assets/sprites/fx/fx_firebomb_fly_f2.png"
+   ],
+   "fullbright": true,
+   "glow_min": [
+    0.55,
+    0.15
+   ],
+   "derive": {
+    "cell": 0,
+    "cells": 2,
+    "rotate": [
+     0,
+     -90
+    ],
+    "why": "the two raw frames are tilted almost the same way; frame 1 is turned a further quarter turn for frame 2 so the bottle tumbles"
+   },
+   "glow_share": 0.2
+  }
+ ]
+}

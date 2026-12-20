@@ -1226,6 +1226,14 @@
    256,
    256
   ],
+  "assets/sprites/fx/fx_firebomb_fly_f1.png": [
+   64,
+   64
+  ],
+  "assets/sprites/fx/fx_firebomb_fly_f2.png": [
+   64,
+   64
+  ],
   "assets/sprites/fx/fx_flame_stream_f1.png": [
    128,
    128
@@ -1263,6 +1271,14 @@
    64
   ],
   "assets/sprites/fx/fx_gibs_f6.png": [
+   64,
+   64
+  ],
+  "assets/sprites/fx/fx_pipebomb_fly_f1.png": [
+   64,
+   64
+  ],
+  "assets/sprites/fx/fx_pipebomb_fly_f2.png": [
    64,
    64
   ],
@@ -1358,6 +1374,14 @@
    128,
    128
   ],
+  "assets/sprites/pickups/pkp_ammo_pipebomb.png": [
+   128,
+   128
+  ],
+  "assets/sprites/pickups/pkp_ammo_pipebomb_x3.png": [
+   128,
+   128
+  ],
   "assets/sprites/pickups/pkp_ammo_rifle_box.png": [
    128,
    128
@@ -1443,6 +1467,18 @@
    128
   ],
   "assets/sprites/pickups/wpk_dbl.png": [
+   256,
+   128
+  ],
+  "assets/sprites/pickups/wpk_flamer.png": [
+   256,
+   128
+  ],
+  "assets/sprites/pickups/wpk_nailgun.png": [
+   256,
+   128
+  ],
+  "assets/sprites/pickups/wpk_pipebomb.png": [
    256,
    128
   ],
