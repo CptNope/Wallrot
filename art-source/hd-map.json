@@ -2276,13 +2276,23 @@
    726.6
   ],
   "at": [
-   20,
-   29,
    25,
-   35
+   43,
+   15,
+   21
   ],
   "score": 0.136,
-  "status": "ok"
+  "status": "ok",
+  "locked": true,
+  "rescaled": {
+   "factor": 0.6,
+   "was": [
+    20,
+    29,
+    25,
+    35
+   ]
+  }
  },
  "assets/sprites/enemies/enm_dog_bite_a1_f2.png": {
   "raw": "art-source/enm_dog/combat-raw.png",
@@ -2293,13 +2303,23 @@
    695.8
   ],
   "at": [
-   22,
-   4,
-   20,
-   55
+   26,
+   28,
+   12,
+   33
   ],
   "score": 0.129,
-  "status": "ok"
+  "status": "ok",
+  "locked": true,
+  "rescaled": {
+   "factor": 0.6,
+   "was": [
+    22,
+    4,
+    20,
+    55
+   ]
+  }
  },
  "assets/sprites/enemies/enm_dog_bite_a1_f3.png": {
   "raw": "art-source/enm_dog/combat-raw.png",
@@ -2310,13 +2330,23 @@
    723.2
   ],
   "at": [
-   22,
-   9,
-   20,
-   55
+   26,
+   31,
+   12,
+   33
   ],
   "score": 0.139,
-  "status": "ok"
+  "status": "ok",
+  "locked": true,
+  "rescaled": {
+   "factor": 0.6,
+   "was": [
+    22,
+    9,
+    20,
+    55
+   ]
+  }
  },
  "assets/sprites/enemies/enm_dog_die_a1_f1.png": {
   "raw": "art-source/enm_dog/die-raw.png",
@@ -2327,13 +2357,23 @@
    548.5
   ],
   "at": [
-   7,
-   16,
-   50,
-   48
+   17,
+   35,
+   30,
+   29
   ],
   "score": 0.116,
-  "status": "ok"
+  "status": "ok",
+  "locked": true,
+  "rescaled": {
+   "factor": 0.6,
+   "was": [
+    7,
+    16,
+    50,
+    48
+   ]
+  }
  },
  "assets/sprites/enemies/enm_dog_die_a1_f2.png": {
   "raw": "art-source/enm_dog/die-raw.png",
@@ -2344,13 +2384,23 @@
    554.7
   ],
   "at": [
-   9,
-   33,
-   47,
-   31
+   18,
+   45,
+   28,
+   19
   ],
   "score": 0.121,
-  "status": "ok"
+  "status": "ok",
+  "locked": true,
+  "rescaled": {
+   "factor": 0.6,
+   "was": [
+    9,
+    33,
+    47,
+    31
+   ]
+  }
  },
  "assets/sprites/enemies/enm_dog_die_a1_f3.png": {
   "raw": "art-source/enm_dog/die-raw.png",
@@ -2361,13 +2411,23 @@
    550.6
   ],
   "at": [
-   11,
-   27,
+   20,
    42,
-   37
+   25,
+   22
   ],
   "score": 0.123,
-  "status": "ok"
+  "status": "ok",
+  "locked": true,
+  "rescaled": {
+   "factor": 0.6,
+   "was": [
+    11,
+    27,
+    42,
+    37
+   ]
+  }
  },
  "assets/sprites/enemies/enm_dog_die_a1_f4.png": {
   "raw": "art-source/enm_dog/die-raw.png",
@@ -2378,13 +2438,23 @@
    554.7
   ],
   "at": [
-   2,
-   50,
-   60,
-   14
+   14,
+   56,
+   36,
+   8
   ],
   "score": 0.115,
-  "status": "ok"
+  "status": "ok",
+  "locked": true,
+  "rescaled": {
+   "factor": 0.6,
+   "was": [
+    2,
+    50,
+    60,
+    14
+   ]
+  }
  },
  "assets/sprites/enemies/enm_dog_idle_a1_f1.png": {
   "raw": "art-source/enm_dog/combat-raw.png",
@@ -2395,13 +2465,23 @@
    764.8
   ],
   "at": [
-   19,
-   10,
-   26,
-   54
+   24,
+   32,
+   16,
+   32
   ],
   "score": 0.156,
-  "status": "ok"
+  "status": "ok",
+  "locked": true,
+  "rescaled": {
+   "factor": 0.6,
+   "was": [
+    19,
+    10,
+    26,
+    54
+   ]
+  }
  },
  "assets/sprites/enemies/enm_dog_idle_a1_f2.png": {
   "raw": "art-source/enm_dog/combat-raw.png",
@@ -2412,13 +2492,23 @@
    724.5
   ],
   "at": [
-   20,
-   10,
    25,
-   54
+   32,
+   15,
+   32
   ],
   "score": 0.147,
-  "status": "ok"
+  "status": "ok",
+  "locked": true,
+  "rescaled": {
+   "factor": 0.6,
+   "was": [
+    20,
+    10,
+    25,
+    54
+   ]
+  }
  },
  "assets/sprites/enemies/enm_dog_pain_a1_f1.png": {
   "raw": "art-source/enm_dog/combat-raw.png",
@@ -2429,13 +2519,23 @@
    722.7
   ],
   "at": [
-   20,
-   10,
    25,
-   54
+   32,
+   15,
+   32
   ],
   "score": 0.124,
-  "status": "ok"
+  "status": "ok",
+  "locked": true,
+  "rescaled": {
+   "factor": 0.6,
+   "was": [
+    20,
+    10,
+    25,
+    54
+   ]
+  }
  },
  "assets/sprites/enemies/enm_dog_run_a1_f1.png": {
   "raw": "art-source/enm_dog/run-raw.png",
@@ -2446,13 +2546,23 @@
    748
   ],
   "at": [
-   20,
-   10,
    25,
-   54
+   32,
+   15,
+   32
   ],
   "score": 0.137,
-  "status": "ok"
+  "status": "ok",
+  "locked": true,
+  "rescaled": {
+   "factor": 0.6,
+   "was": [
+    20,
+    10,
+    25,
+    54
+   ]
+  }
  },
  "assets/sprites/enemies/enm_dog_run_a1_f2.png": {
   "raw": "art-source/enm_dog/run-raw.png",
@@ -2463,13 +2573,23 @@
    616
   ],
   "at": [
-   20,
-   1,
-   24,
-   58
+   25,
+   26,
+   14,
+   35
   ],
   "score": 0.133,
-  "status": "ok"
+  "status": "ok",
+  "locked": true,
+  "rescaled": {
+   "factor": 0.6,
+   "was": [
+    20,
+    1,
+    24,
+    58
+   ]
+  }
  },
  "assets/sprites/enemies/enm_dog_run_a1_f3.png": {
   "raw": "art-source/enm_dog/run-raw.png",
@@ -2480,13 +2600,23 @@
    750.5
   ],
   "at": [
-   20,
-   11,
    25,
-   53
+   32,
+   15,
+   32
   ],
   "score": 0.146,
-  "status": "ok"
+  "status": "ok",
+  "locked": true,
+  "rescaled": {
+   "factor": 0.6,
+   "was": [
+    20,
+    11,
+    25,
+    53
+   ]
+  }
  },
  "assets/sprites/enemies/enm_dog_run_a1_f4.png": {
   "raw": "art-source/enm_dog/run-raw.png",
@@ -2497,13 +2627,23 @@
    744.5
   ],
   "at": [
-   19,
-   4,
-   26,
-   60
+   24,
+   28,
+   16,
+   36
   ],
   "score": 0.144,
-  "status": "ok"
+  "status": "ok",
+  "locked": true,
+  "rescaled": {
+   "factor": 0.6,
+   "was": [
+    19,
+    4,
+    26,
+    60
+   ]
+  }
  },
  "assets/sprites/enemies/enm_gib_gib_a1_f1.png": {
   "raw": "art-source/enm_gib/raw.png",
@@ -6588,13 +6728,23 @@
    1254
   ],
   "at": [
-   12,
-   2,
-   39,
-   62
+   22,
+   33,
+   20,
+   31
   ],
   "score": 0.102,
-  "status": "ok"
+  "status": "ok",
+  "locked": true,
+  "rescaled": {
+   "factor": 0.5,
+   "was": [
+    12,
+    2,
+    39,
+    62
+   ]
+  }
  },
  "assets/sprites/props/prp_barrel_red.png": {
   "raw": "art-source/prp_barrel_red/raw.png",
@@ -6605,13 +6755,23 @@
    1254
   ],
   "at": [
-   10,
-   2,
-   43,
-   62
+   21,
+   33,
+   22,
+   31
   ],
   "score": 0.1,
-  "status": "ok"
+  "status": "ok",
+  "locked": true,
+  "rescaled": {
+   "factor": 0.5,
+   "was": [
+    10,
+    2,
+    43,
+    62
+   ]
+  }
  },
  "assets/sprites/props/prp_barrel_toxic_f1.png": {
   "raw": "art-source/prp_barrel_toxic/raw.png",
@@ -6622,13 +6782,23 @@
    883.1
   ],
   "at": [
-   15,
-   8,
-   34,
-   56
+   22,
+   33,
+   19,
+   31
   ],
   "score": 0.123,
-  "status": "ok"
+  "status": "ok",
+  "locked": true,
+  "rescaled": {
+   "factor": 0.55,
+   "was": [
+    15,
+    8,
+    34,
+    56
+   ]
+  }
  },
  "assets/sprites/props/prp_barrel_toxic_f2.png": {
   "raw": "art-source/prp_barrel_toxic/raw.png",
@@ -6639,13 +6809,23 @@
    883.1
   ],
   "at": [
-   15,
-   8,
-   34,
-   56
+   22,
+   33,
+   19,
+   31
   ],
   "score": 0.122,
-  "status": "ok"
+  "status": "ok",
+  "locked": true,
+  "rescaled": {
+   "factor": 0.55,
+   "was": [
+    15,
+    8,
+    34,
+    56
+   ]
+  }
  },
  "assets/sprites/props/prp_barrier.png": {
   "raw": "art-source/prp_barrier/raw.png",
@@ -6656,13 +6836,23 @@
    880.3
   ],
   "at": [
-   2,
-   28,
-   124,
-   36
+   18,
+   37,
+   93,
+   27
   ],
   "score": 0.194,
-  "status": "ok"
+  "status": "ok",
+  "locked": true,
+  "rescaled": {
+   "factor": 0.75,
+   "was": [
+    2,
+    28,
+    124,
+    36
+   ]
+  }
  },
  "assets/sprites/props/prp_bench.png": {
   "raw": "art-source/prp_bench/raw-v1.png",
@@ -6673,14 +6863,23 @@
    887
   ],
   "at": [
-   2,
-   9,
-   124,
-   55
+   33,
+   36,
+   62,
+   28
   ],
   "score": 0.112,
   "status": "ok",
-  "locked": true
+  "locked": true,
+  "rescaled": {
+   "factor": 0.5,
+   "was": [
+    2,
+    9,
+    124,
+    55
+   ]
+  }
  },
  "assets/sprites/props/prp_bodybag.png": {
   "raw": "art-source/prp_bodybag/raw.png",
@@ -6710,15 +6909,24 @@
    637
   ],
   "at": [
-   2,
-   14,
-   60,
-   50
+   16,
+   36,
+   33,
+   28
   ],
   "score": 0.153,
   "status": "ok",
   "locked": true,
-  "note": "Common scale and registered source crop preserve the flame height variation and ground baseline."
+  "note": "Common scale and registered source crop preserve the flame height variation and ground baseline.",
+  "rescaled": {
+   "factor": 0.55,
+   "was": [
+    2,
+    14,
+    60,
+    50
+   ]
+  }
  },
  "assets/sprites/props/prp_campfire_f2.png": {
   "raw": "art-source/prp_campfire/raw.png",
@@ -6729,15 +6937,24 @@
    637
   ],
   "at": [
-   2,
-   7,
-   60,
-   57
+   16,
+   33,
+   33,
+   31
   ],
   "score": 0.149,
   "status": "ok",
   "locked": true,
-  "note": "Common scale and registered source crop preserve the flame height variation and ground baseline."
+  "note": "Common scale and registered source crop preserve the flame height variation and ground baseline.",
+  "rescaled": {
+   "factor": 0.55,
+   "was": [
+    2,
+    7,
+    60,
+    57
+   ]
+  }
  },
  "assets/sprites/props/prp_campfire_f3.png": {
   "raw": "art-source/prp_campfire/raw.png",
@@ -6748,15 +6965,24 @@
    637
   ],
   "at": [
-   2,
-   14,
-   60,
-   50
+   16,
+   36,
+   33,
+   28
   ],
   "score": 0.149,
   "status": "ok",
   "locked": true,
-  "note": "Common scale and registered source crop preserve the flame height variation and ground baseline."
+  "note": "Common scale and registered source crop preserve the flame height variation and ground baseline.",
+  "rescaled": {
+   "factor": 0.55,
+   "was": [
+    2,
+    14,
+    60,
+    50
+   ]
+  }
  },
  "assets/sprites/props/prp_campfire_f4.png": {
   "raw": "art-source/prp_campfire/raw.png",
@@ -6767,15 +6993,24 @@
    637
   ],
   "at": [
-   2,
-   25,
-   60,
-   39
+   16,
+   43,
+   33,
+   21
   ],
   "score": 0.143,
   "status": "ok",
   "locked": true,
-  "note": "Common scale and registered source crop preserve the flame height variation and ground baseline."
+  "note": "Common scale and registered source crop preserve the flame height variation and ground baseline.",
+  "rescaled": {
+   "factor": 0.55,
+   "was": [
+    2,
+    25,
+    60,
+    39
+   ]
+  }
  },
  "assets/sprites/props/prp_car_burnt.png": {
   "raw": "art-source/prp_car_burnt/raw.png",
@@ -6786,13 +7021,23 @@
    887
   ],
   "at": [
-   1,
-   2,
-   125,
-   62
+   23,
+   24,
+   81,
+   40
   ],
   "score": 0.081,
-  "status": "ok"
+  "status": "ok",
+  "locked": true,
+  "rescaled": {
+   "factor": 0.65,
+   "was": [
+    1,
+    2,
+    125,
+    62
+   ]
+  }
  },
  "assets/sprites/props/prp_cart.png": {
   "raw": "art-source/prp_cart/raw.png",
@@ -6803,13 +7048,23 @@
    1214
   ],
   "at": [
-   2,
-   24,
-   60,
-   40
+   16,
+   42,
+   33,
+   22
   ],
   "score": 0.215,
-  "status": "ok"
+  "status": "ok",
+  "locked": true,
+  "rescaled": {
+   "factor": 0.55,
+   "was": [
+    2,
+    24,
+    60,
+    40
+   ]
+  }
  },
  "assets/sprites/props/prp_cone.png": {
   "raw": "art-source/prp_cone/raw.png",
@@ -6820,13 +7075,23 @@
    1254
   ],
   "at": [
-   9,
-   4,
-   45,
-   60
+   23,
+   41,
+   17,
+   23
   ],
   "score": 0.139,
-  "status": "ok"
+  "status": "ok",
+  "locked": true,
+  "rescaled": {
+   "factor": 0.38,
+   "was": [
+    9,
+    4,
+    45,
+    60
+   ]
+  }
  },
  "assets/sprites/props/prp_corpse_a.png": {
   "raw": "art-source/prp_corpse_a/raw.png",
@@ -6871,15 +7136,24 @@
    1108
   ],
   "at": [
-   3,
-   4,
-   57,
-   60
+   16,
+   31,
+   31,
+   33
   ],
   "score": 0.107,
   "status": "ok",
   "locked": true,
-  "note": "Exact native source bounds preserve bottom anchoring."
+  "note": "Exact native source bounds preserve bottom anchoring.",
+  "rescaled": {
+   "factor": 0.55,
+   "was": [
+    3,
+    4,
+    57,
+    60
+   ]
+  }
  },
  "assets/sprites/props/prp_dumpster.png": {
   "raw": "art-source/prp_dumpster/raw.png",
@@ -6890,13 +7164,23 @@
    1248.8
   ],
   "at": [
-   1,
-   4,
-   62,
-   60
+   9,
+   19,
+   46,
+   45
   ],
   "score": 0.089,
-  "status": "ok"
+  "status": "ok",
+  "locked": true,
+  "rescaled": {
+   "factor": 0.75,
+   "was": [
+    1,
+    4,
+    62,
+    60
+   ]
+  }
  },
  "assets/sprites/props/prp_firebarrel_f1.png": {
   "raw": "art-source/prp_firebarrel/raw.png",
@@ -6907,13 +7191,23 @@
    793
   ],
   "at": [
-   17,
-   4,
-   29,
-   60
+   24,
+   31,
+   16,
+   33
   ],
   "score": 0.133,
-  "status": "ok"
+  "status": "ok",
+  "locked": true,
+  "rescaled": {
+   "factor": 0.55,
+   "was": [
+    17,
+    4,
+    29,
+    60
+   ]
+  }
  },
  "assets/sprites/props/prp_firebarrel_f2.png": {
   "raw": "art-source/prp_firebarrel/raw.png",
@@ -6924,13 +7218,23 @@
    793
   ],
   "at": [
-   17,
-   2,
-   29,
-   62
+   24,
+   30,
+   16,
+   34
   ],
   "score": 0.132,
-  "status": "ok"
+  "status": "ok",
+  "locked": true,
+  "rescaled": {
+   "factor": 0.55,
+   "was": [
+    17,
+    2,
+    29,
+    62
+   ]
+  }
  },
  "assets/sprites/props/prp_firebarrel_f3.png": {
   "raw": "art-source/prp_firebarrel/raw.png",
@@ -6941,13 +7245,23 @@
    793
   ],
   "at": [
-   17,
-   4,
-   29,
-   60
+   24,
+   31,
+   16,
+   33
   ],
   "score": 0.136,
-  "status": "ok"
+  "status": "ok",
+  "locked": true,
+  "rescaled": {
+   "factor": 0.55,
+   "was": [
+    17,
+    4,
+    29,
+    60
+   ]
+  }
  },
  "assets/sprites/props/prp_firebarrel_f4.png": {
   "raw": "art-source/prp_firebarrel/raw.png",
@@ -6958,13 +7272,23 @@
    793
   ],
   "at": [
-   17,
-   2,
-   29,
-   62
+   24,
+   30,
+   16,
+   34
   ],
   "score": 0.137,
-  "status": "ok"
+  "status": "ok",
+  "locked": true,
+  "rescaled": {
+   "factor": 0.55,
+   "was": [
+    17,
+    2,
+    29,
+    62
+   ]
+  }
  },
  "assets/sprites/props/prp_floodlight.png": {
   "raw": "art-source/prp_floodlight/raw.png",
@@ -6975,15 +7299,24 @@
    1515
   ],
   "at": [
-   2,
-   9,
-   60,
-   119
+   8,
+   33,
+   48,
+   95
   ],
   "score": 0.159,
   "status": "ok",
   "locked": true,
-  "note": "Exact opaque native source bounds preserve the complete outline and bottom anchoring."
+  "note": "Exact opaque native source bounds preserve the complete outline and bottom anchoring.",
+  "rescaled": {
+   "factor": 0.8,
+   "was": [
+    2,
+    9,
+    60,
+    119
+   ]
+  }
  },
  "assets/sprites/props/prp_generator.png": {
   "raw": "art-source/prp_generator/raw-v1.png",
@@ -6994,14 +7327,23 @@
    1244
   ],
   "at": [
-   2,
-   5,
-   60,
-   59
+   18,
+   37,
+   27,
+   27
   ],
   "score": 0.104,
   "status": "ok",
-  "locked": true
+  "locked": true,
+  "rescaled": {
+   "factor": 0.45,
+   "was": [
+    2,
+    5,
+    60,
+    59
+   ]
+  }
  },
  "assets/sprites/props/prp_gurney.png": {
   "raw": "art-source/prp_gurney/raw.png",
@@ -7029,14 +7371,23 @@
    1254
   ],
   "at": [
-   2,
-   3,
-   60,
-   61
+   8,
+   15,
+   48,
+   49
   ],
   "score": 0.107,
   "status": "ok",
-  "locked": true
+  "locked": true,
+  "rescaled": {
+   "factor": 0.8,
+   "was": [
+    2,
+    3,
+    60,
+    61
+   ]
+  }
  },
  "assets/sprites/props/prp_hive_cocoon.png": {
   "raw": "art-source/prp_hive_cocoon/raw-v1.png",
@@ -7047,14 +7398,23 @@
    1774
   ],
   "at": [
-   10,
-   2,
-   44,
-   126
+   21,
+   65,
+   22,
+   63
   ],
   "score": 0.123,
   "status": "ok",
-  "locked": true
+  "locked": true,
+  "rescaled": {
+   "factor": 0.5,
+   "was": [
+    10,
+    2,
+    44,
+    126
+   ]
+  }
  },
  "assets/sprites/props/prp_hive_pod_f1.png": {
   "raw": "art-source/prp_hive_pod/raw.png",
@@ -7122,13 +7482,23 @@
    1254
   ],
   "at": [
-   9,
-   4,
-   45,
-   60
+   22,
+   37,
+   20,
+   27
   ],
   "score": 0.124,
-  "status": "ok"
+  "status": "ok",
+  "locked": true,
+  "rescaled": {
+   "factor": 0.45,
+   "was": [
+    9,
+    4,
+    45,
+    60
+   ]
+  }
  },
  "assets/sprites/props/prp_ivstand.png": {
   "raw": "art-source/prp_ivstand/raw-v1.png",
@@ -7139,14 +7509,23 @@
    1774
   ],
   "at": [
-   7,
-   2,
-   50,
-   126
+   20,
+   68,
+   24,
+   60
   ],
   "score": 0.144,
   "status": "ok",
-  "locked": true
+  "locked": true,
+  "rescaled": {
+   "factor": 0.48,
+   "was": [
+    7,
+    2,
+    50,
+    126
+   ]
+  }
  },
  "assets/sprites/props/prp_lamp.png": {
   "raw": "art-source/prp_lamp/raw.png",
@@ -7191,14 +7570,23 @@
    1983
   ],
   "at": [
+   23,
+   24,
    18,
-   2,
-   27,
-   62
+   40
   ],
   "score": 0.125,
   "status": "ok",
-  "locked": true
+  "locked": true,
+  "rescaled": {
+   "factor": 0.65,
+   "was": [
+    18,
+    2,
+    27,
+    62
+   ]
+  }
  },
  "assets/sprites/props/prp_payphone.png": {
   "raw": "art-source/prp_payphone/raw-v1.png",
@@ -7209,14 +7597,23 @@
    1774
   ],
   "at": [
-   3,
-   2,
-   49,
-   126
+   17,
+   61,
+   26,
+   67
   ],
   "score": 0.122,
   "status": "ok",
-  "locked": true
+  "locked": true,
+  "rescaled": {
+   "factor": 0.53,
+   "was": [
+    3,
+    2,
+    49,
+    126
+   ]
+  }
  },
  "assets/sprites/props/prp_sandbags.png": {
   "raw": "art-source/prp_sandbags/raw.png",
@@ -7262,13 +7659,23 @@
    1199
   ],
   "at": [
-   1,
-   26,
-   62,
-   38
+   12,
+   39,
+   40,
+   25
   ],
   "score": 0.086,
-  "status": "ok"
+  "status": "ok",
+  "locked": true,
+  "rescaled": {
+   "factor": 0.65,
+   "was": [
+    1,
+    26,
+    62,
+    38
+   ]
+  }
  },
  "assets/sprites/props/prp_tree_dead.png": {
   "raw": "art-source/prp_tree_dead/raw.png",
@@ -7296,13 +7703,23 @@
    887
   ],
   "at": [
-   16,
-   4,
-   96,
-   60
+   23,
+   13,
+   82,
+   51
   ],
   "score": 0.155,
-  "status": "ok"
+  "status": "ok",
+  "locked": true,
+  "rescaled": {
+   "factor": 0.85,
+   "was": [
+    16,
+    4,
+    96,
+    60
+   ]
+  }
  },
  "assets/sprites/props/prp_vending_f1.png": {
   "raw": "art-source/prp_vending/raw.png",
@@ -7313,15 +7730,24 @@
    797
   ],
   "at": [
-   2,
-   23,
-   60,
-   105
+   15,
+   69,
+   34,
+   59
   ],
   "score": 0.153,
   "status": "ok",
   "locked": true,
-  "note": "Fixed shared geometry crop; frame 2 is a lighting-only palette edit of frame 1."
+  "note": "Fixed shared geometry crop; frame 2 is a lighting-only palette edit of frame 1.",
+  "rescaled": {
+   "factor": 0.56,
+   "was": [
+    2,
+    23,
+    60,
+    105
+   ]
+  }
  },
  "assets/sprites/props/prp_vending_f2.png": {
   "raw": "art-source/prp_vending/raw.png",
@@ -7332,15 +7758,24 @@
    797
   ],
   "at": [
-   2,
-   23,
-   60,
-   105
+   15,
+   69,
+   34,
+   59
   ],
   "score": 0.181,
   "status": "ok",
   "locked": true,
-  "note": "Fixed shared geometry crop; frame 2 is a lighting-only palette edit of frame 1."
+  "note": "Fixed shared geometry crop; frame 2 is a lighting-only palette edit of frame 1.",
+  "rescaled": {
+   "factor": 0.56,
+   "was": [
+    2,
+    23,
+    60,
+    105
+   ]
+  }
  },
  "assets/sprites/props/prp_wheelchair.png": {
   "raw": "art-source/prp_wheelchair/raw-v1.png",
@@ -7351,14 +7786,23 @@
    1254
   ],
   "at": [
-   7,
-   2,
-   49,
-   62
+   20,
+   33,
+   24,
+   31
   ],
   "score": 0.119,
   "status": "ok",
-  "locked": true
+  "locked": true,
+  "rescaled": {
+   "factor": 0.5,
+   "was": [
+    7,
+    2,
+    49,
+    62
+   ]
+  }
  },
  "assets/sprites/props/prp_wire.png": {
   "raw": "art-source/prp_wire/raw.png",

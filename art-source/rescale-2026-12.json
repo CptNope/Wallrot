@@ -1,0 +1,41 @@
+{
+ "rule": "1 m is about 32 px (zombies are 56 px; walls 64 px = 2 m). Factor applies to every frame of the asset. Target is the real-world height unless noted.",
+ "factors": {
+  "prp_trash": 0.65,
+  "prp_dumpster": 0.75,
+  "prp_barrel": 0.5,
+  "prp_barrel_red": 0.5,
+  "prp_barrel_toxic": 0.55,
+  "prp_firebarrel": 0.55,
+  "prp_cone": 0.38,
+  "prp_hydrant": 0.45,
+  "prp_mailbox": 0.65,
+  "prp_cart": 0.55,
+  "prp_car_burnt": 0.65,
+  "prp_van": 0.85,
+  "prp_barrier": 0.75,
+  "prp_vending": 0.56,
+  "prp_crate": 0.55,
+  "prp_campfire": 0.55,
+  "prp_bench": 0.5,
+  "prp_wheelchair": 0.5,
+  "prp_ivstand": 0.48,
+  "prp_payphone": 0.53,
+  "prp_generator": 0.45,
+  "prp_hedgehog": 0.8,
+  "prp_hive_cocoon": 0.5,
+  "prp_floodlight": 0.8,
+  "enm_dog": 0.6
+ },
+ "targets_m": {
+  "prp_trash": "bag pile 0.8 tall, 1.3 wide", "prp_dumpster": "1.4 tall", "prp_barrel": "oil drum 0.95",
+  "prp_barrel_red": "0.95", "prp_barrel_toxic": "0.95", "prp_firebarrel": "drum plus flames 1.0",
+  "prp_cone": "0.7", "prp_hydrant": "0.85", "prp_mailbox": "1.25", "prp_cart": "on its side 0.7",
+  "prp_car_burnt": "1.25 tall (kept wider than a real car front so it still reads as cover)",
+  "prp_van": "1.6 tall", "prp_barrier": "jersey barrier 0.85", "prp_vending": "1.85", "prp_crate": "1.0",
+  "prp_campfire": "0.9 with flames", "prp_bench": "0.85", "prp_wheelchair": "0.95", "prp_ivstand": "1.9",
+  "prp_payphone": "2.1 with hood", "prp_generator": "portable 0.8", "prp_hedgehog": "1.5",
+  "prp_hive_cocoon": "a wrapped person, 2.0", "prp_floodlight": "3.0 with mast",
+  "enm_dog": "1.0 (real dogs are ~0.7; kept a little larger so it stays readable and hittable)"
+ }
+}
