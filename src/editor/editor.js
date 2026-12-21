@@ -44,6 +44,7 @@ function texFor(id) {
 }
 function thumb(id) {
   if (thumbs.has(id)) return thumbs.get(id);
+  if (id === 'ed_stairs') { thumbs.set(id, stairsIcon()); return thumbs.get(id); }
   const t = texFor(id);
   const c = document.createElement('canvas');
   c.width = t.w;
@@ -52,6 +53,42 @@ function thumb(id) {
   c.getContext('2d').putImageData(img, 0, 0);
   thumbs.set(id, c);
   return c;
+}
+
+/** The stairwell marker has no frame in ed_icons: draw steps going up to the right. */
+function stairsIcon() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 16;
+  const g = c.getContext('2d');
+  g.fillStyle = '#16151A'; g.fillRect(0, 0, 16, 16);
+  g.fillStyle = '#5F86A6';
+  for (let i = 0; i < 4; i++) g.fillRect(1 + i * 3.5, 13 - i * 3.5, 15 - i * 3.5, 2.5);
+  g.strokeStyle = '#FFD25A'; g.lineWidth = 1; g.strokeRect(0.5, 0.5, 15, 15);
+  return c;
+}
+
+// ---------------------------------------------------------------- storeys
+function renderStoreys() {
+  const box = $('#storeys');
+  box.replaceChildren();
+  const lvl = S.level;
+  lvl.storeys.forEach((st, i) => {
+    const b = el('button', { class: i === lvl.cur ? 'on' : '', title: i ? `Storey "${st.id}"` : 'The main storey (the file\'s own grids)' }, st.name || (i ? st.id : 'Main'));
+    b.onclick = () => setStorey(i);
+    box.append(b);
+  });
+  const add = el('button', { title: 'Add a storey: an upstairs, a basement or a roof, the same size as this one' }, '+ Storey');
+  add.onclick = () => edit(() => { lvl.addStorey(`Storey ${lvl.storeys.length}`); S.sel = null; });
+  box.append(add);
+}
+
+function setStorey(i) {
+  S.level.setStorey(i);
+  S.sel = null;
+  S.redraw = true;
+  renderStoreys();
+  renderInspector();
+  updateStatus();
 }
 
 // ---------------------------------------------------------------- palette
@@ -169,6 +206,7 @@ function changed() {
     store.set('wallrot.editor.autosave', JSON.stringify({ fileName: S.fileName, json }));
   }, 250);
   renderInspector();
+  renderStoreys();
 }
 
 function updateTitle() {
@@ -214,6 +252,19 @@ function renderInspector() {
   if (sel?.kind === 'light' && lvl.lights.includes(sel.ref)) return inspectLight(box, sel.ref);
   S.sel = null;
 
+  if (lvl.cur > 0) {
+    // A storey other than the main one: its name (shown when the player arrives), id and lighting.
+    const st = lvl.st;
+    box.append(el('h2', {}, 'Storey'));
+    box.append(field('name', input(st.name || '', (v) => { st.name = v || null; }, { placeholder: 'shown on arrival, e.g. Second floor' })));
+    box.append(field('id', input(st.id, (v) => { if (v && !lvl.storeys.some((o) => o !== st && o.id === v)) st.id = v; })));
+    box.append(field('ambient', input(st.extra.ambient ?? lvl.meta.ambient ?? 200, (v) => { st.extra.ambient = Math.max(0, Math.min(255, v)); }, { type: 'number', min: 0, max: 255 })));
+    box.append(el('p', { class: 'hint' }, 'Same size as the main storey. Join storeys with stairwell markers (ed_stairs): stepping onto one takes the player to the one it leads to. Triggers here act on this storey.'));
+    const del = el('button', {}, 'Delete storey');
+    del.onclick = () => { if (confirm(`Delete the storey "${st.name || st.id}" and everything on it?`)) edit(() => lvl.removeStorey(lvl.cur)); };
+    box.append(el('div', { class: 'row' }, del));
+    return;
+  }
   const m = lvl.meta;
   box.append(el('h2', {}, 'Level'));
   box.append(field('id', input(m.id, (v) => { m.id = v; })));
@@ -270,6 +321,19 @@ function inspectThing(box, t) {
     const trig = [['', '(none)'], ...S.level.triggers.map((x) => x.id).filter(Boolean).map((x) => [x])];
     box.append(field('on death', select(trig, t.onDeath || '', (v) => { if (v) t.onDeath = v; else delete t.onDeath; })));
     box.append(field('at half health', select(trig, t.onHalf || '', (v) => { if (v) t.onHalf = v; else delete t.onHalf; })));
+  }
+  if (t.type === 'ed_stairs') {
+    // Pairing: choosing the stairwell this one leads to points that one back here too.
+    const others = S.level.allStairs().filter((o) => o.t !== t && o.storey !== S.level.cur);
+    const opts = [['', '(nowhere yet)'], ...others.map((o) => [o.t.id, `${o.t.id} (${S.level.storeys[o.storey].name || S.level.storeys[o.storey].id})`])];
+    box.append(field('leads to', select(opts, t.to || '', (v) => {
+      const old = others.find((o) => o.t.id === t.to);
+      if (old && old.t.to === t.id) old.t.to = '';
+      t.to = v;
+      const now = others.find((o) => o.t.id === v);
+      if (now) now.t.to = t.id;
+    })));
+    box.append(el('p', { class: 'hint' }, 'Stepping onto this cell takes the player to that stairwell, facing its arrow. Put one on each storey; they pair up as you place them.'));
   }
   if (isDoor(t.type)) {
     box.append(field('flags', el('div', {}, flag('locked', 'locked until a script unlocks it'), flag('secret', 'secret (counts toward secrets)'))));
@@ -387,7 +451,11 @@ function renderProblems() {
   ul.append(el('li', { class: errs ? 'error' : 'warning' }, `${errs} error${errs === 1 ? '' : 's'}, ${S.problems.length - errs} warning${S.problems.length - errs === 1 ? '' : 's'}`));
   for (const p of S.problems.slice(0, 60)) {
     const li = el('li', { class: p.severity }, `${p.severity === 'error' ? '✕' : '!'} ${p.message}${p.at ? ` (${p.at.map((v) => Math.floor(v)).join(', ')})` : ''}`);
-    if (p.at) li.onclick = () => centerOn(p.at[0] + 0.5, p.at[1] + 0.5);
+    if (p.at || p.storey) li.onclick = () => {
+      const i = Math.max(0, S.level.storeys.findIndex((s) => s.id === p.storey));
+      if (i !== S.level.cur) setStorey(p.storey ? i : 0);
+      if (p.at) centerOn(p.at[0] + 0.5, p.at[1] + 0.5);
+    };
     ul.append(li);
   }
 }
@@ -668,6 +736,7 @@ addEventListener('keydown', (e) => {
   if (e.target.matches('input, textarea, select')) return;
   const k = e.key.toLowerCase();
   const mod = e.ctrlKey || e.metaKey;
+  if (e.key === 'PageUp' || e.key === 'PageDown') { e.preventDefault(); setStorey(S.level.cur + (e.key === 'PageUp' ? 1 : -1)); return; }
   if (mod && k === 'z') { e.preventDefault(); if (e.shiftKey ? S.level.redo() : S.level.undo()) { S.sel = null; changed(); } return; }
   if (mod && k === 'y') { e.preventDefault(); if (S.level.redo()) { S.sel = null; changed(); } return; }
   if (mod && k === 's') { e.preventDefault(); save(); return; }
@@ -709,6 +778,7 @@ function loadLevel(json, fileName, handle = null) {
   renderProblems();
   renderInspector();
   renderPalette();
+  renderStoreys();
   updateTitle();
   updateStatus();
   S.redraw = true;
@@ -749,9 +819,11 @@ async function save() {
 function playtest(from) {
   const json = S.level.toJSON();
   if (from && S.level.inside(from.cx, from.cy) && !S.level.get('walls', from.cx, from.cy)) {
-    const start = json.things.find((t) => t.type === 'ed_player_start');
-    const copy = { ...start, x: from.cx + 0.5, y: from.cy + 0.5 };
-    json.things = json.things.map((t) => (t === start ? copy : t));
+    // Start at the cursor on the storey being edited: move the player start there.
+    const bodies = [json, ...(json.storeys || [])];
+    const start = bodies.flatMap((b) => b.things).find((t) => t.type === 'ed_player_start') || { type: 'ed_player_start', angle: 0 };
+    for (const b of bodies) b.things = b.things.filter((t) => t.type !== 'ed_player_start');
+    bodies[S.level.cur].things.push({ ...start, x: from.cx + 0.5, y: from.cy + 0.5 });
   }
   if (!store.set('wallrot.editor.playtest', JSON.stringify(json))) { alert('Playtest needs browser storage, which is turned off here.'); return; }
   window.open(`${ROOT}index.html?level=@editor${$('#god').checked ? '&god=1' : ''}`, 'wallrot-playtest');

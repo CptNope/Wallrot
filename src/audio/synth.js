@@ -209,6 +209,8 @@ export const SOUNDS = {
   boss_attack: { layers: [whoosh(0.35, 250, 1000, 0.9), ...thud(0.25, 1)], drive: 2 },
 
   // the world
+  // footsteps on a stairwell: the player taking the stairs, or something following up them
+  stairs: { layers: [0, 0.16, 0.32, 0.48, 0.64].flatMap((at, i) => [...thud(at, 0.35 - i * 0.04), click(at + 0.01, 900, 0.25)]) },
   door_open: { layers: [{ type: 'saw', f: [85, 115], dur: 0.7, d: 0.7, a: 0.05, h: 0.5, lp: 550, amp: 0.5 }, { type: 'noise', dur: 0.7, a: 0.05, h: 0.5, d: 0.2, bp: [450, 800], amp: 0.35 }, ...thud(0.62, 0.6)] },
   door_close: { layers: [{ type: 'saw', f: [115, 85], dur: 0.7, d: 0.7, a: 0.05, h: 0.5, lp: 550, amp: 0.5 }, { type: 'noise', dur: 0.7, a: 0.05, h: 0.5, d: 0.2, bp: [800, 450], amp: 0.35 }, ...thud(0.62, 0.8)] },
   door_locked: { layers: [{ type: 'square', f: 110, dur: 0.32, h: 0.25, d: 0.07, lp: 1200, trem: [60, 0.3], amp: 0.6 }] },

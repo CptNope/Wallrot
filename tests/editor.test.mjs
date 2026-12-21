@@ -87,3 +87,36 @@ test('the formatter never alters text inside strings', () => {
   const back = JSON.parse(formatLevel(ed.toJSON()));
   assert.equal(back.triggers[0].actions[0].text, 'He said "run": now, "go",');
 });
+
+test('storeys: the editor adds one, pairs stairwells across it, and saves both storeys', () => {
+  const ed = new EditorLevel(EditorLevel.blank({ w: 12, h: 10 }));
+  const down = ed.addThing('ed_stairs', 9.5, 4.5);
+  assert.equal(down.to, '', 'no partner yet');
+  ed.addStorey('Second floor');
+  assert.equal(ed.cur, 1);
+  assert.equal(ed.things.length, 0, 'a new storey starts empty');
+  assert.equal(ed.get('walls', 0, 0), 'tex_z0_conc_a', 'and walled in');
+  const up = ed.addThing('ed_stairs', 9.5, 4.5);
+  assert.equal(up.to, down.id);
+  assert.equal(down.to, up.id, 'the first stairwell points back');
+  ed.setStorey(0);
+  assert.ok(ed.things.includes(down), 'switching storeys switches what is edited');
+  const json = JSON.parse(formatLevel(ed.toJSON()));
+  assert.equal(json.storeys.length, 1);
+  assert.equal(json.storeys[0].name, 'Second floor');
+  assert.deepEqual(json.storeys[0].things, [up]);
+  assert.equal(json.storeys[0].walls.rows.length, 10);
+  const errors = validateLevel(json, ids).filter((p) => p.severity === 'error');
+  assert.deepEqual(errors, []);
+  // Round trip: load what was saved and get the same file again.
+  const again = new EditorLevel(json);
+  assert.equal(formatLevel(again.toJSON()), formatLevel(json));
+  // Undo keeps you on the storey you were on, and resize resizes every storey.
+  again.setStorey(1);
+  again.checkpoint();
+  again.resize(14, 10);
+  again.undo();
+  assert.equal(again.cur, 1);
+  again.resize(14, 11);
+  assert.deepEqual([again.storeys[0].grids.walls.length, again.storeys[1].grids.walls.length], [154, 154]);
+});

@@ -2,7 +2,7 @@
 // the trigger runner and the rules that connect them (damage, pickups, use).
 
 import { EYE, PROJ, USE_RANGE } from '../config.js';
-import { Level } from '../engine/level.js';
+import { Level, storeysOf } from '../engine/level.js';
 import { castRay, lineOfSight } from '../engine/raycast.js';
 import { Decals, faceOf } from '../engine/decals.js';
 import { PICKUPS, WEAPONS, rollDamage } from './defs.js';
@@ -23,7 +23,13 @@ export const ALWAYS_LOAD = [
 export class World {
   constructor(assets, levelJson, opts = {}) {
     this.assets = assets;
-    this.level = new Level(levelJson);
+    this.rand = opts.rand || Math.random;
+    // Every storey is built up front; the active one's level, things, decals and triggers are
+    // this.level, this.things, this.decals and this.triggers (see enterStorey).
+    this.storeys = storeysOf(levelJson).map(({ id, name, json }) => this.buildStorey(id, name, json));
+    const first = this.storeys.find((s) => s.level.json.things?.some((t) => t.type === 'ed_player_start')) || this.storeys[0];
+    this.storey = null;
+    this.enterStorey(first);
     this.player = new Player(this.level.start);
     // Carried gear from the last level wins; otherwise the level's own starting kit.
     this.player.applyKit(opts.kit || levelJson.startKit || null);
@@ -37,18 +43,134 @@ export class World {
     this.next = null;
     this.alarm = false;
     this.collapsing = [];
-    this.rand = opts.rand || Math.random;
-    // Decals placed in the level lie on its floors and walls; the rest of the things live.
-    this.decals = new Decals(this.level);
-    for (const spec of this.level.things) if (spec.type.startsWith('dcl_')) this.placeDecal(spec);
-    this.things = this.level.things.filter((spec) => !spec.type.startsWith('dcl_')).map((spec) => createThing(spec, assets));
-    this.totalEnemies = this.things.filter((t) => t instanceof Enemy).length;
-    this.triggers = new TriggerRunner(this, this.level.triggers);
+    this.arrivals = []; // enemies on their way up or down a stairwell after the player
+    this.fade = 0; // 1 just after taking the stairs, down to 0
+    this.totalEnemies = this.storeys.reduce((n, st) => n + st.things.filter((t) => t instanceof Enemy).length, 0);
     this.flow = new Int16Array(this.level.w * this.level.h).fill(-1);
     this.flowFrom = -1;
     this.flowTimer = 0;
+  }
+
+  /** One storey's level, live things, decals, triggers and stairwells. */
+  buildStorey(id, name, json) {
+    const level = new Level(json);
+    const st = { id, name, level, things: null, decals: null, triggers: null, stairs: [] };
+    this.withStorey(st, () => {
+      // Decals placed in the level lie on its floors and walls; the rest of the things live.
+      this.decals = st.decals = new Decals(level);
+      for (const spec of level.things) if (spec.type.startsWith('dcl_')) this.placeDecal(spec);
+      this.things = st.things = level.things.filter((spec) => !spec.type.startsWith('dcl_')).map((spec) => createThing(spec, this.assets));
+      this.triggers = st.triggers = new TriggerRunner(this, level.triggers);
+    });
+    for (const t of level.things) {
+      if (t.type === 'ed_stairs') st.stairs.push({ id: t.id, to: t.to, x: t.x, y: t.y, angle: ((t.angle || 0) * Math.PI) / 180, inside: false });
+    }
     // Alarm lights stay dark until an alarm action turns them on.
-    this.level.walls.forEach((id, i) => { if (id === 'int_alarm') this.level.wallFrame[i] = 1; });
+    level.walls.forEach((wid, i) => { if (wid === 'int_alarm') level.wallFrame[i] = 1; });
+    return st;
+  }
+
+  /** Make a storey the active one (what's drawn, simulated and walked on). */
+  enterStorey(st) {
+    if (this.storey) this.storey.things = this.things; // the live list is replaced every tick
+    this.storey = st;
+    this.level = st.level;
+    this.things = st.things;
+    this.decals = st.decals;
+    this.triggers = st.triggers;
+    this.flowFrom = -1;
+    this.noiseFlow = null;
+  }
+
+  /** Run fn with another storey active (a script or an arrival there), then come back. */
+  withStorey(st, fn) {
+    if (st === this.storey) return fn();
+    const prev = { storey: this.storey, level: this.level, things: this.things, decals: this.decals, triggers: this.triggers };
+    if (this.storey) this.storey.things = this.things;
+    Object.assign(this, { storey: st, level: st.level, things: st.things, decals: st.decals, triggers: st.triggers });
+    try { return fn(); } finally {
+      st.things = this.things;
+      Object.assign(this, prev);
+      if (prev.storey) this.things = prev.storey.things;
+    }
+  }
+
+  /** The trigger with this id on any storey, and the storey it belongs to. */
+  findTrigger(id) {
+    for (const st of this.storeys) { const t = st.triggers.byId(id); if (t) return { st, t }; }
+    return null;
+  }
+
+  /** Fire a trigger by id wherever it is; its actions act on its own storey. */
+  fireTrigger(id) {
+    const f = this.findTrigger(id);
+    return f ? this.withStorey(f.st, () => f.st.triggers.fire(f.t)) : false;
+  }
+
+  /**
+   * Stairwells: stepping onto an `ed_stairs` marker's cell takes the player to the marker it
+   * names in `to`, on its storey, facing that marker's angle. Arriving on a stairwell doesn't
+   * send you back: you have to step off it and on again. Awake enemies close behind follow.
+   */
+  updateStairs() {
+    const p = this.player;
+    if (p.dead || this.state !== 'playing') return;
+    const cx = Math.floor(p.x), cy = Math.floor(p.y);
+    for (const s of this.storey.stairs) {
+      const inside = Math.floor(s.x) === cx && Math.floor(s.y) === cy;
+      if (inside && !s.inside) {
+        const dest = this.stairsById(s.to);
+        if (dest) { s.inside = true; this.takeStairs(s, dest); return; }
+      }
+      s.inside = inside;
+    }
+  }
+
+  stairsById(id) {
+    for (const st of this.storeys) for (const s of st.stairs) if (s.id === id) return { st, s };
+    return null;
+  }
+
+  takeStairs(from, { st, s }) {
+    const old = this.storey;
+    const p = this.player;
+    // Who follows: awake enemies that are after the player and close to the stairwell.
+    for (const e of this.things) {
+      if (!(e instanceof Enemy) || !e.alive || !e.awake || e.def.boss || e.def.static) continue;
+      if (e.target && e.target !== p) continue;
+      const d = Math.hypot(e.x - from.x, e.y - from.y);
+      if (d > 7 || !lineOfSight(this.level, e.x, e.y, from.x, from.y) && d > 3) continue;
+      this.arrivals.push({ e, from: old, to: st, stairs: s, at: this.time + 1 + d / Math.max(0.5, e.def.speed || 1) });
+    }
+    this.enterStorey(st);
+    for (const o of st.stairs) o.inside = o === s;
+    p.x = s.x; p.y = s.y; p.angle = s.angle;
+    this.fade = 1;
+    this.sfx('stairs');
+    if (st.name) this.message(st.name, 2);
+  }
+
+  /** Enemies that followed the player through a stairwell come out of it. */
+  updateArrivals() {
+    const due = this.arrivals.filter((a) => a.at <= this.time);
+    if (!due.length) return;
+    this.arrivals = this.arrivals.filter((a) => a.at > this.time);
+    for (const a of due) {
+      if (!a.e.alive) continue;
+      const src = a.from === this.storey ? this.things : a.from.things;
+      const i = src.indexOf(a.e);
+      if (i < 0) continue;
+      src.splice(i, 1);
+      // Out of the stairwell, a little in front of it, wherever there's room.
+      let x = a.stairs.x, y = a.stairs.y;
+      for (const r of [0.8, 0.5, 0]) {
+        const nx = a.stairs.x + Math.cos(a.stairs.angle) * r, ny = a.stairs.y + Math.sin(a.stairs.angle) * r;
+        if (!a.to.level.blocks(Math.floor(nx), Math.floor(ny))) { x = nx; y = ny; break; }
+      }
+      a.e.x = x; a.e.y = y;
+      a.e.target = null; a.e.heard = null;
+      if (a.to === this.storey) { this.things.push(a.e); this.sfx('stairs', x, y); } else a.to.things.push(a.e);
+    }
   }
 
   /**
@@ -82,7 +204,7 @@ export class World {
   }
 
   static assetIds(levelJson) {
-    const ids = new Level(levelJson).assetIds();
+    const ids = [...new Set(storeysOf(levelJson).flatMap(({ json }) => new Level(json).assetIds()))];
     // A prop with views (`<id>_views`, see Prop.view) needs them too; ids that don't exist are skipped by the loader.
     return [...ids, ...ids.map((id) => `${id}_views`), ...ALWAYS_LOAD];
   }
@@ -102,11 +224,16 @@ export class World {
     if (this.alarm && (this.alarmT -= dt) <= 0) { this.alarmT = 9; this.sfx('alarm'); }
     if (this.state === 'playing') this.player.update(dt, input, this);
     else this.player.update(dt, { forward: 0, strafe: 0, turn: 0, mouseX: 0 }, this);
+    this.updateStairs();
+    this.updateArrivals();
+    if (this.fade > 0) this.fade = Math.max(0, this.fade - dt * 2.5);
     this.flowTimer -= dt;
     if (this.flowTimer <= 0) { this.flowTimer = 0.4; this.updateFlow(); }
     for (const t of this.things) t.update(dt, this);
     this.things = this.things.filter((t) => !t.removed);
     this.triggers.update(dt);
+    // Scripts started on other storeys keep running (a wait, then a door opens upstairs).
+    for (const st of this.storeys) if (st !== this.storey && st.triggers.scripts.length) this.withStorey(st, () => st.triggers.updateScripts(dt));
     this.updateCollapses(dt);
     for (const m of this.messages) m.t -= dt;
     this.messages = this.messages.filter((m) => m.t > 0);
@@ -272,15 +399,15 @@ export class World {
     if (l.walls[i] === null) return;
     l.walls[i] = 'tex_z0_collapse';
     l.wallFrame[i] = 0;
-    this.collapsing.push({ i, t: 0 });
+    this.collapsing.push({ l, i, t: 0 });
     this.sfx('collapse', x + 0.5, y + 0.5);
     this.spawnEffect('fx_ceiling_dust', x + 0.5, y + 0.5, { z: 0.6 });
   }
 
   updateCollapses(dt) {
-    const l = this.level;
     const frames = this.assets.frameCount('tex_z0_collapse');
     for (const c of this.collapsing) {
+      const l = c.l; // the storey it is on
       c.t += dt;
       const f = Math.floor(c.t * 6);
       if (f >= frames) {
@@ -571,7 +698,7 @@ export class World {
   }
 
   stats() {
-    return { kills: this.kills, enemies: this.totalEnemies, secrets: this.secrets, totalSecrets: this.level.secrets, time: this.time };
+    return { kills: this.kills, enemies: this.totalEnemies, secrets: this.secrets, totalSecrets: this.storeys.reduce((n, st) => n + st.level.secrets, 0), time: this.time };
   }
 }
 

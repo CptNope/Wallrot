@@ -479,6 +479,8 @@ class Game {
   drawWorld(dt) {
     const t0 = performance.now();
     this.renderer.render(this.world);
+    // Taking the stairs: the view comes up out of black over a moment (World.takeStairs).
+    if (this.world.fade > 0) this.renderer.tint({ r: 11, g: 10, b: 12, a: Math.min(1, this.world.fade * 1.2) });
     this.hud.draw(this.renderer, this.world, dt);
     if (this.run && this.levelId === '@scavenge' && this.world.state === 'playing') {
       const s = `FLOOR ${this.run.depth}   ${this.run.liveScore(this.world.stats()).toLocaleString('en-US')}`;

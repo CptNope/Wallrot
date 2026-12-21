@@ -80,7 +80,30 @@ A trigger's `requires` can hold `key` (a keycard colour), `kills` (a kill count)
 { "type": "dcl_blood_wall_a", "x": 3.5, "y": 1.4, "angle": 270, "z": 0.6 }
 ```
 
-Each breaker's own actions end with `{ "do": "trigger", "target": "t_power" }`. Editor markers are `ed_player_start`, `ed_spawner`, `ed_item_spawn`, `ed_trigger`, `ed_script`, `ed_light`, `ed_sound`, `ed_secret`, `ed_exit` and `ed_waypoint`. They're invisible in the game, and spawn actions refer to them by `id`.
+Each breaker's own actions end with `{ "do": "trigger", "target": "t_power" }`. Editor markers are `ed_player_start`, `ed_spawner`, `ed_item_spawn`, `ed_trigger`, `ed_script`, `ed_light`, `ed_sound`, `ed_secret`, `ed_exit`, `ed_waypoint` and `ed_stairs` (see [Storeys](#storeys)). They're invisible in the game, and spawn actions refer to them by `id`.
+
+## Storeys
+
+A level can have more than one storey: an upstairs, a basement, a roof ([ADR 0022](adr/0022-storeys-joined-by-stairwells.md)). The file's own grids, things and triggers are the main storey; `storeys` lists the others. Each is the same size as the main storey and has its own `walls`, `floors`, `ceilings`, `lights`, `things` and `triggers`, plus an `id`, an optional `name` (shown when the player arrives) and optionally its own `ambient` and `sky`.
+
+```json
+"things": [
+  { "id": "stairs_morgue_up", "type": "ed_stairs", "x": 44.5, "y": 24.5, "angle": 270, "to": "stairs_morgue_down" }
+],
+"storeys": [
+  { "id": "morgue", "name": "Basement: the morgue", "ambient": 70,
+    "walls": { … }, "floors": { … }, "ceilings": { … },
+    "things": [{ "id": "stairs_morgue_down", "type": "ed_stairs", "x": 44.5, "y": 22.5, "angle": 90, "to": "stairs_morgue_up" }, …],
+    "triggers": [ … ] }
+]
+```
+
+- **Stairwells** are `ed_stairs` markers, one on each storey, each naming the other in `to`. Stepping onto one takes the player to the other, facing its `angle`. Arriving on one doesn't send you back: step off and on again. Put them at the back of a small room with a door, so the player chooses to go.
+- **Only the storey you're on runs.** Enemies on other storeys wait. Awake enemies chasing you within about 7 cells of a stairwell follow you through it a moment later.
+- **Triggers act on their own storey**, even when another storey fires them (a lever downstairs can open a door upstairs with a `trigger` action). Trigger ids, `requires.fired` and enemy `onDeath` / `onHalf` work across storeys. `open`, `spawn` and the other actions refer to doors and markers on the trigger's own storey.
+- **One player start**, on any storey. Kill and secret totals count every storey, and the level checks follow stairwells: a storey no stairwell reaches is an error.
+
+St. Agnes Hospital has a morgue in its basement, down a stairwell off the east corridor.
 
 **Floors** can do something to the player: `flr_water` slows you to 70% and splashes, `flr_mud` and `flr_flesh` slow you a little, and `flr_acid` slows you and burns 6 health every half second. The numbers are in `FLOORS` in `src/game/defs.js`.
 
@@ -122,6 +145,7 @@ A trigger fires from `rect: [x, y, w, h]` (the player walks in) or `use: [x, y]`
 | Triggers (5) | Drag on floor for an area trigger; click a wall for a use trigger | Delete | Build actions in the inspector on the right |
 | Lights (6) | Drag a light area | Delete | Overrides `ambient` inside the area |
 
+- **Storeys:** the tabs next to the layers switch storeys (Page Up / Page Down); **+ Storey** adds one, walled in, with the main storey's floor and ceiling. With nothing selected, the inspector edits the storey's name, id and light. Place an `ed_stairs` on each of two storeys and they pair up; the inspector's *leads to* changes the pairing. Problems on another storey say which, and clicking one switches to it. P playtests from the cursor on the storey you're on.
 - **Tools** for the grid layers: Brush (B), Rect (R), Fill (F, flood fill), Pick (I, or Alt+click) to copy a cell's ID into the brush.
 - **Navigation:** mouse wheel zooms around the cursor; middle-drag or Space+drag pans.
 - **Undo and redo:** Ctrl+Z, Ctrl+Shift+Z (or Ctrl+Y). A whole drag is one step.

@@ -29,6 +29,11 @@ export class TriggerRunner {
       if (inside && !t.inside) this.fire(t);
       t.inside = inside;
     }
+    this.updateScripts(dt);
+  }
+
+  /** Advance running scripts (their waits) without looking at the player. */
+  updateScripts(dt) {
     for (const s of this.scripts) this.step(s, dt);
     this.scripts = this.scripts.filter((s) => s.i < s.actions.length);
   }
@@ -46,7 +51,12 @@ export class TriggerRunner {
   }
 
   fire(t) {
-    if (typeof t === 'string') t = this.byId(t);
+    if (typeof t === 'string') {
+      const own = this.byId(t);
+      // A trigger on another storey: fire it there, so its actions act on its own storey.
+      if (!own) return this.world.fireTrigger ? this.world.fireTrigger(t) : false;
+      t = own;
+    }
     if (!t || (t.once && t.fired)) return false;
     const w = this.world;
     const req = t.requires;
@@ -58,7 +68,7 @@ export class TriggerRunner {
     // `fired`: only after all these triggers have fired, in any order (three breakers, one gate).
     // `progress` (optional) reports how far along you are each time it's tried too early.
     if (req?.fired) {
-      const n = req.fired.filter((id) => this.byId(id)?.fired).length;
+      const n = req.fired.filter((id) => (this.byId(id) || this.world.findTrigger?.(id)?.t)?.fired).length;
       if (n < req.fired.length) {
         if (req.progress) w.message(req.progress.replace('{n}', n).replace('{total}', req.fired.length), 2.5);
         return false;

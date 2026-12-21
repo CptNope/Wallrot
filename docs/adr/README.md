@@ -25,3 +25,4 @@ Each ADR records one decision: the context, what was decided, and what it costs.
 | [0019](0019-scavenge-runs.md) | Scavenge runs: generated floors, extract or go deeper | Accepted | 2026-12-05 |
 | [0020](0020-decals-painted-into-floors-and-walls.md) | Paint decals into the floor and wall passes, kept per cell and per face | Accepted | 2026-12-06 |
 | [0021](0021-dress-the-html-menus-in-ui-art.md) | Dress the HTML menus in the game's UI art | Accepted | 2026-12-06 |
+| [0022](0022-storeys-joined-by-stairwells.md) | Stack storeys in one level file, joined by stairwells | Accepted | 2026-12-21 |

@@ -7,7 +7,22 @@
 //     Characters not in the legend are empty. The editor writes this form.
 
 /** Invisible editor marker types. In the editor they show as the matching ed_icons frame. */
-export const MARKERS = ['ed_player_start', 'ed_spawner', 'ed_item_spawn', 'ed_trigger', 'ed_script', 'ed_light', 'ed_sound', 'ed_secret', 'ed_exit', 'ed_waypoint'];
+export const MARKERS = ['ed_player_start', 'ed_spawner', 'ed_item_spawn', 'ed_trigger', 'ed_script', 'ed_light', 'ed_sound', 'ed_secret', 'ed_exit', 'ed_waypoint', 'ed_stairs'];
+
+/**
+ * The storeys of a level file: the file's own grids, things and triggers are the main storey;
+ * `storeys` adds more (upstairs, a basement, a roof), each a level of the same size with its own
+ * grids, things and triggers, joined by `ed_stairs` markers (docs/LEVEL_SYSTEMS.md#storeys).
+ * Returns [{ id, name, json }], main first; each json can be read by `new Level()`.
+ */
+export function storeysOf(json) {
+  const { storeys = [], ...main } = json;
+  const shared = { version: json.version, id: json.id, zone: json.zone, size: json.size, sky: json.sky, ambient: json.ambient };
+  return [
+    { id: json.storey || 'main', name: json.storeyName || null, json: main },
+    ...storeys.map((s, i) => ({ id: s.id || `storey_${i + 1}`, name: s.name || null, json: { ...shared, ...s, id: json.id, name: json.name, size: json.size } })),
+  ];
+}
 
 const KEY_DOORS = { int_door_red: 'red', int_door_blue: 'blue', int_door_yellow: 'yellow' };
 
