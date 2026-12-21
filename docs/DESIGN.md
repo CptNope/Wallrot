@@ -73,6 +73,8 @@ flowchart LR
 | Raider gunner | Living human with a rifle | Cover and fire |
 | Raider firebug | Living human who throws firebombs | Close the distance |
 
+**Raiders and the rot fight each other.** Raiders are living people, and they shoot whatever is nearest that they can see, zombie or player. Zombies go for the nearest living thing in sight, and gunfire draws them: they remember where a shot came from and find their way there round corners. Anything that gets hurt turns on whoever hurt it for a few seconds. So a raider camp under siege can be left to grind itself down before you walk in, and a loud firefight brings company. Kills between them still count toward a level's kill total. The rules are `HOSTILE` and `faction` in `src/game/defs.js`; the target picking is `Enemy.pickTarget` in `src/game/entities.js`.
+
 **Bosses:** the Abomination (Z4), a fused mass of bodies that slams and vomits acid. The Warden (Z6), a mutated commander with a rotary gun arm. The Hive Heart (Z7), a stationary fungal heart with tendrils and spawn pods, and an exposed core in phase two.
 
 ![The Abomination, the Warden and the Hive Heart](img/bosses.png)

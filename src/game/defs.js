@@ -35,9 +35,9 @@ export const ENEMIES = {
   enm_hazmat: { hp: 50, speed: 0.9, radius: 0.3, walk: 'walk', onDeath: { cloud: { fx: 'fx_toxic_cloud', damage: 4, radius: 1.6, seconds: 5 } },
     attack: { type: 'melee', state: 'atk', damage: [8, 14], range: 0.9, cooldown: 1.0 } },
   enm_dog: { hp: 30, speed: 3.4, radius: 0.28, walk: 'run', attack: { type: 'melee', state: 'bite', damage: [6, 10], range: 0.8, cooldown: 0.7 } },
-  enm_raider_gun: { hp: 40, speed: 1.4, radius: 0.3, walk: 'walk', human: true, keepAway: 4, drop: 'pkp_ammo_9mm_mag',
+  enm_raider_gun: { hp: 40, speed: 1.4, radius: 0.3, walk: 'walk', human: true, faction: 'raider', keepAway: 4, drop: 'pkp_ammo_9mm_mag',
     attack: { type: 'hitscan', state: 'shoot', damage: [5, 10], spread: 0.06, range: 14, cooldown: 1.4 } },
-  enm_raider_fire: { hp: 40, speed: 1.3, radius: 0.3, walk: 'walk', human: true, keepAway: 4,
+  enm_raider_fire: { hp: 40, speed: 1.3, radius: 0.3, walk: 'walk', human: true, faction: 'raider', keepAway: 4,
     attack: { type: 'projectile', state: 'throw', fx: 'fx_firebomb_fly', hitFx: 'fx_fire_loop', damage: [12, 20], speed: 4.5, range: 8, cooldown: 2.6, fire: 3 } },
   // Bosses: `name` shows on the health bar; `enrage` kicks in below `at` of full health.
   bos_abomination: { hp: 1200, speed: 0.8, radius: 0.9, walk: 'walk', boss: true, name: 'THE ABOMINATION',
@@ -56,6 +56,14 @@ export const ENEMIES = {
   bos_tendril: { hp: 150, speed: 0, radius: 0.3, still: true, walk: 'sway', idle: 'sway', wakeState: 'rise',
     attack: { type: 'melee', state: 'lash', damage: [10, 16], range: 1.5, cooldown: 1.2 } },
 };
+
+/**
+ * Factions. Every enemy is `rot` (zombies, dogs, bosses) unless its def names another.
+ * Each faction lists the factions it fights; the player is everyone's enemy.
+ */
+export const HOSTILE = { rot: ['raider'], raider: ['rot'] };
+export const factionOf = (type) => ENEMIES[type]?.faction || 'rot';
+export const hostile = (a, b) => a !== b && (HOSTILE[a] || []).includes(b);
 
 /** Which voice an enemy uses: sounds are named `<voice>_wake`, `_pain`, `_die` and `_attack`. */
 const VOICES = {

@@ -2,7 +2,7 @@
 // and invisible editor markers. Each one knows how to update itself and which
 // texture to show.
 
-import { ENEMIES, PICKUPS, PROPS, rollDamage, voiceOf } from './defs.js';
+import { ENEMIES, PICKUPS, PROPS, hostile, rollDamage, voiceOf } from './defs.js';
 import { lineOfSight } from '../engine/raycast.js';
 
 /** Plays one animation state of an asset. */
@@ -62,6 +62,11 @@ export class Thing {
 }
 
 // ------------------------------------------------------------------ enemies
+/** How far, in cells, an enemy notices another faction's enemy it can see. */
+const SIGHT = 12;
+/** How long, in seconds, an enemy keeps after whoever last hurt it. */
+const GRUDGE = { player: 4, enemy: 6 };
+
 export class Enemy extends Thing {
   constructor(spec, assets) {
     super(spec);
@@ -73,6 +78,10 @@ export class Enemy extends Thing {
     this.speedMul = 1;
     this.cooldownMul = 1;
     this.hp = this.def.hp;
+    this.faction = this.def.faction || 'rot';
+    this.target = null; // null = the player; otherwise another faction's enemy
+    this.grudge = null; // { thing, until }: whoever last hurt it, followed for a while
+    this.heard = null; // { x, y, until }: where the last noise came from
     this.radius = this.def.radius;
     this.blocks = true;
     this.mode = 'idle';
@@ -84,6 +93,7 @@ export class Enemy extends Thing {
     this.cooldown = 0.5 + Math.random();
     this.attackDone = false;
     this.lookTimer = Math.random() * 0.3;
+    this.targetTimer = this.lookTimer * 1.6; // staggered like lookTimer, without another random draw
     this.angle = ((spec.angle || 0) * Math.PI) / 180;
     this.anim = new Anim(this.type, this.idleState(assets), 4, true);
     this.assets = assets;
@@ -128,6 +138,39 @@ export class Enemy extends Thing {
     world.sfx(`${this.voice}_wake`, this.x, this.y);
   }
 
+  /** What it is after right now: its target if that is still alive, else the player. */
+  victim(world) {
+    const t = this.target;
+    return t && t !== world.player && t.alive && !t.removed ? t : world.player;
+  }
+
+  /** The nearest other-faction enemy it can see within SIGHT, or null. */
+  seenRival(world, maxDist = SIGHT) {
+    let best = null, bestD = maxDist;
+    for (const t of world.things) {
+      if (!(t instanceof Enemy) || t === this || !t.alive || !hostile(this.faction, t.faction)) continue;
+      const d = Math.hypot(t.x - this.x, t.y - this.y);
+      if (d < bestD && lineOfSight(world.level, this.x, this.y, t.x, t.y)) { best = t; bestD = d; }
+    }
+    return best;
+  }
+
+  /**
+   * Choose what to go after: whoever hurt it last (for a few seconds), else the nearest
+   * thing it can see that its faction fights. The player wins close calls and is the
+   * default when nothing else is in sight.
+   */
+  pickTarget(world) {
+    const { player, level } = world;
+    const g = this.grudge;
+    if (g && world.time < g.until && (g.thing === player ? !player.dead : g.thing.alive && !g.thing.removed)) { this.target = g.thing; return; }
+    this.grudge = null;
+    const pd = Math.hypot(player.x - this.x, player.y - this.y);
+    const playerSeen = !player.dead && lineOfSight(level, this.x, this.y, player.x, player.y);
+    const rival = this.seenRival(world, playerSeen ? Math.min(SIGHT, pd * 0.8) : SIGHT);
+    this.target = rival || player;
+  }
+
   update(dt, world) {
     const { player, level, assets } = world;
     this.anim.t += dt;
@@ -144,6 +187,7 @@ export class Enemy extends Thing {
       if (this.lookTimer <= 0) {
         this.lookTimer = 0.25;
         if (dist < 20 && !player.dead && lineOfSight(level, this.x, this.y, player.x, player.y)) this.wake(world);
+        else if (!this.ambush && this.seenRival(world)) this.wake(world);
       }
       return;
     }
@@ -174,8 +218,13 @@ export class Enemy extends Thing {
     }
 
     // chase
-    if (player.dead) { this.play(this.idleState(assets), 4, true); return; }
-    const sees = lineOfSight(level, this.x, this.y, player.x, player.y);
+    this.targetTimer -= dt;
+    if (this.targetTimer <= 0) { this.targetTimer = 0.5; this.pickTarget(world); }
+    const foe = this.victim(world);
+    if (foe === player && player.dead) { this.play(this.idleState(assets), 4, true); return; }
+    const fx = foe.x - this.x, fy = foe.y - this.y, fdist = Math.hypot(fx, fy);
+    const sees = lineOfSight(level, this.x, this.y, foe.x, foe.y);
+    if (!sees && foe !== player) { this.target = null; this.targetTimer = 0; }
     // Summoners grow new enemies from their body every few seconds, up to a limit alive at once.
     const sm = this.def.summon;
     if (sm) {
@@ -191,7 +240,7 @@ export class Enemy extends Thing {
       }
     }
     for (const atk of [this.def.attack, this.def.alt].filter(Boolean)) {
-      if (this.cooldown <= 0 && dist <= atk.range && sees) {
+      if (this.cooldown <= 0 && fdist <= atk.range && sees) {
         this.mode = 'attack';
         this.current = atk;
         this.attackDone = false;
@@ -202,21 +251,35 @@ export class Enemy extends Thing {
     }
     if (this.def.still || this.def.speed <= 0) return;
 
-    // Steering: straight at the player when visible, otherwise follow the flow field.
-    let tx = dx, ty = dy;
+    // Steering: straight at what it is after when visible; otherwise toward the last noise it
+    // heard (along that noise's own path), or along the flow field to the player.
+    let tx = fx, ty = fy;
     if (!sees) {
-      const step = world.flowStep(this.x, this.y);
-      if (step) { tx = step.x - this.x; ty = step.y - this.y; }
+      const h = this.heard;
+      const fresh = h && world.time < h.until && Math.hypot(h.x - this.x, h.y - this.y) > 0.8;
+      const step = fresh && h.flow ? world.flowStep(this.x, this.y, h.flow) : world.flowStep(this.x, this.y);
+      if (fresh && lineOfSight(level, this.x, this.y, h.x, h.y)) { tx = h.x - this.x; ty = h.y - this.y; }
+      else if (step) { tx = step.x - this.x; ty = step.y - this.y; }
     }
-    if (this.def.keepAway && sees && dist < this.def.keepAway) { tx = -tx; ty = -ty; }
-    if (this.def.keepAway && sees && Math.abs(dist - this.def.keepAway) < 0.7) return;
+    if (this.def.keepAway && sees && fdist < this.def.keepAway) { tx = -tx; ty = -ty; }
+    if (this.def.keepAway && sees && Math.abs(fdist - this.def.keepAway) < 0.7) return;
     const len = Math.hypot(tx, ty) || 1;
     const sp = this.def.speed * this.speedMul * dt;
     world.moveThing(this, (tx / len) * sp, (ty / len) * sp);
   }
 
-  damage(amount, world, { explosive = false } = {}) {
+  /**
+   * @param {object} opts  explosive; source: 'player' (the default: the player's weapons),
+   *                       another Enemy, or null (fire on the ground, hazards)
+   */
+  damage(amount, world, { explosive = false, source = 'player' } = {}) {
     if (!this.alive) return;
+    // Grudges: it turns on whoever hurt it, the player or another faction's enemy.
+    if (source === 'player') this.grudge = { thing: world.player, until: world.time + GRUDGE.player };
+    else if (source instanceof Enemy && source !== this && source.alive && source.faction !== this.faction) {
+      this.grudge = { thing: source, until: world.time + GRUDGE.enemy };
+    }
+    if (this.grudge && source) { this.target = this.grudge.thing; this.targetTimer = 0.5; }
     if (this.shielded) {
       this.wake(world);
       world.sfx('impact', this.x, this.y);
@@ -375,7 +438,8 @@ export class Effect extends Thing {
 export class Projectile extends Thing {
   /**
    * @param {object} p  fx, x, y, dx, dy (unit), speed, damage, owner ('player'|'enemy'),
-   *                    hitFx, explode ({damage, radius}), fuse, friction, fire
+   *                    hitFx, explode ({damage, radius}), fuse, friction, fire,
+   *                    source (the Enemy that fired it), faction (its faction)
    */
   constructor(p, assets) {
     super({ type: p.fx, x: p.x, y: p.y });
@@ -408,6 +472,15 @@ export class Projectile extends Thing {
       if (!p.dead && Math.hypot(p.x - this.x, p.y - this.y) < 0.4) {
         p.damage(rollDamage(this.damage), world, this.source);
         this.impact(world);
+        return;
+      }
+      // Another faction's enemy in the way takes the hit, and holds the thrower to account.
+      for (const t of world.things) {
+        if (t instanceof Enemy && t.alive && t !== this.source && hostile(this.faction, t.faction) && Math.hypot(t.x - this.x, t.y - this.y) < t.radius + 0.1) {
+          t.damage(rollDamage(this.damage), world, { source: this.source });
+          this.impact(world);
+          return;
+        }
       }
     } else {
       for (const t of world.things) {

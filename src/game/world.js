@@ -185,7 +185,13 @@ export class World {
     const start = Math.floor(player.y) * level.w + Math.floor(player.x);
     if (start === this.flowFrom) return;
     this.flowFrom = start;
-    const flow = this.flow.fill(-1);
+    this.fillFlow(this.flow, start);
+  }
+
+  /** Breadth-first distances, in cells, from `start` over walkable cells into `flow` (-1 = unreachable). */
+  fillFlow(flow, start) {
+    const { level } = this;
+    flow.fill(-1);
     const passable = (x, y) => {
       if (!level.inside(x, y) || level.walls[y * level.w + x] !== null) return false;
       const d = level.doorAt(x, y);
@@ -201,18 +207,19 @@ export class World {
         if (passable(nx, ny) && flow[ni] < 0) { flow[ni] = flow[i] + 1; queue.push(ni); }
       }
     }
+    return flow;
   }
 
-  /** Centre of the neighbouring cell that is one step closer to the player. */
-  flowStep(x, y) {
+  /** Centre of the neighbouring cell that is one step closer to the player (or to a noise's source, given its field). */
+  flowStep(x, y, flow = this.flow) {
     const { level } = this;
     const cx = Math.floor(x), cy = Math.floor(y);
-    const here = this.flow[cy * level.w + cx];
+    const here = flow[cy * level.w + cx];
     if (here < 0) return null;
     let best = null, bestD = here;
     for (const [nx, ny] of [[cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]]) {
       if (!level.inside(nx, ny)) continue;
-      const d = this.flow[ny * level.w + nx];
+      const d = flow[ny * level.w + nx];
       if (d >= 0 && d < bestD) { bestD = d; best = { x: nx + 0.5, y: ny + 0.5 }; }
     }
     return best;
@@ -433,30 +440,48 @@ export class World {
   }
 
   /** Wake enemies that can hear a noise at (x, y). Ambushers only wake by sight. */
+  /**
+   * A loud sound at x, y: wakes enemies in range (not ambushers), and zombies remember where it
+   * came from and head there when they have nothing in sight, so a firefight draws the horde.
+   */
   noise(x, y, radius) {
+    let flow = null; // a path to the noise, made once and shared by every zombie that heard it
     for (const t of this.things) {
-      if (t instanceof Enemy && !t.awake && !t.ambush && Math.hypot(t.x - x, t.y - y) < radius) t.wake(this);
+      if (!(t instanceof Enemy) || !t.alive || t.ambush || Math.hypot(t.x - x, t.y - y) >= radius) continue;
+      if (!t.awake) t.wake(this);
+      if (t.faction !== 'rot') continue;
+      if (!flow && this.level.inside(Math.floor(x), Math.floor(y))) {
+        // Automatic fire makes a noise every few frames from the same spot: reuse that cell's path.
+        const cell = Math.floor(y) * this.level.w + Math.floor(x);
+        if (this.noiseFlow?.cell !== cell) this.noiseFlow = { cell, flow: this.fillFlow(new Int16Array(this.level.w * this.level.h), cell) };
+        flow = this.noiseFlow.flow;
+      }
+      t.heard = { x, y, until: this.time + 5, flow };
     }
   }
 
   // ---------------------------------------------------------------- enemy actions
+  /** An enemy's attack lands on what it is after: the player or another faction's enemy. */
   enemyAttack(e, atk) {
     const p = this.player;
-    const dist = Math.hypot(p.x - e.x, p.y - e.y);
+    const v = e.victim(this);
+    const hit = (amount) => (v === p ? p.damage(amount, this, e) : v.damage(amount, this, { source: e }));
+    const dist = Math.hypot(v.x - e.x, v.y - e.y);
     const sound = { melee: `${e.voice}_attack`, hitscan: 'raider_shot', projectile: atk.fire ? 'throw' : 'spit', scream: 'scream' }[atk.type];
     if (sound) this.sfx(sound, e.x, e.y);
+    if (e.faction === 'raider' && (atk.type === 'hitscan' || atk.type === 'projectile')) this.noise(e.x, e.y, 14);
     if (atk.type === 'melee') {
-      if (dist <= atk.range + 0.3) p.damage(rollDamage(atk.damage, this.rand), this, e);
+      if (dist <= atk.range + 0.3) hit(rollDamage(atk.damage, this.rand));
     } else if (atk.type === 'hitscan') {
       for (let i = 0; i < (atk.pellets || 1); i++) {
         const miss = (dist / atk.range) * 0.5 + atk.spread;
-        if (lineOfSight(this.level, e.x, e.y, p.x, p.y) && this.rand() > miss) p.damage(rollDamage(atk.damage, this.rand), this, e);
+        if (lineOfSight(this.level, e.x, e.y, v.x, v.y) && this.rand() > miss) hit(rollDamage(atk.damage, this.rand));
       }
     } else if (atk.type === 'projectile') {
       const len = dist || 1;
       this.things.push(new Projectile({
-        fx: atk.fx, x: e.x, y: e.y, dx: (p.x - e.x) / len, dy: (p.y - e.y) / len, speed: atk.speed,
-        damage: atk.damage, owner: 'enemy', hitFx: atk.hitFx, fire: atk.fire, source: e,
+        fx: atk.fx, x: e.x, y: e.y, dx: (v.x - e.x) / len, dy: (v.y - e.y) / len, speed: atk.speed,
+        damage: atk.damage, owner: 'enemy', hitFx: atk.hitFx, fire: atk.fire, source: e, faction: e.faction,
       }, this.assets));
     } else if (atk.type === 'summon') {
       for (let i = 0; i < (atk.count || 1); i++) {
@@ -491,11 +516,14 @@ export class World {
     const p = this.player;
     const pd = Math.hypot(p.x - x, p.y - y);
     if (pd < radius && lineOfSight(this.level, x, y, p.x, p.y)) p.damage(hurt(p, pd), this, source || { x, y });
+    // Who gets the blame: the thrower of a bomb (the player's own have no source), a bursting enemy, or nobody.
+    const blame = source instanceof Projectile ? source.source || (source.owner === 'player' ? 'player' : null)
+      : source instanceof Enemy ? source : null;
     for (const t of [...this.things]) {
       if (t === source) continue;
       const d = Math.hypot(t.x - x, t.y - y);
       if (d >= radius || !lineOfSight(this.level, x, y, t.x, t.y)) continue;
-      if (t instanceof Enemy && t.alive) t.damage(hurt(t, d), this, { explosive: true });
+      if (t instanceof Enemy && t.alive) t.damage(hurt(t, d), this, { explosive: true, source: blame });
       else if (t instanceof Prop && t.shootable) t.damage(hurt(t, d), this);
     }
     this.noise(x, y, 16);
@@ -504,7 +532,7 @@ export class World {
   areaHurt(x, y, { damage, radius, toxic = false }) {
     const p = this.player;
     if (Math.hypot(p.x - x, p.y - y) < radius) p.damage(damage, this, null, { toxic });
-    if (!toxic) for (const t of this.things) if (t instanceof Enemy && t.alive && Math.hypot(t.x - x, t.y - y) < radius) t.damage(damage, this, { explosive: true });
+    if (!toxic) for (const t of this.things) if (t instanceof Enemy && t.alive && Math.hypot(t.x - x, t.y - y) < radius) t.damage(damage, this, { explosive: true, source: null });
   }
 
   // ---------------------------------------------------------------- pickups
