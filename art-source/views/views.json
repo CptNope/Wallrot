@@ -112,6 +112,27 @@
    "yaw": 0.0,
    "elev": 8,
    "model": "gurney_q34_00002_.glb: TRELLIS.2 from a Qwen-Image-Edit front-right quarter view of art-source/prp_gurney/raw.png (the straight view alone came out flat or square)"
+  },
+  "prp_wheelchair": {
+   "canvas": [
+    64,
+    64
+   ],
+   "height": 31,
+   "yaw": 0.0,
+   "elev": 8,
+   "model": "wheelchair_front_00001_.glb: TRELLIS.2 from art-source/prp_wheelchair/raw-v1.png (background to light grey)"
+  },
+  "prp_floodlight": {
+   "canvas": [
+    64,
+    128
+   ],
+   "height": 95,
+   "yaw": 0.0,
+   "elev": 8,
+   "glow": true,
+   "model": "floodlight_q34_00002_.glb: TRELLIS.2 from a Qwen-Image-Edit front-right quarter view of art-source/prp_floodlight/raw.png (the front view alone gave a flat tripod)"
   }
  }
 }

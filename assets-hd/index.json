@@ -1714,6 +1714,26 @@
    256,
    512
   ],
+  "assets/sprites/props/prp_floodlight_views_f1.png": [
+   256,
+   512
+  ],
+  "assets/sprites/props/prp_floodlight_views_f2.png": [
+   256,
+   512
+  ],
+  "assets/sprites/props/prp_floodlight_views_f3.png": [
+   256,
+   512
+  ],
+  "assets/sprites/props/prp_floodlight_views_f4.png": [
+   256,
+   512
+  ],
+  "assets/sprites/props/prp_floodlight_views_f5.png": [
+   256,
+   512
+  ],
   "assets/sprites/props/prp_generator.png": [
    256,
    256
@@ -1915,6 +1935,26 @@
    512
   ],
   "assets/sprites/props/prp_wheelchair.png": [
+   256,
+   256
+  ],
+  "assets/sprites/props/prp_wheelchair_views_f1.png": [
+   256,
+   256
+  ],
+  "assets/sprites/props/prp_wheelchair_views_f2.png": [
+   256,
+   256
+  ],
+  "assets/sprites/props/prp_wheelchair_views_f3.png": [
+   256,
+   256
+  ],
+  "assets/sprites/props/prp_wheelchair_views_f4.png": [
+   256,
+   256
+  ],
+  "assets/sprites/props/prp_wheelchair_views_f5.png": [
    256,
    256
   ],

@@ -346,6 +346,8 @@ const PROPS = [
   views('prp_mailbox', [64, 64], 3),
   views('prp_tent', [128, 64], 3),
   views('prp_gurney', [64, 64]),
+  views('prp_wheelchair', [64, 64], 3),
+  views('prp_floodlight', [64, 128]),
 ];
 
 // ---------------------------------------------------------------- doors, switches
@@ -570,10 +572,10 @@ export const ASSETS = [
 
 // Totals the art bible promises. build-assets.mjs fails if the data drifts from these.
 export const EXPECTED = {
-  total: 733,
-  tiers: { 1: 151, 2: 485, 3: 97 },
+  total: 743,
+  tiers: { 1: 151, 2: 490, 3: 102 },
   categories: {
     walls: 53, flats: 35, weapons: 60, enemies: 199, bosses: 66, pickups: 35,
-    props: 107, doors: 21, fx: 63, ui: 63, levels: 31,
+    props: 117, doors: 21, fx: 63, ui: 63, levels: 31,
   },
 };

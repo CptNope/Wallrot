@@ -2,11 +2,11 @@
   "name": "Wallrot",
   "generatedBy": "tools/build-assets.mjs - do not edit by hand; edit tools/asset-source.mjs",
   "totals": {
-    "total": 733,
+    "total": 743,
     "tiers": {
       "1": 151,
-      "2": 485,
-      "3": 97
+      "2": 490,
+      "3": 102
     },
     "categories": {
       "walls": 53,
@@ -15,7 +15,7 @@
       "enemies": 199,
       "bosses": 66,
       "pickups": 35,
-      "props": 107,
+      "props": 117,
       "doors": 21,
       "fx": 63,
       "ui": 63,
@@ -25,7 +25,7 @@
       "ai": 614,
       "recolour": 34,
       "hand": 30,
-      "render": 55
+      "render": 65
     },
     "jobs": 326
   },
@@ -7219,6 +7219,43 @@
       ]
     },
     {
+      "id": "prp_floodlight_views",
+      "category": "props",
+      "tier": 2,
+      "canvas": [
+        64,
+        128
+      ],
+      "source": "render",
+      "subject": "floodlight from five angles: front, front-right quarter, right side, back-right quarter, back",
+      "glow": false,
+      "note": "Rendered from a 3D model: art-source/views/ (TRELLIS.2 from the prop's own image, then render_views.py and process_views.py). One scale for all five views, pivot at the canvas centre, lowest point on the bottom row.",
+      "images": 5,
+      "tags": {
+        "role": "views",
+        "zone": null,
+        "rooms": [],
+        "weight": 1,
+        "viewsOf": "prp_floodlight"
+      },
+      "jobs": [
+        {
+          "job": "prp_floodlight_views",
+          "state": null,
+          "frames": 5,
+          "type": "render",
+          "files": [
+            "assets/sprites/props/prp_floodlight_views_f1.png",
+            "assets/sprites/props/prp_floodlight_views_f2.png",
+            "assets/sprites/props/prp_floodlight_views_f3.png",
+            "assets/sprites/props/prp_floodlight_views_f4.png",
+            "assets/sprites/props/prp_floodlight_views_f5.png"
+          ],
+          "instructions": "Render from a 3D model of prp_floodlight at 64 x 128: floodlight from five angles: front, front-right quarter, right side, back-right quarter, back. Rendered from a 3D model: art-source/views/ (TRELLIS.2 from the prop's own image, then render_views.py and process_views.py). One scale for all five views, pivot at the canvas centre, lowest point on the bottom row."
+        }
+      ]
+    },
+    {
       "id": "int_door_yellow",
       "category": "doors",
       "tier": 2,
@@ -10393,6 +10430,43 @@
             "assets/sprites/props/prp_tent_views_f5.png"
           ],
           "instructions": "Render from a 3D model of prp_tent at 128 x 64: tent from five angles: front, front-right quarter, right side, back-right quarter, back. Rendered from a 3D model: art-source/views/ (TRELLIS.2 from the prop's own image, then render_views.py and process_views.py). One scale for all five views, pivot at the canvas centre, lowest point on the bottom row."
+        }
+      ]
+    },
+    {
+      "id": "prp_wheelchair_views",
+      "category": "props",
+      "tier": 3,
+      "canvas": [
+        64,
+        64
+      ],
+      "source": "render",
+      "subject": "wheelchair from five angles: front, front-right quarter, right side, back-right quarter, back",
+      "glow": false,
+      "note": "Rendered from a 3D model: art-source/views/ (TRELLIS.2 from the prop's own image, then render_views.py and process_views.py). One scale for all five views, pivot at the canvas centre, lowest point on the bottom row.",
+      "images": 5,
+      "tags": {
+        "role": "views",
+        "zone": null,
+        "rooms": [],
+        "weight": 1,
+        "viewsOf": "prp_wheelchair"
+      },
+      "jobs": [
+        {
+          "job": "prp_wheelchair_views",
+          "state": null,
+          "frames": 5,
+          "type": "render",
+          "files": [
+            "assets/sprites/props/prp_wheelchair_views_f1.png",
+            "assets/sprites/props/prp_wheelchair_views_f2.png",
+            "assets/sprites/props/prp_wheelchair_views_f3.png",
+            "assets/sprites/props/prp_wheelchair_views_f4.png",
+            "assets/sprites/props/prp_wheelchair_views_f5.png"
+          ],
+          "instructions": "Render from a 3D model of prp_wheelchair at 64 x 64: wheelchair from five angles: front, front-right quarter, right side, back-right quarter, back. Rendered from a 3D model: art-source/views/ (TRELLIS.2 from the prop's own image, then render_views.py and process_views.py). One scale for all five views, pivot at the canvas centre, lowest point on the bottom row."
         }
       ]
     },

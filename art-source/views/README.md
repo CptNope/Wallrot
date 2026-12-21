@@ -29,5 +29,6 @@ model's front toward the camera), camera elevation and the model's source, plus 
 lost its detail; the engine shows the animation there).
 
 Tried and left as billboards for now: the payphone (a thin box on a pole; the models came out as a
-card, or with the redraw's black background as a slab) and the shopping cart (the model of its
-wire basket broke into a flat lattice). The wheelchair, floodlight and tank trap are still to do.
+card, or with the redraw's black background as a slab), the shopping cart (the model of its wire
+basket broke into a flat lattice) and the tank trap (flat from both views; it looks much the same
+from every side anyway).

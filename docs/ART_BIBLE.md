@@ -2,7 +2,7 @@
 
 The rules every sprite and texture follows. The full asset list is in [ASSETS.md](ASSETS.md), every ready-to-paste prompt is in [PROMPTS.md](PROMPTS.md), and both are generated from [`tools/asset-source.mjs`](../tools/asset-source.mjs).
 
-**At a glance:** 733 images, 151 of them in the tier 1 vertical slice. One 40-colour palette. 64 × 64 textures. Billboard sprites anchored bottom-centre. Front-facing enemies only in version 1. Every image starts as an AI generation and is finished by hand, except the turning views of boxy props, which are rendered from a 3D model of the prop (see `art-source/views/`).
+**At a glance:** 743 images, 151 of them in the tier 1 vertical slice. One 40-colour palette. 64 × 64 textures. Billboard sprites anchored bottom-centre. Front-facing enemies only in version 1. Every image starts as an AI generation and is finished by hand, except the turning views of boxy props, which are rendered from a 3D model of the prop (see `art-source/views/`).
 
 - [Art direction](#art-direction)
 - [Palette](#palette)
