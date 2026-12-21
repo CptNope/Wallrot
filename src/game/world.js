@@ -5,7 +5,7 @@ import { EYE, HEADROOM, PROJ, STEP_UP, USE_RANGE } from '../config.js';
 import { Level, storeysOf } from '../engine/level.js';
 import { castRay, heightClear, lineOfSight } from '../engine/raycast.js';
 import { Decals, faceOf } from '../engine/decals.js';
-import { PICKUPS, WEAPONS, rollDamage } from './defs.js';
+import { PICKUPS, PROPS, WEAPONS, rollDamage } from './defs.js';
 import { Effect, Enemy, Marker, Pickup, Projectile, Prop, createThing } from './entities.js';
 import { Player } from './player.js';
 import { TriggerRunner } from './triggers.js';
@@ -208,7 +208,10 @@ export class World {
   static assetIds(levelJson) {
     const ids = [...new Set(storeysOf(levelJson).flatMap(({ json }) => new Level(json).assetIds()))];
     // A prop with views (`<id>_views`, see Prop.view) needs them too; ids that don't exist are skipped by the loader.
-    return [...ids, ...ids.map((id) => `${id}_views`), ...ALWAYS_LOAD];
+    // So does whatever a breakable prop can leave behind.
+    const drops = ids.flatMap((id) => PROPS[id]?.drops || []);
+    const named = storeysOf(levelJson).flatMap(({ json }) => (json.things || []).map((t) => t.drops).filter((d) => typeof d === 'string'));
+    return [...new Set([...ids, ...ids.map((id) => `${id}_views`), ...drops, ...named, ...ALWAYS_LOAD])];
   }
 
   // ---------------------------------------------------------------- tick

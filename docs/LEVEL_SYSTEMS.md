@@ -73,6 +73,8 @@ A trigger's `requires` can hold `key` (a keycard colour), `kills` (a kill count)
   "actions": [{ "do": "open", "target": "gate_main" }] }
 ```
 
+**Crates** (`prp_crate`) break when shot, hit or blown up, and about 60% of the time leave a little ammo or a bandage. Give one `"drops": "<pickup ID>"` to choose what it holds (a key behind a pile of crates, a medkit), or `"drops": null` to leave it empty. Red barrels explode. Which props break or explode, and what they can drop, is `PROPS` in `src/game/defs.js`.
+
 **Decals** (`dcl_*`) are things that become part of a surface ([Decals in ENGINE.md](ENGINE.md#decals)). A floor decal lies at its x, y turned to `angle` (any number of degrees). A wall decal sticks to the first wall within 1.5 cells in the direction `angle` points, at height `z` (0 = floor, 1 = ceiling, default 0.5); place it just in front of the wall, facing it. Both take an optional `size`: cells for a floor decal, wall heights for a wall decal (default: from the art's canvas).
 
 ```json

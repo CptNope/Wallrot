@@ -124,8 +124,13 @@ export const PICKUPS = {
 };
 
 // Shootable props. Everything else in prp_ is scenery.
+// `breaks`: it bursts when its health runs out and may leave a pickup: `drops` lists what it can
+// leave, `dropChance` how often. A level can name one thing for a prop (`"drops": "pkp_medkit"`),
+// or nothing (`"drops": null`).
 export const PROPS = {
   prp_barrel_red: { hp: 20, explode: { damage: [60, 100], radius: 2.4 } },
+  prp_crate: { hp: 25, breaks: { fx: 'fx_ceiling_dust', sound: 'crate_break' }, dropChance: 0.6,
+    drops: ['pkp_ammo_9mm_mag', 'pkp_ammo_9mm_mag', 'pkp_ammo_shells', 'pkp_ammo_rifle_mag', 'pkp_ammo_nails', 'pkp_bandage'] },
 };
 
 export const rollDamage = ([lo, hi], rand = Math.random) => lo + Math.floor(rand() * (hi - lo + 1));

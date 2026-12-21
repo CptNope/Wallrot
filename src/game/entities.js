@@ -392,6 +392,16 @@ export class Prop extends Thing {
       this.removed = true;
       const ex = this.def.explode;
       if (ex) world.explode(this.x, this.y, ex.damage, ex.radius, { fx: 'fx_explosion', source: this });
+      const br = this.def.breaks;
+      if (br) {
+        // A crate bursts in a cloud of splinters and dust, and sometimes leaves something.
+        world.spawnEffect(br.fx, this.x, this.y, { z: 0.15 });
+        world.sfx(br.sound, this.x, this.y);
+        const named = 'drops' in this.spec;
+        const drop = named ? this.spec.drops
+          : world.rand() < (this.def.dropChance ?? 1) ? this.def.drops[Math.floor(world.rand() * this.def.drops.length)] : null;
+        if (drop) world.spawnPickup(drop, this.x, this.y);
+      }
     }
   }
 

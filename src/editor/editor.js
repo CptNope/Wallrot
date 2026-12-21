@@ -8,6 +8,7 @@ import { SOUND_ALIASES, SOUNDS } from '../audio/synth.js';
 import { customLevels, store } from '../engine/storage.js';
 import { validateLevel } from '../engine/validate.js';
 import { ACTIONS } from '../game/triggers.js';
+import { PROPS } from '../game/defs.js';
 import { EditorLevel, formatLevel, GRID_LAYERS, HEIGHT_LAYERS, isDoor, PAINT_LAYERS } from './model.js';
 
 const ROOT = '../';
@@ -355,6 +356,14 @@ function inspectThing(box, t) {
     const trig = [['', '(none)'], ...S.level.triggers.map((x) => x.id).filter(Boolean).map((x) => [x])];
     box.append(field('on death', select(trig, t.onDeath || '', (v) => { if (v) t.onDeath = v; else delete t.onDeath; })));
     box.append(field('at half health', select(trig, t.onHalf || '', (v) => { if (v) t.onHalf = v; else delete t.onHalf; })));
+  }
+  if (PROPS[t.type]?.breaks) {
+    // What a breakable prop leaves: a pickup of your choice, nothing, or the usual chance of ammo.
+    const pickups = S.manifest.assets.map((a) => a.id).filter((id) => /^(pkp|wpk)_/.test(id));
+    const v = !('drops' in t) ? '@random' : t.drops === null ? '@none' : t.drops;
+    box.append(field('holds', select([['@random', '(a chance of ammo)'], ['@none', '(nothing)'], ...pickups.map((id) => [id])], v, (nv) => {
+      if (nv === '@random') delete t.drops; else t.drops = nv === '@none' ? null : nv;
+    })));
   }
   if (t.type === 'ed_stairs') {
     // Pairing: choosing the stairwell this one leads to points that one back here too.
