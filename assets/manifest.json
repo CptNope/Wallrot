@@ -2,11 +2,11 @@
   "name": "Wallrot",
   "generatedBy": "tools/build-assets.mjs - do not edit by hand; edit tools/asset-source.mjs",
   "totals": {
-    "total": 688,
+    "total": 733,
     "tiers": {
       "1": 151,
-      "2": 460,
-      "3": 77
+      "2": 485,
+      "3": 97
     },
     "categories": {
       "walls": 53,
@@ -15,7 +15,7 @@
       "enemies": 199,
       "bosses": 66,
       "pickups": 35,
-      "props": 62,
+      "props": 107,
       "doors": 21,
       "fx": 63,
       "ui": 63,
@@ -25,7 +25,7 @@
       "ai": 614,
       "recolour": 34,
       "hand": 30,
-      "render": 10
+      "render": 55
     },
     "jobs": 326
   },
@@ -7034,6 +7034,191 @@
       ]
     },
     {
+      "id": "prp_van_views",
+      "category": "props",
+      "tier": 2,
+      "canvas": [
+        128,
+        64
+      ],
+      "source": "render",
+      "subject": "van from five angles: front, front-right quarter, right side, back-right quarter, back",
+      "glow": false,
+      "note": "Rendered from a 3D model: art-source/views/ (TRELLIS.2 from the prop's own image, then render_views.py and process_views.py). One scale for all five views, pivot at the canvas centre, lowest point on the bottom row.",
+      "images": 5,
+      "tags": {
+        "role": "views",
+        "zone": null,
+        "rooms": [],
+        "weight": 1,
+        "viewsOf": "prp_van"
+      },
+      "jobs": [
+        {
+          "job": "prp_van_views",
+          "state": null,
+          "frames": 5,
+          "type": "render",
+          "files": [
+            "assets/sprites/props/prp_van_views_f1.png",
+            "assets/sprites/props/prp_van_views_f2.png",
+            "assets/sprites/props/prp_van_views_f3.png",
+            "assets/sprites/props/prp_van_views_f4.png",
+            "assets/sprites/props/prp_van_views_f5.png"
+          ],
+          "instructions": "Render from a 3D model of prp_van at 128 x 64: van from five angles: front, front-right quarter, right side, back-right quarter, back. Rendered from a 3D model: art-source/views/ (TRELLIS.2 from the prop's own image, then render_views.py and process_views.py). One scale for all five views, pivot at the canvas centre, lowest point on the bottom row."
+        }
+      ]
+    },
+    {
+      "id": "prp_crate_views",
+      "category": "props",
+      "tier": 2,
+      "canvas": [
+        64,
+        64
+      ],
+      "source": "render",
+      "subject": "crate from five angles: front, front-right quarter, right side, back-right quarter, back",
+      "glow": false,
+      "note": "Rendered from a 3D model: art-source/views/ (TRELLIS.2 from the prop's own image, then render_views.py and process_views.py). One scale for all five views, pivot at the canvas centre, lowest point on the bottom row.",
+      "images": 5,
+      "tags": {
+        "role": "views",
+        "zone": null,
+        "rooms": [],
+        "weight": 1,
+        "viewsOf": "prp_crate"
+      },
+      "jobs": [
+        {
+          "job": "prp_crate_views",
+          "state": null,
+          "frames": 5,
+          "type": "render",
+          "files": [
+            "assets/sprites/props/prp_crate_views_f1.png",
+            "assets/sprites/props/prp_crate_views_f2.png",
+            "assets/sprites/props/prp_crate_views_f3.png",
+            "assets/sprites/props/prp_crate_views_f4.png",
+            "assets/sprites/props/prp_crate_views_f5.png"
+          ],
+          "instructions": "Render from a 3D model of prp_crate at 64 x 64: crate from five angles: front, front-right quarter, right side, back-right quarter, back. Rendered from a 3D model: art-source/views/ (TRELLIS.2 from the prop's own image, then render_views.py and process_views.py). One scale for all five views, pivot at the canvas centre, lowest point on the bottom row."
+        }
+      ]
+    },
+    {
+      "id": "prp_vending_views",
+      "category": "props",
+      "tier": 2,
+      "canvas": [
+        64,
+        128
+      ],
+      "source": "render",
+      "subject": "vending from five angles: front, front-right quarter, right side, back-right quarter, back",
+      "glow": false,
+      "note": "Rendered from a 3D model: art-source/views/ (TRELLIS.2 from the prop's own image, then render_views.py and process_views.py). One scale for all five views, pivot at the canvas centre, lowest point on the bottom row.",
+      "images": 5,
+      "tags": {
+        "role": "views",
+        "zone": null,
+        "rooms": [],
+        "weight": 1,
+        "viewsOf": "prp_vending"
+      },
+      "jobs": [
+        {
+          "job": "prp_vending_views",
+          "state": null,
+          "frames": 5,
+          "type": "render",
+          "files": [
+            "assets/sprites/props/prp_vending_views_f1.png",
+            "assets/sprites/props/prp_vending_views_f2.png",
+            "assets/sprites/props/prp_vending_views_f3.png",
+            "assets/sprites/props/prp_vending_views_f4.png",
+            "assets/sprites/props/prp_vending_views_f5.png"
+          ],
+          "instructions": "Render from a 3D model of prp_vending at 64 x 128: vending from five angles: front, front-right quarter, right side, back-right quarter, back. Rendered from a 3D model: art-source/views/ (TRELLIS.2 from the prop's own image, then render_views.py and process_views.py). One scale for all five views, pivot at the canvas centre, lowest point on the bottom row."
+        }
+      ]
+    },
+    {
+      "id": "prp_barrier_views",
+      "category": "props",
+      "tier": 2,
+      "canvas": [
+        144,
+        64
+      ],
+      "source": "render",
+      "subject": "barrier from five angles: front, front-right quarter, right side, back-right quarter, back",
+      "glow": false,
+      "note": "Rendered from a 3D model: art-source/views/ (TRELLIS.2 from the prop's own image, then render_views.py and process_views.py). One scale for all five views, pivot at the canvas centre, lowest point on the bottom row.",
+      "images": 5,
+      "tags": {
+        "role": "views",
+        "zone": null,
+        "rooms": [],
+        "weight": 1,
+        "viewsOf": "prp_barrier"
+      },
+      "jobs": [
+        {
+          "job": "prp_barrier_views",
+          "state": null,
+          "frames": 5,
+          "type": "render",
+          "files": [
+            "assets/sprites/props/prp_barrier_views_f1.png",
+            "assets/sprites/props/prp_barrier_views_f2.png",
+            "assets/sprites/props/prp_barrier_views_f3.png",
+            "assets/sprites/props/prp_barrier_views_f4.png",
+            "assets/sprites/props/prp_barrier_views_f5.png"
+          ],
+          "instructions": "Render from a 3D model of prp_barrier at 144 x 64: barrier from five angles: front, front-right quarter, right side, back-right quarter, back. Rendered from a 3D model: art-source/views/ (TRELLIS.2 from the prop's own image, then render_views.py and process_views.py). One scale for all five views, pivot at the canvas centre, lowest point on the bottom row."
+        }
+      ]
+    },
+    {
+      "id": "prp_gurney_views",
+      "category": "props",
+      "tier": 2,
+      "canvas": [
+        64,
+        64
+      ],
+      "source": "render",
+      "subject": "gurney from five angles: front, front-right quarter, right side, back-right quarter, back",
+      "glow": false,
+      "note": "Rendered from a 3D model: art-source/views/ (TRELLIS.2 from the prop's own image, then render_views.py and process_views.py). One scale for all five views, pivot at the canvas centre, lowest point on the bottom row.",
+      "images": 5,
+      "tags": {
+        "role": "views",
+        "zone": null,
+        "rooms": [],
+        "weight": 1,
+        "viewsOf": "prp_gurney"
+      },
+      "jobs": [
+        {
+          "job": "prp_gurney_views",
+          "state": null,
+          "frames": 5,
+          "type": "render",
+          "files": [
+            "assets/sprites/props/prp_gurney_views_f1.png",
+            "assets/sprites/props/prp_gurney_views_f2.png",
+            "assets/sprites/props/prp_gurney_views_f3.png",
+            "assets/sprites/props/prp_gurney_views_f4.png",
+            "assets/sprites/props/prp_gurney_views_f5.png"
+          ],
+          "instructions": "Render from a 3D model of prp_gurney at 64 x 64: gurney from five angles: front, front-right quarter, right side, back-right quarter, back. Rendered from a 3D model: art-source/views/ (TRELLIS.2 from the prop's own image, then render_views.py and process_views.py). One scale for all five views, pivot at the canvas centre, lowest point on the bottom row."
+        }
+      ]
+    },
+    {
       "id": "int_door_yellow",
       "category": "doors",
       "tier": 2,
@@ -10060,6 +10245,154 @@
           ],
           "prompt": "dark water puddle seen from directly above, retro pixel art decal for a 1990s boomer shooter, flat with no perspective, chunky hard-edged pixels, limited muted palette of dried-blood red, soot black and grime, solid flat magenta #FF00FF background",
           "negative": "blurry, smooth gradients, anti-aliasing, soft edges, 3D render, photorealistic, painterly, high detail, text, letters, numbers, watermark, signature, logo, border, frame, drop shadow, cast shadow, perspective floor, cropped, cut off, multiple characters, duplicate, extra limbs"
+        }
+      ]
+    },
+    {
+      "id": "prp_bench_views",
+      "category": "props",
+      "tier": 3,
+      "canvas": [
+        128,
+        64
+      ],
+      "source": "render",
+      "subject": "bench from five angles: front, front-right quarter, right side, back-right quarter, back",
+      "glow": false,
+      "note": "Rendered from a 3D model: art-source/views/ (TRELLIS.2 from the prop's own image, then render_views.py and process_views.py). One scale for all five views, pivot at the canvas centre, lowest point on the bottom row.",
+      "images": 5,
+      "tags": {
+        "role": "views",
+        "zone": null,
+        "rooms": [],
+        "weight": 1,
+        "viewsOf": "prp_bench"
+      },
+      "jobs": [
+        {
+          "job": "prp_bench_views",
+          "state": null,
+          "frames": 5,
+          "type": "render",
+          "files": [
+            "assets/sprites/props/prp_bench_views_f1.png",
+            "assets/sprites/props/prp_bench_views_f2.png",
+            "assets/sprites/props/prp_bench_views_f3.png",
+            "assets/sprites/props/prp_bench_views_f4.png",
+            "assets/sprites/props/prp_bench_views_f5.png"
+          ],
+          "instructions": "Render from a 3D model of prp_bench at 128 x 64: bench from five angles: front, front-right quarter, right side, back-right quarter, back. Rendered from a 3D model: art-source/views/ (TRELLIS.2 from the prop's own image, then render_views.py and process_views.py). One scale for all five views, pivot at the canvas centre, lowest point on the bottom row."
+        }
+      ]
+    },
+    {
+      "id": "prp_generator_views",
+      "category": "props",
+      "tier": 3,
+      "canvas": [
+        64,
+        64
+      ],
+      "source": "render",
+      "subject": "generator from five angles: front, front-right quarter, right side, back-right quarter, back",
+      "glow": false,
+      "note": "Rendered from a 3D model: art-source/views/ (TRELLIS.2 from the prop's own image, then render_views.py and process_views.py). One scale for all five views, pivot at the canvas centre, lowest point on the bottom row.",
+      "images": 5,
+      "tags": {
+        "role": "views",
+        "zone": null,
+        "rooms": [],
+        "weight": 1,
+        "viewsOf": "prp_generator"
+      },
+      "jobs": [
+        {
+          "job": "prp_generator_views",
+          "state": null,
+          "frames": 5,
+          "type": "render",
+          "files": [
+            "assets/sprites/props/prp_generator_views_f1.png",
+            "assets/sprites/props/prp_generator_views_f2.png",
+            "assets/sprites/props/prp_generator_views_f3.png",
+            "assets/sprites/props/prp_generator_views_f4.png",
+            "assets/sprites/props/prp_generator_views_f5.png"
+          ],
+          "instructions": "Render from a 3D model of prp_generator at 64 x 64: generator from five angles: front, front-right quarter, right side, back-right quarter, back. Rendered from a 3D model: art-source/views/ (TRELLIS.2 from the prop's own image, then render_views.py and process_views.py). One scale for all five views, pivot at the canvas centre, lowest point on the bottom row."
+        }
+      ]
+    },
+    {
+      "id": "prp_mailbox_views",
+      "category": "props",
+      "tier": 3,
+      "canvas": [
+        64,
+        64
+      ],
+      "source": "render",
+      "subject": "mailbox from five angles: front, front-right quarter, right side, back-right quarter, back",
+      "glow": false,
+      "note": "Rendered from a 3D model: art-source/views/ (TRELLIS.2 from the prop's own image, then render_views.py and process_views.py). One scale for all five views, pivot at the canvas centre, lowest point on the bottom row.",
+      "images": 5,
+      "tags": {
+        "role": "views",
+        "zone": null,
+        "rooms": [],
+        "weight": 1,
+        "viewsOf": "prp_mailbox"
+      },
+      "jobs": [
+        {
+          "job": "prp_mailbox_views",
+          "state": null,
+          "frames": 5,
+          "type": "render",
+          "files": [
+            "assets/sprites/props/prp_mailbox_views_f1.png",
+            "assets/sprites/props/prp_mailbox_views_f2.png",
+            "assets/sprites/props/prp_mailbox_views_f3.png",
+            "assets/sprites/props/prp_mailbox_views_f4.png",
+            "assets/sprites/props/prp_mailbox_views_f5.png"
+          ],
+          "instructions": "Render from a 3D model of prp_mailbox at 64 x 64: mailbox from five angles: front, front-right quarter, right side, back-right quarter, back. Rendered from a 3D model: art-source/views/ (TRELLIS.2 from the prop's own image, then render_views.py and process_views.py). One scale for all five views, pivot at the canvas centre, lowest point on the bottom row."
+        }
+      ]
+    },
+    {
+      "id": "prp_tent_views",
+      "category": "props",
+      "tier": 3,
+      "canvas": [
+        128,
+        64
+      ],
+      "source": "render",
+      "subject": "tent from five angles: front, front-right quarter, right side, back-right quarter, back",
+      "glow": false,
+      "note": "Rendered from a 3D model: art-source/views/ (TRELLIS.2 from the prop's own image, then render_views.py and process_views.py). One scale for all five views, pivot at the canvas centre, lowest point on the bottom row.",
+      "images": 5,
+      "tags": {
+        "role": "views",
+        "zone": null,
+        "rooms": [],
+        "weight": 1,
+        "viewsOf": "prp_tent"
+      },
+      "jobs": [
+        {
+          "job": "prp_tent_views",
+          "state": null,
+          "frames": 5,
+          "type": "render",
+          "files": [
+            "assets/sprites/props/prp_tent_views_f1.png",
+            "assets/sprites/props/prp_tent_views_f2.png",
+            "assets/sprites/props/prp_tent_views_f3.png",
+            "assets/sprites/props/prp_tent_views_f4.png",
+            "assets/sprites/props/prp_tent_views_f5.png"
+          ],
+          "instructions": "Render from a 3D model of prp_tent at 128 x 64: tent from five angles: front, front-right quarter, right side, back-right quarter, back. Rendered from a 3D model: art-source/views/ (TRELLIS.2 from the prop's own image, then render_views.py and process_views.py). One scale for all five views, pivot at the canvas centre, lowest point on the bottom row."
         }
       ]
     },

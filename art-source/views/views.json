@@ -20,6 +20,98 @@
    "yaw": 0,
    "elev": 8,
    "model": "dumpster_front_00001_.glb: TRELLIS.2 from art-source/prp_dumpster/raw.png (magenta keyed to light grey), structure seed 42"
+  },
+  "prp_van": {
+   "canvas": [
+    128,
+    64
+   ],
+   "height": 51,
+   "yaw": 180.0,
+   "elev": 8,
+   "model": "van_q34_00002_.glb: TRELLIS.2 from a Qwen-Image-Edit front-right quarter view of art-source/prp_van/raw.png (the rear view alone gave a short box); the back faces view 1, doors closed"
+  },
+  "prp_crate": {
+   "canvas": [
+    64,
+    64
+   ],
+   "height": 33,
+   "yaw": 0.0,
+   "elev": 8,
+   "model": "crate_front_00001_.glb: TRELLIS.2 from art-source/prp_crate/raw.png (background to light grey)"
+  },
+  "prp_vending": {
+   "canvas": [
+    64,
+    128
+   ],
+   "height": 59,
+   "yaw": 0.0,
+   "elev": 8,
+   "glow": true,
+   "model": "vending_front_00001_.glb: TRELLIS.2 from art-source/prp_vending/raw.png (background to light grey), left frame",
+   "front": "original"
+  },
+  "prp_bench": {
+   "canvas": [
+    128,
+    64
+   ],
+   "height": 28,
+   "yaw": 0.0,
+   "elev": 8,
+   "model": "bench_front_00001_.glb: TRELLIS.2 from art-source/prp_bench/raw-v1.png (background to light grey)"
+  },
+  "prp_generator": {
+   "canvas": [
+    64,
+    64
+   ],
+   "height": 27,
+   "yaw": 180.0,
+   "elev": 8,
+   "model": "generator_q34_00002_.glb: TRELLIS.2 from a Qwen-Image-Edit front-right quarter view of art-source/prp_generator/raw-v1.png (the front view alone filled the frame in solid)"
+  },
+  "prp_barrier": {
+   "canvas": [
+    144,
+    64
+   ],
+   "height": 27,
+   "yaw": 90.0,
+   "elev": 8,
+   "model": "barrier_q34_00002_.glb: TRELLIS.2 from a Qwen-Image-Edit front-right quarter view of art-source/prp_barrier/raw.png (the side view alone gave a square slab)"
+  },
+  "prp_mailbox": {
+   "canvas": [
+    64,
+    64
+   ],
+   "height": 40,
+   "yaw": 0.0,
+   "elev": 8,
+   "model": "mailbox_q34_00002_.glb: TRELLIS.2 from a Qwen-Image-Edit front-right quarter view of art-source/prp_mailbox/raw-v1.png (the straight view alone came out flat or square)"
+  },
+  "prp_tent": {
+   "canvas": [
+    128,
+    64
+   ],
+   "height": 50,
+   "yaw": 0.0,
+   "elev": 8,
+   "model": "tent_front_00001_.glb: TRELLIS.2 from art-source/prp_tent/raw-v1.png (background to light grey)"
+  },
+  "prp_gurney": {
+   "canvas": [
+    64,
+    64
+   ],
+   "height": 30,
+   "yaw": 0.0,
+   "elev": 8,
+   "model": "gurney_q34_00002_.glb: TRELLIS.2 from a Qwen-Image-Edit front-right quarter view of art-source/prp_gurney/raw.png (the straight view alone came out flat or square)"
   }
  }
 }

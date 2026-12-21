@@ -68,3 +68,21 @@ test('a level loads the views of its props', async () => {
   assert.ok(ids.includes('prp_car_burnt_views'));
   assert.ok(ids.includes('prp_dumpster_views'));
 });
+
+test('an animated prop keeps its own drawing straight on, and turns to its views', async () => {
+  const files = Array.from({ length: 5 }, (_, i) => `assets/sprites/props/prp_vending_views_f${i + 1}.png`);
+  const store = new AssetStore({
+    manifest,
+    loadImage: async (f) => {
+      const i = files.indexOf(f);
+      return i < 0 ? null : new Texture(4, 4, new Uint32Array(16).fill(0xff000000 | (i + 1))).finalize();
+    },
+  });
+  await store.load(['prp_vending', 'prp_vending_views']);
+  const w = new World(store, street({ type: 'prp_vending', x: 6.5, y: 2.5, angle: 0 }));
+  const vm = w.things.find((t) => t instanceof Prop);
+  w.player.x = 9.5; w.player.y = 2.5;
+  assert.equal(vm.view(w), null, 'straight on: the flickering original');
+  w.player.x = 8.5; w.player.y = 3.5;
+  assert.equal(vm.view(w).tex.data[0] & 0xff, 2, 'front-right: the second view');
+});

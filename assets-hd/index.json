@@ -1542,7 +1542,47 @@
    512,
    256
   ],
+  "assets/sprites/props/prp_barrier_views_f1.png": [
+   576,
+   256
+  ],
+  "assets/sprites/props/prp_barrier_views_f2.png": [
+   576,
+   256
+  ],
+  "assets/sprites/props/prp_barrier_views_f3.png": [
+   576,
+   256
+  ],
+  "assets/sprites/props/prp_barrier_views_f4.png": [
+   576,
+   256
+  ],
+  "assets/sprites/props/prp_barrier_views_f5.png": [
+   576,
+   256
+  ],
   "assets/sprites/props/prp_bench.png": [
+   512,
+   256
+  ],
+  "assets/sprites/props/prp_bench_views_f1.png": [
+   512,
+   256
+  ],
+  "assets/sprites/props/prp_bench_views_f2.png": [
+   512,
+   256
+  ],
+  "assets/sprites/props/prp_bench_views_f3.png": [
+   512,
+   256
+  ],
+  "assets/sprites/props/prp_bench_views_f4.png": [
+   512,
+   256
+  ],
+  "assets/sprites/props/prp_bench_views_f5.png": [
    512,
    256
   ],
@@ -1610,6 +1650,26 @@
    256,
    256
   ],
+  "assets/sprites/props/prp_crate_views_f1.png": [
+   256,
+   256
+  ],
+  "assets/sprites/props/prp_crate_views_f2.png": [
+   256,
+   256
+  ],
+  "assets/sprites/props/prp_crate_views_f3.png": [
+   256,
+   256
+  ],
+  "assets/sprites/props/prp_crate_views_f4.png": [
+   256,
+   256
+  ],
+  "assets/sprites/props/prp_crate_views_f5.png": [
+   256,
+   256
+  ],
   "assets/sprites/props/prp_dumpster.png": [
    256,
    256
@@ -1658,7 +1718,47 @@
    256,
    256
   ],
+  "assets/sprites/props/prp_generator_views_f1.png": [
+   256,
+   256
+  ],
+  "assets/sprites/props/prp_generator_views_f2.png": [
+   256,
+   256
+  ],
+  "assets/sprites/props/prp_generator_views_f3.png": [
+   256,
+   256
+  ],
+  "assets/sprites/props/prp_generator_views_f4.png": [
+   256,
+   256
+  ],
+  "assets/sprites/props/prp_generator_views_f5.png": [
+   256,
+   256
+  ],
   "assets/sprites/props/prp_gurney.png": [
+   256,
+   256
+  ],
+  "assets/sprites/props/prp_gurney_views_f1.png": [
+   256,
+   256
+  ],
+  "assets/sprites/props/prp_gurney_views_f2.png": [
+   256,
+   256
+  ],
+  "assets/sprites/props/prp_gurney_views_f3.png": [
+   256,
+   256
+  ],
+  "assets/sprites/props/prp_gurney_views_f4.png": [
+   256,
+   256
+  ],
+  "assets/sprites/props/prp_gurney_views_f5.png": [
    256,
    256
   ],
@@ -1702,6 +1802,26 @@
    256,
    256
   ],
+  "assets/sprites/props/prp_mailbox_views_f1.png": [
+   256,
+   256
+  ],
+  "assets/sprites/props/prp_mailbox_views_f2.png": [
+   256,
+   256
+  ],
+  "assets/sprites/props/prp_mailbox_views_f3.png": [
+   256,
+   256
+  ],
+  "assets/sprites/props/prp_mailbox_views_f4.png": [
+   256,
+   256
+  ],
+  "assets/sprites/props/prp_mailbox_views_f5.png": [
+   256,
+   256
+  ],
   "assets/sprites/props/prp_payphone.png": [
    256,
    512
@@ -1711,6 +1831,26 @@
    256
   ],
   "assets/sprites/props/prp_tent.png": [
+   512,
+   256
+  ],
+  "assets/sprites/props/prp_tent_views_f1.png": [
+   512,
+   256
+  ],
+  "assets/sprites/props/prp_tent_views_f2.png": [
+   512,
+   256
+  ],
+  "assets/sprites/props/prp_tent_views_f3.png": [
+   512,
+   256
+  ],
+  "assets/sprites/props/prp_tent_views_f4.png": [
+   512,
+   256
+  ],
+  "assets/sprites/props/prp_tent_views_f5.png": [
    512,
    256
   ],
@@ -1726,11 +1866,51 @@
    512,
    256
   ],
+  "assets/sprites/props/prp_van_views_f1.png": [
+   512,
+   256
+  ],
+  "assets/sprites/props/prp_van_views_f2.png": [
+   512,
+   256
+  ],
+  "assets/sprites/props/prp_van_views_f3.png": [
+   512,
+   256
+  ],
+  "assets/sprites/props/prp_van_views_f4.png": [
+   512,
+   256
+  ],
+  "assets/sprites/props/prp_van_views_f5.png": [
+   512,
+   256
+  ],
   "assets/sprites/props/prp_vending_f1.png": [
    256,
    512
   ],
   "assets/sprites/props/prp_vending_f2.png": [
+   256,
+   512
+  ],
+  "assets/sprites/props/prp_vending_views_f1.png": [
+   256,
+   512
+  ],
+  "assets/sprites/props/prp_vending_views_f2.png": [
+   256,
+   512
+  ],
+  "assets/sprites/props/prp_vending_views_f3.png": [
+   256,
+   512
+  ],
+  "assets/sprites/props/prp_vending_views_f4.png": [
+   256,
+   512
+  ],
+  "assets/sprites/props/prp_vending_views_f5.png": [
    256,
    512
   ],

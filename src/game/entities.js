@@ -410,6 +410,9 @@ export class Prop extends Thing {
     let d = Math.atan2(player.y - this.y, player.x - this.x) - this.facing;
     d = Math.atan2(Math.sin(d), Math.cos(d)); // -pi..pi: 0 = the player is in front of it
     const k = Math.round(d / (Math.PI / 4)); // -4..4 in 45-degree steps
+    // Straight on, an animated prop (a flickering vending machine) keeps its own drawing and
+    // animation; its views' first frame is a still copy of it.
+    if (k === 0 && assets.frameCount(this.type) > 1) return null;
     const n = assets.frameCount(id);
     return { tex: assets.frame(id, null, Math.min(n - 1, Math.abs(k))), flip: k < 0 };
   }

@@ -337,6 +337,15 @@ const PROPS = [
   decal('dcl_puddle', T64, 'dark water puddle seen from directly above', 'floor'),
   views('prp_car_burnt', [160, 64]),
   views('prp_dumpster', [80, 64]),
+  views('prp_van', [128, 64]),
+  views('prp_crate', [64, 64]),
+  views('prp_vending', [64, 128]),
+  views('prp_bench', [128, 64], 3),
+  views('prp_generator', [64, 64], 3),
+  views('prp_barrier', [144, 64]),
+  views('prp_mailbox', [64, 64], 3),
+  views('prp_tent', [128, 64], 3),
+  views('prp_gurney', [64, 64]),
 ];
 
 // ---------------------------------------------------------------- doors, switches
@@ -561,10 +570,10 @@ export const ASSETS = [
 
 // Totals the art bible promises. build-assets.mjs fails if the data drifts from these.
 export const EXPECTED = {
-  total: 688,
-  tiers: { 1: 151, 2: 460, 3: 77 },
+  total: 733,
+  tiers: { 1: 151, 2: 485, 3: 97 },
   categories: {
     walls: 53, flats: 35, weapons: 60, enemies: 199, bosses: 66, pickups: 35,
-    props: 62, doors: 21, fx: 63, ui: 63, levels: 31,
+    props: 107, doors: 21, fx: 63, ui: 63, levels: 31,
   },
 };
