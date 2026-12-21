@@ -25,6 +25,7 @@ import { Rng } from './rng.js';
 const MIN_LEAF = 8; // smallest BSP leaf, walls included
 const KEYS = ['red', 'blue', 'yellow'];
 const AMBUSH_LINES = ['Something is moving in the walls.', 'Scratching, close.', 'They heard you.', 'Footsteps. Lots of them.'];
+const STANDOFF_LINES = ['Raiders behind the sandbags, and the rot coming through the wall.', 'Shouting. Gunfire. Then the moaning.', 'They were holding this room. Not for long.'];
 
 /** What the generator needs from the manifest: every asset ID, which props block, which walls are see-through. */
 export function generatorContext(manifest) {
@@ -411,6 +412,44 @@ function buildFloor(rng, kit, zone, depth, context) {
         { do: 'message', text: rng.pick(AMBUSH_LINES) },
         { do: 'spawn', what: rng.weighted(pool).id, at: 'sp_ambush', count: rng.int(2, 2 + Math.min(depth, 3)) },
       ] });
+    }
+  }
+
+  // A standoff, where the kit has raiders: a few dug in behind sandbags at one end of a room.
+  // Walking in, the rot breaks in at the other end and the two sides fight it out in front of you
+  // (raiders and zombies fight each other: docs/DESIGN.md#factions).
+  const raiders = pool.filter((e) => e.id.startsWith('enm_raider_'));
+  const rot = pool.filter((e) => !e.id.startsWith('enm_raider_') && (ENEMY_COST[e.id] || 1) < 4);
+  if (raiders.length && rot.length && rng.chance(0.4)) {
+    const ambushed = triggers.find((t) => t.id === 't_ambush')?.rect;
+    const rs = rooms.filter((x) => x !== start && x !== exit && x !== vault && x !== secret && Math.max(x.w, x.h) >= 7 && Math.min(x.w, x.h) >= 5
+      && !(ambushed && ambushed[0] === x.x && ambushed[1] === x.y));
+    const r = rs.length ? rng.pick(rs.sort((a, b) => b.area - a.area).slice(0, Math.max(1, Math.ceil(rs.length / 2)))) : null;
+    if (r) {
+      const along = r.w >= r.h; // the two sides face each other along the room's long axis
+      const near = (x, y) => (along ? x <= r.x + 1 : y <= r.y + 1);
+      const far = (x, y) => (along ? x >= r.x + r.w - 2 : y >= r.y + r.h - 2);
+      const facingFar = along ? 0 : 90;
+      let n = 0;
+      for (let i = 0; i < 2 + (depth >= 3 ? 1 : 0); i++) {
+        const c = place(r, (x, y) => near(x, y) && (along ? free(x + 1, y) : free(x, y + 1)));
+        if (!c) continue;
+        things.push({ type: rng.weighted(raiders).id, x: c[0] + 0.5, y: c[1] + 0.5, angle: facingFar });
+        const [bx, by] = along ? [c[0] + 1, c[1]] : [c[0], c[1] + 1];
+        taken.add(at(bx, by));
+        things.push({ type: 'prp_sandbags', x: bx + 0.5, y: by + 0.5 });
+        n++;
+      }
+      const sp2 = n && (place(r, (x, y) => far(x, y) && wallSide(x, y)) || place(r, far));
+      if (sp2) {
+        things.push({ id: 'sp_standoff', type: 'ed_spawner', x: sp2[0] + 0.5, y: sp2[1] + 0.5 });
+        triggers.push({ id: 't_standoff', rect: [r.x, r.y, r.w, r.h], actions: [
+          { do: 'message', text: rng.pick(STANDOFF_LINES) },
+          { do: 'spawn', what: rng.weighted(rot).id, at: 'sp_standoff', count: rng.int(3, 3 + Math.min(depth, 3)) },
+          { do: 'wait', seconds: 2.5 },
+          { do: 'spawn', what: rng.weighted(rot).id, at: 'sp_standoff', count: rng.int(1, 3) },
+        ] });
+      }
     }
   }
 
