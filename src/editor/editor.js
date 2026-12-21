@@ -71,7 +71,7 @@ function paletteGroups() {
       ['Bosses', all.filter((id) => id.startsWith('bos_') && keep(id))],
       ['Weapons', all.filter((id) => id.startsWith('wpk_') && keep(id))],
       ['Pickups', all.filter((id) => id.startsWith('pkp_') && keep(id))],
-      ['Props', all.filter((id) => id.startsWith('prp_') && keep(id))],
+      ['Props', all.filter((id) => id.startsWith('prp_') && !id.endsWith('_views') && keep(id))],
       ['Decals', all.filter((id) => id.startsWith('dcl_') && keep(id))],
     ];
   }

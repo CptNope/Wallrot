@@ -1570,6 +1570,26 @@
    512,
    256
   ],
+  "assets/sprites/props/prp_car_burnt_views_f1.png": [
+   640,
+   256
+  ],
+  "assets/sprites/props/prp_car_burnt_views_f2.png": [
+   640,
+   256
+  ],
+  "assets/sprites/props/prp_car_burnt_views_f3.png": [
+   640,
+   256
+  ],
+  "assets/sprites/props/prp_car_burnt_views_f4.png": [
+   640,
+   256
+  ],
+  "assets/sprites/props/prp_car_burnt_views_f5.png": [
+   640,
+   256
+  ],
   "assets/sprites/props/prp_cart.png": [
    256,
    256
@@ -1592,6 +1612,26 @@
   ],
   "assets/sprites/props/prp_dumpster.png": [
    256,
+   256
+  ],
+  "assets/sprites/props/prp_dumpster_views_f1.png": [
+   320,
+   256
+  ],
+  "assets/sprites/props/prp_dumpster_views_f2.png": [
+   320,
+   256
+  ],
+  "assets/sprites/props/prp_dumpster_views_f3.png": [
+   320,
+   256
+  ],
+  "assets/sprites/props/prp_dumpster_views_f4.png": [
+   320,
+   256
+  ],
+  "assets/sprites/props/prp_dumpster_views_f5.png": [
+   320,
    256
   ],
   "assets/sprites/props/prp_firebarrel_f1.png": [

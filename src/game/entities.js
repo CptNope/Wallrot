@@ -372,6 +372,7 @@ export class Prop extends Thing {
     this.blocks = Boolean(a.tags?.blocks) && !spec.type.startsWith('dcl_');
     this.radius = Math.min(0.45, (a.canvas[0] / 64) * 0.35);
     this.def = PROPS[spec.type] || null;
+    this.spec = spec;
     this.hp = this.def?.hp ?? Infinity;
     this.offset = Math.random() * 10;
   }
@@ -391,8 +392,48 @@ export class Prop extends Thing {
   }
 
   sprite(world) {
+    const v = this.view(world);
+    if (v) return { x: this.x, y: this.y, tex: v.tex, flip: v.flip };
     return { x: this.x, y: this.y, tex: world.assets.animated(this.type, world.time + this.offset, 6) };
   }
+
+  /**
+   * Props with drawn views (`<id>_views`: front, front-quarter, side, back-quarter, back,
+   * rendered from one 3D model) show the one for where the player stands, mirrored for the
+   * other side, like Doom's enemy rotations. Null while there are no views to show.
+   */
+  view(world) {
+    const id = `${this.type}_views`;
+    const { assets, player } = world;
+    if (!assets.has(id) || assets.frame(id, null, 0).placeholder) return null;
+    if (this.facing === undefined) this.facing = this.spec.angle != null ? (this.spec.angle * Math.PI) / 180 : defaultFacing(world.level, this.x, this.y);
+    let d = Math.atan2(player.y - this.y, player.x - this.x) - this.facing;
+    d = Math.atan2(Math.sin(d), Math.cos(d)); // -pi..pi: 0 = the player is in front of it
+    const k = Math.round(d / (Math.PI / 4)); // -4..4 in 45-degree steps
+    const n = assets.frameCount(id);
+    return { tex: assets.frame(id, null, Math.min(n - 1, Math.abs(k))), flip: k < 0 };
+  }
+}
+
+/**
+ * Which way a prop faces when its level doesn't say: toward the most open of the four
+ * directions, so a dumpster against a wall faces away from it and a car in a street lines up
+ * with the street. Ties go to the side whose opposite is closed, then east, south, west, north.
+ */
+export function defaultFacing(level, x, y) {
+  const cx = Math.floor(x), cy = Math.floor(y);
+  const dirs = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+  const open = dirs.map(([dx, dy]) => {
+    let n = 0;
+    while (n < 8 && !level.blocks(cx + dx * (n + 1), cy + dy * (n + 1))) n++;
+    return n;
+  });
+  let best = 0;
+  for (let i = 1; i < 4; i++) {
+    const better = open[i] > open[best] || (open[i] === open[best] && open[(i + 2) % 4] < open[(best + 2) % 4]);
+    if (better) best = i;
+  }
+  return (best * Math.PI) / 2;
 }
 
 // ------------------------------------------------------------------ effects

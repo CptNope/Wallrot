@@ -15,7 +15,8 @@
 //   subject   the {SUBJECT} that goes into the template
 //   frames    number of frames for a single-state asset (default 1)
 //   states    { stateName: frameCount } for animated characters and weapons
-//   source    'ai' (default), 'recolour' or 'hand'
+//   source    'ai' (default), 'recolour', 'hand' or 'render' (views rendered from a 3D model)
+//   viewsOf   for views: the prop whose views these are
 //   from      for recolours: the asset ID to recolour
 //   glow      true when the asset uses fullbright colours
 //   note      extra instruction for whoever makes the asset
@@ -277,6 +278,15 @@ const DECAL_NOTE = {
 const decal = (id, canvas, subject, surface) => ({
   id, cat: 'props', tier: 3, canvas, template: 'decal', subject, surface, note: DECAL_NOTE[surface],
 });
+// Views: a boxy prop drawn from five angles (front, front-right quarter, right side,
+// back-right quarter, back), rendered from one 3D model of it so the sides agree. The game
+// shows the view for where the player stands and mirrors 2-4 for the left side; without the
+// views it shows the prop's single front-facing image (docs/ENGINE.md#props-with-views).
+const VIEWS_NOTE = 'Rendered from a 3D model: art-source/views/ (TRELLIS.2 from the prop\'s own image, then render_views.py and process_views.py). One scale for all five views, pivot at the canvas centre, lowest point on the bottom row.';
+const views = (of, canvas, tier = 2) => ({
+  id: `${of}_views`, cat: 'props', tier, canvas, template: 'sprite', source: 'render', viewsOf: of, frames: 5,
+  subject: `${of.replace('prp_', '').replace(/_/g, ' ')} from five angles: front, front-right quarter, right side, back-right quarter, back`, note: VIEWS_NOTE,
+});
 const TALL = [64, 128];
 const WIDE = [128, 64];
 const LOOP_NOTE = 'Generate as one strip so the frames match.';
@@ -325,6 +335,8 @@ const PROPS = [
   decal('dcl_scorch', T64, 'black scorch mark from an explosion, seen from directly above', 'floor'),
   decal('dcl_bullethole', [16, 16], 'single bullet hole with cracks', 'wall'),
   decal('dcl_puddle', T64, 'dark water puddle seen from directly above', 'floor'),
+  views('prp_car_burnt', [160, 64]),
+  views('prp_dumpster', [80, 64]),
 ];
 
 // ---------------------------------------------------------------- doors, switches
@@ -549,10 +561,10 @@ export const ASSETS = [
 
 // Totals the art bible promises. build-assets.mjs fails if the data drifts from these.
 export const EXPECTED = {
-  total: 678,
-  tiers: { 1: 151, 2: 450, 3: 77 },
+  total: 688,
+  tiers: { 1: 151, 2: 460, 3: 77 },
   categories: {
     walls: 53, flats: 35, weapons: 60, enemies: 199, bosses: 66, pickups: 35,
-    props: 52, doors: 21, fx: 63, ui: 63, levels: 31,
+    props: 62, doors: 21, fx: 63, ui: 63, levels: 31,
   },
 };

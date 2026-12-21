@@ -263,7 +263,7 @@ function main() {
     index[file] = [frame.w, frame.h];
   };
   const t0 = Date.now();
-  for (const f of files.filter((f) => f.job.type === 'generate')) {
+  for (const f of files.filter((f) => f.job.type === 'generate' || f.job.type === 'render')) {
     const e = map[f.file];
     if (!e || e.hd === false || !(e.status === 'ok' || e.locked) || !e.raw) { report.kept.push(f.file); continue; }
     const shipped = readPng(f.file);

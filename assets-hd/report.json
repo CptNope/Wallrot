@@ -1,29 +1,13 @@
 {
- "built": 532,
+ "built": 545,
  "recoloured": 34,
  "kept": [
-  "assets/weapons/wpn_pistol_reload_f3.png",
   "assets/weapons/wpn_dbl_flash_f1.png",
   "assets/weapons/wpn_rifle_flash_f1.png",
   "assets/weapons/wpn_rifle_flash_f2.png",
-  "assets/weapons/wpn_nailgun_fire_f2.png",
-  "assets/weapons/wpn_nailgun_flash_f1.png",
-  "assets/weapons/wpn_flamer_reload_f3.png"
+  "assets/weapons/wpn_nailgun_flash_f1.png"
  ],
- "offset": [
-  [
-   "assets/weapons/wpn_pistol_reload_f3.png",
-   5.5
-  ],
-  [
-   "assets/weapons/wpn_nailgun_fire_f2.png",
-   9.5
-  ],
-  [
-   "assets/weapons/wpn_flamer_reload_f3.png",
-   10.25
-  ]
- ],
+ "offset": [],
  "seams": [
   [
    "assets/textures/walls/tex_z1_woodpanel.png",
@@ -221,8 +205,28 @@
    1
   ],
   [
-   "assets/sprites/enemies/enm_dog_bite_a1_f2.png",
+   "assets/sprites/enemies/enm_dog_idle_a1_f1.png",
    1
+  ],
+  [
+   "assets/sprites/enemies/enm_dog_run_a1_f1.png",
+   1
+  ],
+  [
+   "assets/sprites/enemies/enm_dog_run_a1_f2.png",
+   1
+  ],
+  [
+   "assets/sprites/enemies/enm_dog_run_a1_f3.png",
+   1
+  ],
+  [
+   "assets/sprites/enemies/enm_dog_run_a1_f4.png",
+   1
+  ],
+  [
+   "assets/sprites/enemies/enm_dog_bite_a1_f2.png",
+   2
   ],
   [
    "assets/sprites/bosses/bos_abomination_slam_a1_f1.png",
@@ -361,7 +365,7 @@
    4
   ]
  ],
- "bytes": 7321829,
+ "bytes": 7451103,
  "variants": [
   [
    "assets/textures/flats/cel_drop_light_f2.png",

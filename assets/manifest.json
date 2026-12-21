@@ -2,10 +2,10 @@
   "name": "Wallrot",
   "generatedBy": "tools/build-assets.mjs - do not edit by hand; edit tools/asset-source.mjs",
   "totals": {
-    "total": 678,
+    "total": 688,
     "tiers": {
       "1": 151,
-      "2": 450,
+      "2": 460,
       "3": 77
     },
     "categories": {
@@ -15,7 +15,7 @@
       "enemies": 199,
       "bosses": 66,
       "pickups": 35,
-      "props": 52,
+      "props": 62,
       "doors": 21,
       "fx": 63,
       "ui": 63,
@@ -24,7 +24,8 @@
     "sources": {
       "ai": 614,
       "recolour": 34,
-      "hand": 30
+      "hand": 30,
+      "render": 10
     },
     "jobs": 326
   },
@@ -6955,6 +6956,80 @@
           ],
           "prompt": "tall fungal stalk with a glowing cap, single sprite for a 1990s boomer-shooter first-person game, retro pixel art, front view facing the camera, full figure, bottom of the figure touching the bottom edge, centred, chunky hard-edged pixels, 1-pixel dark outline, limited muted palette of rust brown, concrete grey, sickly green and dried-blood red, flat lighting from the upper left, solid flat magenta #FF00FF background, no ground shadow, no scenery",
           "negative": "blurry, smooth gradients, anti-aliasing, soft edges, 3D render, photorealistic, painterly, high detail, text, letters, numbers, watermark, signature, logo, border, frame, drop shadow, cast shadow, perspective floor, cropped, cut off, multiple characters, duplicate, extra limbs"
+        }
+      ]
+    },
+    {
+      "id": "prp_car_burnt_views",
+      "category": "props",
+      "tier": 2,
+      "canvas": [
+        160,
+        64
+      ],
+      "source": "render",
+      "subject": "car burnt from five angles: front, front-right quarter, right side, back-right quarter, back",
+      "glow": false,
+      "note": "Rendered from a 3D model: art-source/views/ (TRELLIS.2 from the prop's own image, then render_views.py and process_views.py). One scale for all five views, pivot at the canvas centre, lowest point on the bottom row.",
+      "images": 5,
+      "tags": {
+        "role": "views",
+        "zone": null,
+        "rooms": [],
+        "weight": 1,
+        "viewsOf": "prp_car_burnt"
+      },
+      "jobs": [
+        {
+          "job": "prp_car_burnt_views",
+          "state": null,
+          "frames": 5,
+          "type": "render",
+          "files": [
+            "assets/sprites/props/prp_car_burnt_views_f1.png",
+            "assets/sprites/props/prp_car_burnt_views_f2.png",
+            "assets/sprites/props/prp_car_burnt_views_f3.png",
+            "assets/sprites/props/prp_car_burnt_views_f4.png",
+            "assets/sprites/props/prp_car_burnt_views_f5.png"
+          ],
+          "instructions": "Render from a 3D model of prp_car_burnt at 160 x 64: car burnt from five angles: front, front-right quarter, right side, back-right quarter, back. Rendered from a 3D model: art-source/views/ (TRELLIS.2 from the prop's own image, then render_views.py and process_views.py). One scale for all five views, pivot at the canvas centre, lowest point on the bottom row."
+        }
+      ]
+    },
+    {
+      "id": "prp_dumpster_views",
+      "category": "props",
+      "tier": 2,
+      "canvas": [
+        80,
+        64
+      ],
+      "source": "render",
+      "subject": "dumpster from five angles: front, front-right quarter, right side, back-right quarter, back",
+      "glow": false,
+      "note": "Rendered from a 3D model: art-source/views/ (TRELLIS.2 from the prop's own image, then render_views.py and process_views.py). One scale for all five views, pivot at the canvas centre, lowest point on the bottom row.",
+      "images": 5,
+      "tags": {
+        "role": "views",
+        "zone": null,
+        "rooms": [],
+        "weight": 1,
+        "viewsOf": "prp_dumpster"
+      },
+      "jobs": [
+        {
+          "job": "prp_dumpster_views",
+          "state": null,
+          "frames": 5,
+          "type": "render",
+          "files": [
+            "assets/sprites/props/prp_dumpster_views_f1.png",
+            "assets/sprites/props/prp_dumpster_views_f2.png",
+            "assets/sprites/props/prp_dumpster_views_f3.png",
+            "assets/sprites/props/prp_dumpster_views_f4.png",
+            "assets/sprites/props/prp_dumpster_views_f5.png"
+          ],
+          "instructions": "Render from a 3D model of prp_dumpster at 80 x 64: dumpster from five angles: front, front-right quarter, right side, back-right quarter, back. Rendered from a 3D model: art-source/views/ (TRELLIS.2 from the prop's own image, then render_views.py and process_views.py). One scale for all five views, pivot at the canvas centre, lowest point on the bottom row."
         }
       ]
     },

@@ -1,0 +1,25 @@
+{
+ "note": "Per prop: the game canvas, the height in game px its front view keeps, the yaw that turns the model's front to the camera, the camera elevation, and the model it was rendered from (TRELLIS.2 in the local ComfyUI; the GLBs are ~30 MB each and stay on the PC in Documents/ComfyUI/output/wallrot-3d).",
+ "props": {
+  "prp_car_burnt": {
+   "canvas": [
+    160,
+    64
+   ],
+   "height": 40,
+   "yaw": 0,
+   "elev": 8,
+   "model": "car_front_00001_.glb: TRELLIS.2 from art-source/prp_car_burnt/raw.png (magenta keyed to light grey), structure seed 42"
+  },
+  "prp_dumpster": {
+   "canvas": [
+    80,
+    64
+   ],
+   "height": 45,
+   "yaw": 0,
+   "elev": 8,
+   "model": "dumpster_front_00001_.glb: TRELLIS.2 from art-source/prp_dumpster/raw.png (magenta keyed to light grey), structure seed 42"
+  }
+ }
+}

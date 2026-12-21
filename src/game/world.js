@@ -82,7 +82,9 @@ export class World {
   }
 
   static assetIds(levelJson) {
-    return [...new Level(levelJson).assetIds(), ...ALWAYS_LOAD];
+    const ids = new Level(levelJson).assetIds();
+    // A prop with views (`<id>_views`, see Prop.view) needs them too; ids that don't exist are skipped by the loader.
+    return [...ids, ...ids.map((id) => `${id}_views`), ...ALWAYS_LOAD];
   }
 
   // ---------------------------------------------------------------- tick

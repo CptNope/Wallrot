@@ -22,7 +22,7 @@ Eleven years ago a fungal plague, **the Rot**, started raising the dead. The mil
 
 Wallrot is a first-person shooter in the spirit of 1993–1996: a 2.5D raycaster, palette-locked pixel art, keycards, secrets and a status-bar face. A hand-built campaign runs from Main Street to the Hive Heart, and Scavenge mode makes endless seeded floors from the same zone kits.
 
-> **Status:** the whole campaign is playable: seven levels, three bosses and an ending, with sound, music, menus and a level editor. **All 678 images are drawn.** Anything missing would show as placeholder art, and the real sprite replaces it with no code changes. See the [roadmap](ROADMAP.md).
+> **Status:** the whole campaign is playable: seven levels, three bosses and an ending, with sound, music, menus and a level editor. **All 688 images are drawn.** Anything missing would show as placeholder art, and the real sprite replaces it with no code changes. See the [roadmap](ROADMAP.md).
 
 ## Screenshots
 
@@ -145,13 +145,13 @@ Each zone has its own kit of walls, floors, ceilings and props; the same kits bu
 
 ```mermaid
 pie showData
-    title Images by category (678)
+    title Images by category (688)
     "Enemies" : 199
     "Bosses" : 66
     "FX" : 63
     "Weapons" : 60
     "Walls" : 53
-    "Props and decals" : 52
+    "Props and decals" : 62
     "Floors, ceilings, sky" : 35
     "Pickups" : 35
     "HUD and UI" : 63
@@ -162,10 +162,10 @@ pie showData
 | Tier | Images | Drawn | What it gets you |
 | --- | ---: | ---: | --- |
 | 1 | 151 | **151** | A playable, scripted Main Street level: 3 weapons, Shambler and Runner, Z1 textures, HUD |
-| 2 | 450 | **443** | The full campaign: zones Z2–Z7, every weapon, enemy and boss, the Scavenge kits, the intro, title, menus and logo mark |
-| 3 | 77 | **44** | Polish: extra textures, decals, two more enemies, small FX, the one-colour logo |
+| 2 | 460 | **460** | The full campaign: zones Z2–Z7, every weapon, enemy and boss, the Scavenge kits, the intro, title, menus and logo mark |
+| 3 | 77 | **77** | Polish: extra textures, decals, two more enemies, small FX, the one-colour logo |
 
-614 images come from the image AI (326 generation jobs plus 18 reference sheets), 34 are recolours and 30 are drawn by hand. `npm run check:assets` has the live count.
+614 images come from the image AI (326 generation jobs plus 18 reference sheets), 34 are recolours, 30 are drawn by hand and 10 are rendered from 3D models (the turning views of the burnt car and the dumpster). `npm run check:assets` has the live count.
 
 ### Making art
 
@@ -193,7 +193,7 @@ An AI agent generating sprites should start with [AGENTS.md](AGENTS.md). A perso
 | Engine | Grid raycaster with floor and ceiling casting, HTML5 canvas ([ADR 0001](docs/adr/0001-raycaster-engine.md)) |
 | Resolution | 384 × 216 pixel-art HUD ([ADR 0002](docs/adr/0002-internal-resolution-384x216.md)); the 3D view renders at 1× to 4× of that, chosen automatically or in Settings ([ADR 0016](docs/adr/0016-render-scale-for-the-3d-view.md)). Shown through a WebGL filter pass: sharp pixel scaling to any screen, bloom on glowing colours, optional scanlines ([ADR 0012](docs/adr/0012-webgl-presenter-with-fallback.md)) |
 | Art | AI-generated, hand-finished pixel art in one 40-colour palette ([ADR 0003](docs/adr/0003-fixed-40-colour-palette.md), [ADR 0005](docs/adr/0005-ai-art-with-cleanup-pipeline.md)) |
-| Assets | 678 images in 263 assets; 151 for the vertical slice |
+| Assets | 688 images in 265 assets; 151 for the vertical slice |
 | Levels | Hand-built scripted campaign plus procedural Scavenge runs, one level format ([ADR 0007](docs/adr/0007-shared-level-file-format.md), [ADR 0009](docs/adr/0009-campaign-handbuilt-scavenge-procedural.md)) |
 | Content | 7 zones, 8 weapons, 11 enemy types, 3 bosses |
 | Levels built | Z1 Main Street, Z2 The Overpass, Z3 St. Agnes Hospital, Z4 The Underline with the first boss, Z5 The Foundry, Z6 The Wall with the second boss, Z7 The Bloom with the final boss: the whole campaign, start to ending (gear carries over between levels) |

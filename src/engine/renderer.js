@@ -332,7 +332,8 @@ export class Renderer {
       for (let y = ys; y < ye; y++) rowV[y] = Math.min(th - 1, Math.floor(((y - y0) / sh) * th)) * tw;
       for (let x = xs; x < xe; x++) {
         if (this.zbuf[x] < depth) continue;
-        const u = Math.min(tw - 1, Math.floor(((x - x0) / sw) * tw));
+        let u = Math.min(tw - 1, Math.floor(((x - x0) / sw) * tw));
+        if (sp.flip) u = tw - 1 - u; // a view drawn for one side, mirrored for the other
         const behind = maskN[x] && masks[x * MAX_LAYERS].d < depth; // behind a fence in this column
         for (let y = ys, k = ys * VW + x; y < ye; y++, k += VW) {
           const i = rowV[y] + u;
