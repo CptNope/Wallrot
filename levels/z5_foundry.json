@@ -253,6 +253,12 @@
     { "type": "prp_campfire", "x": 11.5, "y": 28 },
     { "type": "prp_sandbags", "x": 10.5, "y": 24 },
     { "type": "prp_sandbags", "x": 14.5, "y": 25 },
+    { "type": "prp_sandbags", "x": 4.5, "y": 24 },
+    { "type": "prp_sandbags", "x": 5.5, "y": 24 },
+    { "type": "prp_sandbags", "x": 7.5, "y": 24.25 },
+    { "type": "prp_sandbags", "x": 12.5, "y": 24 },
+    { "type": "prp_sandbags", "x": 16.5, "y": 24.25 },
+    { "id": "sp_yard_n", "type": "ed_spawner", "x": 11.5, "y": 14.5 },
     { "type": "prp_barrel_red", "x": 9, "y": 31.5 },
     { "type": "prp_barrel_red", "x": 9.6, "y": 32.4 },
     { "type": "prp_barrel_red", "x": 16, "y": 19.5 },
@@ -285,7 +291,13 @@
       { "do": "trigger", "target": "t_power" }
     ]},
     { "id": "t_yard", "rect": [19, 23, 2, 3], "actions": [
-      { "do": "message", "text": "Raiders. And their dogs." }
+      { "do": "message", "text": "Raiders. And their dogs." },
+      { "do": "wait", "seconds": 1.5 },
+      { "do": "sound", "id": "metal_bang", "at": "sp_yard_n" },
+      { "do": "message", "text": "Something's coming over the north fence. They're not here for you." },
+      { "do": "spawn", "what": "enm_shambler", "at": "sp_yard_n", "count": 5 },
+      { "do": "wait", "seconds": 3 },
+      { "do": "spawn", "what": "enm_runner", "at": "sp_yard_n", "count": 3 }
     ]},
     { "id": "t_breaker_w", "use": [4, 17], "actions": [
       { "do": "light", "area": [5, 16, 4, 4], "level": 130 },
