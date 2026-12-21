@@ -172,6 +172,24 @@ export function offset(shipped, frame) {
   if (!lo || x1 < 0) return 0;
   return Math.max(Math.abs(x0 - lo.x * D), Math.abs(y0 - lo.y * D), Math.abs(x1 + 1 - (lo.x + lo.w) * D), Math.abs(y1 + 1 - (lo.y + lo.h) * D)) / D;
 }
+/**
+ * A high-res tile whose edges don't meet (the raw box isn't exactly one repeat) gets its
+ * outer band blended toward the 1× tile, which does repeat: at the edge every pixel is the
+ * 1× pixel, fading to the high-res picture SEAM_BAND pixels in, picked by a fixed hash so
+ * builds stay identical. Returns the healed indices, or null if it doesn't help.
+ */
+export const SEAM_BAND = 3 * D;
+export function healSeam(idx, w, h, lo, lw) {
+  const out = Uint8Array.from(idx);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const d = Math.min(x, w - 1 - x, y, h - 1 - y);
+    if (d >= SEAM_BAND) continue;
+    let r = Math.imul(x * 73856093 ^ y * 19349663, 2654435761) >>> 0;
+    r = ((r ^ (r >>> 15)) >>> 0) / 4294967296;
+    if (r < 1 - d / SEAM_BAND) out[y * w + x] = lo[Math.floor(y / D) * lw + Math.floor(x / D)];
+  }
+  return out;
+}
 const iou = (a, b) => {
   const w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
   if (w <= 0 || h <= 0) return 0;
@@ -198,6 +216,21 @@ export function handVariant(src, srcLo, varLo, cw) {
     const x = p % cw, y = (p / cw) | 0;
     for (let j = 0; j < D; j++) for (let i = 0; i < D; i++) out[(y * D + j) * src.w + x * D + i] = varLo[p];
   }
+  // Glow the source had next to a changed area (a lit panel's edge) can't stay where the
+  // variant has no glow nearby (the panel switched off).
+  const ch = srcLo.length / cw;
+  const glowNear = (x, y) => {
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const xx = x + dx, yy = y + dy;
+      if (xx >= 0 && yy >= 0 && xx < cw && yy < ch && varLo[yy * cw + xx] !== 255 && IS_GLOW[varLo[yy * cw + xx]]) return true;
+    }
+    return false;
+  };
+  for (let k = 0; k < out.length; k++) {
+    if (out[k] === 255 || !IS_GLOW[out[k]]) continue;
+    const x = ((k % src.w) / D) | 0, y = ((k / src.w | 0) / D) | 0;
+    if (!glowNear(x, y)) out[k] = varLo[y * cw + x];
+  }
   return { ...src, idx: out, changed };
 }
 
@@ -219,7 +252,7 @@ function main() {
   if (existsSync(join(ROOT, HD_DIR))) rmSync(join(ROOT, HD_DIR), { recursive: true });
   const built = new Map(); // shipped path -> high-res frame
   const writtenFrames = new Map();
-  const index = {}, report = { built: 0, recoloured: 0, kept: [], offset: [], seams: [], glowAdded: [], bytes: 0 };
+  const index = {}, report = { built: 0, recoloured: 0, kept: [], offset: [], seams: [], healed: [], glowAdded: [], bytes: 0 };
   const write = (file, frame) => {
     writtenFrames.set(file, frame);
     const out = join(ROOT, HD_DIR, file.replace(/^assets\//, ''));
@@ -242,7 +275,15 @@ function main() {
     built.set(f.file, { frame, lo: indexed(shipped), cw: shipped.w });
     if (frame.glowAdded) report.glowAdded.push([f.file, frame.glowAdded]);
     if (TILES.has(f.asset.category) && !f.asset.id.startsWith('sky')) {
-      const hi = seam(frame.idx, frame.w, frame.h), lo = seam(indexed(shipped), shipped.w, shipped.h);
+      let hi = seam(frame.idx, frame.w, frame.h);
+      const lo = seam(indexed(shipped), shipped.w, shipped.h);
+      if (hi > 1.6 && hi > lo * 1.3) {
+        const healed = healSeam(frame.idx, frame.w, frame.h, indexed(shipped), shipped.w);
+        // seamScore divides by the average step inside the tile, which is smaller at 4× than at
+        // 1×, so a healed edge can score above the raw one while looking like the 1× tile.
+        const after = seam(healed, frame.w, frame.h);
+        if (after < hi || lo < 1.6) { frame.idx = healed; report.healed.push([f.file, +hi.toFixed(2), +after.toFixed(2)]); hi = after; }
+      }
       if (hi > 1.6 && hi > lo * 1.3) report.seams.push([f.file, +hi.toFixed(2), +lo.toFixed(2)]);
     }
     write(f.file, frame);
@@ -295,6 +336,7 @@ function main() {
   writeFileSync(join(ROOT, HD_DIR, 'index.json'), JSON.stringify({ density: D, generatedBy: 'npm run build:hd', files: sorted }, null, 1) + '\n');
   writeFileSync(join(ROOT, HD_DIR, 'report.json'), JSON.stringify(report, null, 1) + '\n');
   console.log(`\n${report.built} frames and ${report.recoloured} recolours at ${D}× in ${HD_DIR}/ (${(report.bytes / 1048576).toFixed(1)} MB); ${report.kept.length} stay 1×`);
+  if (report.healed.length) console.log(`${report.healed.length} tiles had their high-res edges blended so they repeat cleanly`);
   if (report.seams.length) console.log(`${report.seams.length} tiles show a seam when tiled that the 1× version doesn't (see ${HD_DIR}/report.json)`);
   if (report.variants.length) console.log(`${report.variants.length} frames are hand edits of another frame and were patched onto it`);
   if (report.glowAdded.length) console.log(`${report.glowAdded.length} frames had glow added where the raw's was dull`);

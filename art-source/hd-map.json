@@ -7880,10 +7880,10 @@
  "assets/textures/flats/cel_drop_light_f2.png": {
   "raw": "art-source/cel_drop_light/raw.png",
   "box": [
-   853.3,
-   12.1,
-   1241.8,
-   347
+   5,
+   0,
+   1254,
+   1254
   ],
   "at": [
    0,
@@ -7891,9 +7891,10 @@
    64,
    64
   ],
-  "score": 0.183,
+  "score": 0.071,
   "status": "ok",
-  "seam": 8.02
+  "seam": 0.56,
+  "locked": true
  },
  "assets/textures/flats/cel_fungus.png": {
   "raw": "art-source/cel_fungus/raw.png",
@@ -9822,12 +9823,12 @@
   "status": "ok"
  },
  "assets/weapons/wpn_dbl_reload_f2.png": {
-  "raw": "art-source/wpn_dbl/sheet-raw.png",
+  "raw": "art-source/wpn_dbl/reload_f2-comfy.png",
   "box": [
-   0,
-   471.1,
-   351.4,
-   764.4
+   48,
+   45,
+   1313,
+   944
   ],
   "at": [
    22,
@@ -9835,8 +9836,40 @@
    145,
    104
   ],
-  "score": 0.389,
-  "status": "check"
+  "status": "ok",
+  "locked": true,
+  "source": "comfy-repaint",
+  "normalPalette": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32
+  ]
  },
  "assets/weapons/wpn_dbl_reload_f3.png": {
   "raw": "art-source/wpn_dbl/sheet-raw.png",
@@ -9890,12 +9923,12 @@
   "status": "ok"
  },
  "assets/weapons/wpn_flamer_fire_f1.png": {
-  "raw": "art-source/wpn_flamer/sheet-raw.png",
+  "raw": "art-source/wpn_flamer/fire_f1-comfy.png",
   "box": [
-   692,
-   4.6,
-   1031.9,
-   375.9
+   51,
+   31,
+   1055,
+   1168
   ],
   "at": [
    42,
@@ -9903,16 +9936,46 @@
    109,
    124
   ],
-  "score": 0.447,
-  "status": "check"
+  "status": "ok",
+  "locked": true,
+  "source": "comfy-repaint",
+  "normalPalette": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31
+  ]
  },
  "assets/weapons/wpn_flamer_fire_f2.png": {
-  "raw": "art-source/wpn_flamer/sheet-raw.png",
+  "raw": "art-source/wpn_flamer/fire_f2-comfy.png",
   "box": [
-   1040.2,
-   3.4,
-   1375.2,
-   385.7
+   54,
+   51,
+   1115,
+   1104
   ],
   "at": [
    41,
@@ -9920,8 +9983,38 @@
    111,
    111
   ],
-  "score": 0.477,
-  "status": "check"
+  "status": "ok",
+  "locked": true,
+  "source": "comfy-repaint",
+  "normalPalette": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   23,
+   24,
+   25,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32
+  ]
  },
  "assets/weapons/wpn_flamer_idle_f1.png": {
   "raw": "art-source/wpn_flamer/sheet-raw.png",
@@ -9958,12 +10051,12 @@
   "status": "ok"
  },
  "assets/weapons/wpn_flamer_reload_f1.png": {
-  "raw": "art-source/wpn_flamer/sheet-raw.png",
+  "raw": "art-source/wpn_flamer/reload_f1-comfy.png",
   "box": [
-   312.7,
-   405.6,
-   706.4,
-   764.6
+   50,
+   52,
+   1182,
+   1056
   ],
   "at": [
    33,
@@ -9971,8 +10064,39 @@
    126,
    112
   ],
-  "score": 0.301,
-  "status": "check"
+  "status": "ok",
+  "locked": true,
+  "source": "comfy-repaint",
+  "normalPalette": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31
+  ]
  },
  "assets/weapons/wpn_flamer_reload_f2.png": {
   "raw": "art-source/wpn_flamer/sheet-raw.png",
@@ -10451,12 +10575,12 @@
   "status": "ok"
  },
  "assets/weapons/wpn_rifle_reload_f1.png": {
-  "raw": "art-source/wpn_rifle/sheet-raw.png",
+  "raw": "art-source/wpn_rifle/reload_f1-comfy.png",
   "box": [
-   1027.1,
-   42.6,
-   1376,
-   311.1
+   46,
+   43,
+   1514,
+   832
   ],
   "at": [
    6,
@@ -10464,16 +10588,45 @@
    181,
    98
   ],
-  "score": 0.406,
-  "status": "check"
+  "status": "ok",
+  "locked": true,
+  "source": "comfy-repaint",
+  "normalPalette": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   23,
+   24,
+   25,
+   27,
+   28,
+   29,
+   31,
+   32
+  ]
  },
  "assets/weapons/wpn_rifle_reload_f2.png": {
-  "raw": "art-source/wpn_rifle/sheet-raw.png",
+  "raw": "art-source/wpn_rifle/reload_f2-comfy.png",
   "box": [
-   377.3,
-   41,
-   684,
-   296.7
+   37,
+   43,
+   1514,
+   832
   ],
   "at": [
    5,
@@ -10481,16 +10634,46 @@
    182,
    98
   ],
-  "score": 0.458,
-  "status": "check"
+  "status": "ok",
+  "locked": true,
+  "source": "comfy-repaint",
+  "normalPalette": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   31,
+   32
+  ]
  },
  "assets/weapons/wpn_rifle_reload_f3.png": {
-  "raw": "art-source/wpn_rifle/sheet-raw.png",
+  "raw": "art-source/wpn_rifle/reload_f3-comfy.png",
   "box": [
-   679.7,
-   48.3,
-   1035,
-   322.3
+   37,
+   43,
+   1514,
+   832
   ],
   "at": [
    5,
@@ -10498,16 +10681,44 @@
    182,
    98
   ],
-  "score": 0.398,
-  "status": "check"
+  "status": "ok",
+  "locked": true,
+  "source": "comfy-repaint",
+  "normalPalette": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   23,
+   25,
+   27,
+   28,
+   29,
+   31,
+   32
+  ]
  },
  "assets/weapons/wpn_rifle_reload_f4.png": {
-  "raw": "art-source/wpn_rifle/sheet-raw.png",
+  "raw": "art-source/wpn_rifle/reload_f4-comfy.png",
   "box": [
-   346.3,
-   31.6,
-   682.3,
-   339.9
+   13,
+   44,
+   1524,
+   832
   ],
   "at": [
    2,
@@ -10515,8 +10726,38 @@
    186,
    98
   ],
-  "score": 0.498,
-  "status": "check"
+  "status": "ok",
+  "locked": true,
+  "source": "comfy-repaint",
+  "normalPalette": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   23,
+   24,
+   25,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32
+  ]
  },
  "assets/weapons/wpn_shotgun_fire_f1.png": {
   "raw": "art-source/wpn_shotgun/fire-raw.png",

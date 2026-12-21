@@ -1,21 +1,13 @@
 {
- "built": 415,
- "recoloured": 33,
+ "built": 532,
+ "recoloured": 34,
  "kept": [
   "assets/weapons/wpn_pistol_reload_f3.png",
-  "assets/weapons/wpn_dbl_reload_f2.png",
   "assets/weapons/wpn_dbl_flash_f1.png",
-  "assets/weapons/wpn_rifle_reload_f1.png",
-  "assets/weapons/wpn_rifle_reload_f2.png",
-  "assets/weapons/wpn_rifle_reload_f3.png",
-  "assets/weapons/wpn_rifle_reload_f4.png",
   "assets/weapons/wpn_rifle_flash_f1.png",
   "assets/weapons/wpn_rifle_flash_f2.png",
   "assets/weapons/wpn_nailgun_fire_f2.png",
   "assets/weapons/wpn_nailgun_flash_f1.png",
-  "assets/weapons/wpn_flamer_fire_f1.png",
-  "assets/weapons/wpn_flamer_fire_f2.png",
-  "assets/weapons/wpn_flamer_reload_f1.png",
   "assets/weapons/wpn_flamer_reload_f3.png"
  ],
  "offset": [
@@ -34,19 +26,41 @@
  ],
  "seams": [
   [
-   "assets/textures/flats/cel_drop_light_f2.png",
-   9.16,
-   0
-  ],
-  [
    "assets/textures/walls/tex_z1_woodpanel.png",
-   2.5,
+   2.6,
    0.97
   ],
   [
    "assets/textures/walls/tex_z2_pillar.png",
    2.82,
    2.01
+  ],
+  [
+   "assets/textures/walls/tex_z3_tile.png",
+   4.52,
+   1.56
+  ],
+  [
+   "assets/textures/walls/tex_z4_sewer_brick.png",
+   1.91,
+   0.75
+  ],
+  [
+   "assets/textures/flats/flr_lino.png",
+   11.31,
+   5.15
+  ],
+  [
+   "assets/textures/flats/flr_lino_blood.png",
+   7.59,
+   3.93
+  ]
+ ],
+ "healed": [
+  [
+   "assets/textures/walls/tex_z1_woodpanel.png",
+   2.5,
+   2.6
   ],
   [
    "assets/textures/walls/tex_z2_wreckwall.png",
@@ -56,12 +70,12 @@
   [
    "assets/textures/walls/tex_z3_tile.png",
    3.18,
-   1.56
+   4.52
   ],
   [
    "assets/textures/walls/tex_z4_sewer_brick.png",
    2.21,
-   0.75
+   1.91
   ],
   [
    "assets/textures/walls/tex_z4_pipes.png",
@@ -86,17 +100,12 @@
   [
    "assets/textures/walls/tex_z7_trans_brick.png",
    2.01,
-   0.29
+   0.63
   ],
   [
    "assets/textures/flats/flr_lino.png",
    12.67,
-   5.15
-  ],
-  [
-   "assets/textures/flats/flr_lino_blood.png",
-   7.59,
-   3.93
+   11.31
   ],
   [
    "assets/textures/flats/flr_dirt.png",
@@ -106,22 +115,22 @@
   [
    "assets/textures/flats/flr_water_f2.png",
    1.6,
-   0.08
+   0.28
   ],
   [
    "assets/textures/flats/flr_water_f3.png",
    1.6,
-   0.29
+   0.94
   ],
   [
    "assets/textures/flats/flr_water_f4.png",
    1.62,
-   0.21
+   0.67
   ],
   [
    "assets/textures/flats/flr_acid_f3.png",
    1.61,
-   0.39
+   1.09
   ],
   [
    "assets/textures/flats/flr_flesh_f1.png",
@@ -141,11 +150,16 @@
   [
    "assets/textures/flats/cel_metal.png",
    1.71,
-   0.31
+   1.03
   ],
   [
    "assets/textures/flats/cel_fungus.png",
    1.63,
+   0
+  ],
+  [
+   "assets/textures/walls/tex_z2_billboard.png",
+   1.92,
    0
   ]
  ],
@@ -156,19 +170,19 @@
   ],
   [
    "assets/sprites/props/prp_firebarrel_f1.png",
-   32
+   7
   ],
   [
    "assets/sprites/props/prp_firebarrel_f2.png",
-   36
+   12
   ],
   [
    "assets/sprites/props/prp_firebarrel_f3.png",
-   43
+   13
   ],
   [
    "assets/sprites/props/prp_firebarrel_f4.png",
-   59
+   13
   ],
   [
    "assets/sprites/doors/int_keypad_f2.png",
@@ -204,6 +218,10 @@
   ],
   [
    "assets/sprites/enemies/enm_bloater_atk_a1_f3.png",
+   1
+  ],
+  [
+   "assets/sprites/enemies/enm_dog_bite_a1_f2.png",
    1
   ],
   [
@@ -307,12 +325,49 @@
    5
   ],
   [
+   "assets/sprites/doors/int_switch_button_f2.png",
+   7
+  ],
+  [
+   "assets/sprites/doors/int_switch_breaker_f2.png",
+   9
+  ],
+  [
+   "assets/textures/walls/tex_z3_monitor_f1.png",
+   23
+  ],
+  [
+   "assets/textures/walls/tex_z3_monitor_f2.png",
+   14
+  ],
+  [
+   "assets/textures/walls/tex_z5_furnace_f1.png",
+   15
+  ],
+  [
+   "assets/textures/walls/tex_z5_furnace_f2.png",
+   17
+  ],
+  [
+   "assets/textures/walls/tex_z6_consoles_f1.png",
+   5
+  ],
+  [
+   "assets/textures/walls/tex_z6_consoles_f2.png",
+   5
+  ],
+  [
    "assets/sprites/enemies/enm_raider_fire_idle_a1_f1.png",
    4
   ]
  ],
- "bytes": 6576135,
+ "bytes": 7321829,
  "variants": [
+  [
+   "assets/textures/flats/cel_drop_light_f2.png",
+   "assets/textures/flats/cel_drop_light_f1.png",
+   780
+  ],
   [
    "assets/sprites/doors/int_switch_lever_f2.png",
    "assets/sprites/doors/int_switch_lever_f1.png",
@@ -367,6 +422,76 @@
    "assets/textures/flats/flr_flesh_f2.png",
    "assets/textures/flats/flr_flesh_f1.png",
    103
+  ],
+  [
+   "assets/sprites/props/prp_vending_f2.png",
+   "assets/sprites/props/prp_vending_f1.png",
+   239
+  ],
+  [
+   "assets/sprites/doors/int_boards_f2.png",
+   "assets/sprites/doors/int_boards_f1.png",
+   383
+  ],
+  [
+   "assets/sprites/doors/int_switch_button_f2.png",
+   "assets/sprites/doors/int_switch_button_f1.png",
+   520
+  ],
+  [
+   "assets/sprites/doors/int_switch_breaker_f2.png",
+   "assets/sprites/doors/int_switch_breaker_f1.png",
+   67
+  ],
+  [
+   "assets/textures/walls/tex_z3_monitor_f2.png",
+   "assets/textures/walls/tex_z3_monitor_f1.png",
+   18
+  ],
+  [
+   "assets/textures/walls/tex_z5_furnace_f2.png",
+   "assets/textures/walls/tex_z5_furnace_f1.png",
+   18
+  ],
+  [
+   "assets/textures/walls/tex_z6_consoles_f2.png",
+   "assets/textures/walls/tex_z6_consoles_f1.png",
+   4
+  ],
+  [
+   "assets/sprites/doors/int_secret_crack.png",
+   "assets/textures/walls/tex_z1_brick_a.png",
+   21
+  ],
+  [
+   "assets/sprites/doors/int_boards_f2.png",
+   "assets/sprites/doors/int_boards_f1.png",
+   383
+  ],
+  [
+   "assets/sprites/doors/int_switch_button_f2.png",
+   "assets/sprites/doors/int_switch_button_f1.png",
+   520
+  ],
+  [
+   "assets/sprites/doors/int_switch_breaker_f2.png",
+   "assets/sprites/doors/int_switch_breaker_f1.png",
+   67
+  ],
+  [
+   "assets/textures/walls/tex_z3_monitor_f2.png",
+   "assets/textures/walls/tex_z3_monitor_f1.png",
+   18
+  ],
+  [
+   "assets/textures/walls/tex_z5_furnace_f2.png",
+   "assets/textures/walls/tex_z5_furnace_f1.png",
+   18
+  ],
+  [
+   "assets/textures/walls/tex_z6_consoles_f2.png",
+   "assets/textures/walls/tex_z6_consoles_f1.png",
+   4
   ]
  ]
 }

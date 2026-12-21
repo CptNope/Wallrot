@@ -22,7 +22,7 @@ Eleven years ago a fungal plague, **the Rot**, started raising the dead. The mil
 
 Wallrot is a first-person shooter in the spirit of 1993–1996: a 2.5D raycaster, palette-locked pixel art, keycards, secrets and a status-bar face. A hand-built campaign runs from Main Street to the Hive Heart, and Scavenge mode makes endless seeded floors from the same zone kits.
 
-> **Status:** the whole campaign is playable: seven levels, three bosses and an ending, with sound, music, menus and a level editor. **638 of 678 images are drawn** (every image the vertical slice needs, and 98% of the full campaign's). Anything not drawn yet shows as placeholder art, and the real sprite replaces it with no code changes. See the [roadmap](ROADMAP.md).
+> **Status:** the whole campaign is playable: seven levels, three bosses and an ending, with sound, music, menus and a level editor. **All 678 images are drawn.** Anything missing would show as placeholder art, and the real sprite replaces it with no code changes. See the [roadmap](ROADMAP.md).
 
 ## Screenshots
 

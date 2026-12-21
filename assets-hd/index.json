@@ -2090,6 +2090,10 @@
    768,
    512
   ],
+  "assets/weapons/wpn_dbl_reload_f2.png": [
+   768,
+   512
+  ],
   "assets/weapons/wpn_dbl_reload_f3.png": [
    768,
    512
@@ -2102,11 +2106,23 @@
    768,
    512
   ],
+  "assets/weapons/wpn_flamer_fire_f1.png": [
+   768,
+   512
+  ],
+  "assets/weapons/wpn_flamer_fire_f2.png": [
+   768,
+   512
+  ],
   "assets/weapons/wpn_flamer_idle_f1.png": [
    768,
    512
   ],
   "assets/weapons/wpn_flamer_idle_f2.png": [
+   768,
+   512
+  ],
+  "assets/weapons/wpn_flamer_reload_f1.png": [
    768,
    512
   ],
@@ -2195,6 +2211,22 @@
    512
   ],
   "assets/weapons/wpn_rifle_idle_f1.png": [
+   768,
+   512
+  ],
+  "assets/weapons/wpn_rifle_reload_f1.png": [
+   768,
+   512
+  ],
+  "assets/weapons/wpn_rifle_reload_f2.png": [
+   768,
+   512
+  ],
+  "assets/weapons/wpn_rifle_reload_f3.png": [
+   768,
+   512
+  ],
+  "assets/weapons/wpn_rifle_reload_f4.png": [
    768,
    512
   ],

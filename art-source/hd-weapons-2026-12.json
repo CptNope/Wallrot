@@ -1,0 +1,70 @@
+{
+ "model": "FLUX.2 klein 4B fp8 (Apache 2.0), local ComfyUI; image-to-image from the 1x frame (nearest-upscaled, cropped to the drawing plus 6 px), denoise 0.93, 4 steps; image 2 = the weapon sheet-raw.png",
+ "skipped": {
+  "frames": [
+   "wpn_rifle_flash_f1",
+   "wpn_rifle_flash_f2",
+   "wpn_dbl_flash_f1",
+   "wpn_nailgun_flash_f1"
+  ],
+  "why": "repaints turned the pale-yellow flash centres orange and thickened the shapes; flashes stay 1x like the other small FX"
+ },
+ "frames": [
+  {
+   "file": "assets/weapons/wpn_rifle_reload_f1.png",
+   "raw": "art-source/wpn_rifle/reload_f1-comfy.png",
+   "comfyFile": "wpn_rifle_reload_f1_00002_.png",
+   "seed": 836537,
+   "prompt": "Image 1 is a small low-resolution pixel-art sprite: first-person view of a battered olive assault rifle with a taped magazine, tilted sideways for a reload, held in black fingerless gloves with taped wrists, the magazine pulled out. Image 2 shows the same weapon and gloved hands drawn in higher detail. Redraw image 1 at high resolution, keeping exactly its composition, pose, angle, position, size, silhouette and colours, with the cleaner pixel detail and materials of image 2. Only what is in image 1. Style: 1990s boomer-shooter first-person weapon sprite, crisp pixel art, dark 1-pixel outline, flat lighting from the upper left, plain flat magenta #FF00FF background, no text, no blur"
+  },
+  {
+   "file": "assets/weapons/wpn_rifle_reload_f2.png",
+   "raw": "art-source/wpn_rifle/reload_f2-comfy.png",
+   "comfyFile": "wpn_rifle_reload_f2_00001_.png",
+   "seed": 106798,
+   "prompt": "Image 1 is a small low-resolution pixel-art sprite: first-person view of a battered olive assault rifle with a taped magazine, tilted sideways for a reload, held in black fingerless gloves with taped wrists, a fresh magazine being brought up. Image 2 shows the same weapon and gloved hands drawn in higher detail. Redraw image 1 at high resolution, keeping exactly its composition, pose, angle, position, size, silhouette and colours, with the cleaner pixel detail and materials of image 2. Only what is in image 1. Style: 1990s boomer-shooter first-person weapon sprite, crisp pixel art, dark 1-pixel outline, flat lighting from the upper left, plain flat magenta #FF00FF background, no text, no blur"
+  },
+  {
+   "file": "assets/weapons/wpn_rifle_reload_f3.png",
+   "raw": "art-source/wpn_rifle/reload_f3-comfy.png",
+   "comfyFile": "wpn_rifle_reload_f3_00001_.png",
+   "seed": 896897,
+   "prompt": "Image 1 is a small low-resolution pixel-art sprite: first-person view of a battered olive assault rifle with a taped magazine, tilted sideways for a reload, held in black fingerless gloves with taped wrists, the magazine pushed into the rifle. Image 2 shows the same weapon and gloved hands drawn in higher detail. Redraw image 1 at high resolution, keeping exactly its composition, pose, angle, position, size, silhouette and colours, with the cleaner pixel detail and materials of image 2. Only what is in image 1. Style: 1990s boomer-shooter first-person weapon sprite, crisp pixel art, dark 1-pixel outline, flat lighting from the upper left, plain flat magenta #FF00FF background, no text, no blur"
+  },
+  {
+   "file": "assets/weapons/wpn_rifle_reload_f4.png",
+   "raw": "art-source/wpn_rifle/reload_f4-comfy.png",
+   "comfyFile": "wpn_rifle_reload_f4_00001_.png",
+   "seed": 55101,
+   "prompt": "Image 1 is a small low-resolution pixel-art sprite: first-person view of a battered olive assault rifle with a taped magazine, tilted sideways for a reload, held in black fingerless gloves with taped wrists, one hand pulling the charging handle. Image 2 shows the same weapon and gloved hands drawn in higher detail. Redraw image 1 at high resolution, keeping exactly its composition, pose, angle, position, size, silhouette and colours, with the cleaner pixel detail and materials of image 2. Only what is in image 1. Style: 1990s boomer-shooter first-person weapon sprite, crisp pixel art, dark 1-pixel outline, flat lighting from the upper left, plain flat magenta #FF00FF background, no text, no blur"
+  },
+  {
+   "file": "assets/weapons/wpn_dbl_reload_f2.png",
+   "raw": "art-source/wpn_dbl/reload_f2-comfy.png",
+   "comfyFile": "wpn_dbl_reload_f2_00002_.png",
+   "seed": 637479,
+   "prompt": "Image 1 is a small low-resolution pixel-art sprite: first-person view of a dark double-barrel shotgun broken open, held up in one black fingerless glove, the other gloved hand raised holding two red shotgun shells. Image 2 shows the same weapon and gloved hands drawn in higher detail. Redraw image 1 at high resolution, keeping exactly its composition, pose, angle, position, size, silhouette and colours, with the cleaner pixel detail and materials of image 2. Only what is in image 1. Style: 1990s boomer-shooter first-person weapon sprite, crisp pixel art, dark 1-pixel outline, flat lighting from the upper left, plain flat magenta #FF00FF background, no text, no blur"
+  },
+  {
+   "file": "assets/weapons/wpn_flamer_fire_f1.png",
+   "raw": "art-source/wpn_flamer/fire_f1-comfy.png",
+   "comfyFile": "wpn_flamer_fire_f1_00001_.png",
+   "seed": 797673,
+   "prompt": "Image 1 is a small low-resolution pixel-art sprite: first-person view of a home-made flamethrower, a rusty pipe nozzle with a fuel tank, held in black fingerless gloves, shooting a big burst of orange and yellow fire straight ahead. Image 2 shows the same weapon and gloved hands drawn in higher detail. Redraw image 1 at high resolution, keeping exactly its composition, pose, angle, position, size, silhouette and colours, with the cleaner pixel detail and materials of image 2. Only what is in image 1. Style: 1990s boomer-shooter first-person weapon sprite, crisp pixel art, dark 1-pixel outline, flat lighting from the upper left, plain flat magenta #FF00FF background, no text, no blur"
+  },
+  {
+   "file": "assets/weapons/wpn_flamer_fire_f2.png",
+   "raw": "art-source/wpn_flamer/fire_f2-comfy.png",
+   "comfyFile": "wpn_flamer_fire_f2_00001_.png",
+   "seed": 597207,
+   "prompt": "Image 1 is a small low-resolution pixel-art sprite: first-person view of a home-made flamethrower, a rusty pipe nozzle with a fuel tank, held in black fingerless gloves, its fire burst surrounded by a cloud of grey smoke. Image 2 shows the same weapon and gloved hands drawn in higher detail. Redraw image 1 at high resolution, keeping exactly its composition, pose, angle, position, size, silhouette and colours, with the cleaner pixel detail and materials of image 2. Only what is in image 1. Style: 1990s boomer-shooter first-person weapon sprite, crisp pixel art, dark 1-pixel outline, flat lighting from the upper left, plain flat magenta #FF00FF background, no text, no blur"
+  },
+  {
+   "file": "assets/weapons/wpn_flamer_reload_f1.png",
+   "raw": "art-source/wpn_flamer/reload_f1-comfy.png",
+   "comfyFile": "wpn_flamer_reload_f1_00001_.png",
+   "seed": 156270,
+   "prompt": "Image 1 is a small low-resolution pixel-art sprite: first-person view: one black fingerless glove holds a home-made pipe flamethrower with a coiled hose, the other gloved hand holds a dented rusty fuel canister. Image 2 shows the same weapon and gloved hands drawn in higher detail. Redraw image 1 at high resolution, keeping exactly its composition, pose, angle, position, size, silhouette and colours, with the cleaner pixel detail and materials of image 2. Only what is in image 1. Style: 1990s boomer-shooter first-person weapon sprite, crisp pixel art, dark 1-pixel outline, flat lighting from the upper left, plain flat magenta #FF00FF background, no text, no blur"
+  }
+ ]
+}
