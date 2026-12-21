@@ -7,3 +7,11 @@
 **Lights-off variants.** `cel_drop_light_f2` (the ceiling light switched off) had been matched to the wrong corner of the raw and showed no panel or grid at high res; it now uses f1's box, so the build patches it as a hand edit of f1. The hand-edit patch also now drops glowing pixels the source frame had next to a changed area where the variant has no glow nearby, which removed a lit edge from that panel, the vending machine's off frame and the off monitor.
 
 Checks: check:assets passes every file; npm test 136/136; press screenshots re-captured with `npm run capture -- --stills`.
+
+## Second pass (same evening)
+
+- **Three more weapon frames** (pistol reload 3, nailgun fire 2, flamer reload 3) had been moved by hand after cutting, so the build kept them at 1x; they were repainted the same way. Only the four muzzle flashes stay 1x now.
+- **Colour guide.** Locking a repaint to the colours its 1x frame uses wasn't enough: the nailgun canister came out red because the frame uses red for blood. `hd-weapons-2026-12.py` now recolours every painting with its 1x frame as a guide (each painted pixel takes the nearest of the colours the 1x frame has at that spot and its eight neighbours) into `<frame>-comfy-guided.png`, which the hd-map points at. Detail and shading stay; colours can't drift.
+- **Sheet dividers.** Five high-res weapon frames (double-barrel reload 1 and 4, flamer reload 2, nailgun fire 1, nailgun reload 1 and 2) showed the dark line between cells of their source sheet as a thin line at one edge. `gridLines()` in `tools/hd-lib.mjs` missed those dividers because their edges are anti-aliased: it now looks for the magenta up to 4 px beside a line and takes the blended edge columns into the line.
+- **Dog eyes.** After the scale pass the dog's eyes were 1 or 2 px wide depending on the frame, so they pulsed in the loops; `dog-eyes-2026-12.py` makes every eye 2 px wide.
+- Checked and left alone: no sprite is clipped by its canvas; every zombie frame has glowing eyes except the dog's pain frame (eyes shut, as drawn); the lino floors repeat cleanly (the seam check flags them only because the tile edge sits on a grout line).

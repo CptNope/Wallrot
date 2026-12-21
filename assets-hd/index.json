@@ -2130,7 +2130,15 @@
    768,
    512
   ],
+  "assets/weapons/wpn_flamer_reload_f3.png": [
+   768,
+   512
+  ],
   "assets/weapons/wpn_nailgun_fire_f1.png": [
+   768,
+   512
+  ],
+  "assets/weapons/wpn_nailgun_fire_f2.png": [
    768,
    512
   ],
@@ -2195,6 +2203,10 @@
    512
   ],
   "assets/weapons/wpn_pistol_reload_f2.png": [
+   768,
+   512
+  ],
+  "assets/weapons/wpn_pistol_reload_f3.png": [
    768,
    512
   ],

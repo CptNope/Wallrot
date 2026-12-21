@@ -154,10 +154,13 @@ export function gridLines(w, h, data) {
   const col = new Uint8Array(w), row = new Uint8Array(h);
   let keyed = 0;
   const colDark = new Uint32Array(w), rowDark = new Uint32Array(h);
+  // Columns and rows that are dark or a dark-to-magenta blend: the anti-aliased edges of a line.
+  const colSoft = new Uint32Array(w), rowSoft = new Uint32Array(h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const i = (y * w + x) * 4, r = data[i], g = data[i + 1], b = data[i + 2];
     if (isKey(r, g, b)) keyed++;
     else if (Math.max(r, g, b) < 60) { colDark[x]++; rowDark[y]++; }
+    if (!isKey(r, g, b) && (Math.max(r, g, b) < 60 || (g < 0.45 * Math.min(r, b) && Math.max(r, b) < 235))) { colSoft[x]++; rowSoft[y]++; }
   }
   let count = 0;
   if (keyed / (w * h) <= 0.02) return { col, row, count };
@@ -165,21 +168,32 @@ export function gridLines(w, h, data) {
   // A line is a thin run (at most MAX_T px) of near-full-length dark columns or rows with
   // magenta just beside it, on one side or the other, along at least a third of its length.
   const MAX_T = Math.max(8, Math.round(Math.min(w, h) * 0.012));
-  const lines = (dark, n, len, along, beside) => {
+  // The magenta is looked for up to 4 px out, past anti-aliased edges, and those edge
+  // columns (dark-to-magenta blends) are taken into the line too.
+  const lines = (dark, soft, n, len, along, beside) => {
     for (let a = 0; a < n;) {
       if (dark[a] <= len * 0.85) { a++; continue; }
       let b = a;
       while (b < n && dark[b] > len * 0.85) b++;
       if (b - a <= MAX_T) {
         let m = 0;
-        for (let t = 0; t < len; t += 2) if ((a >= 2 && beside(a - 2, t)) || (b + 1 < n && beside(b + 1, t))) m++;
-        if (m * 2 >= len / 3) for (let k = a; k < b; k++) { along[k] = 1; count++; }
+        for (let t = 0; t < len; t += 2) {
+          let hit = false;
+          for (let d = 2; d <= 4 && !hit; d++) hit = (a >= d && beside(a - d, t)) || (b - 1 + d < n && beside(b - 1 + d, t));
+          if (hit) m++;
+        }
+        if (m * 2 >= len / 3) {
+          let lo = a, hi = b;
+          while (lo > 0 && a - lo < 3 && soft[lo - 1] > len * 0.5) lo--;
+          while (hi < n && hi - b < 3 && soft[hi] > len * 0.5) hi++;
+          for (let k = lo; k < hi; k++) { along[k] = 1; count++; }
+        }
       }
       a = b;
     }
   };
-  lines(colDark, w, h, col, (x, y) => key(x, y));
-  lines(rowDark, h, w, row, (y, x) => key(x, y));
+  lines(colDark, colSoft, w, h, col, (x, y) => key(x, y));
+  lines(rowDark, rowSoft, h, w, row, (y, x) => key(x, y));
   return { col, row, count };
 }
 

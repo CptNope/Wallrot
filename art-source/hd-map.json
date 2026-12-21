@@ -9823,7 +9823,7 @@
   "status": "ok"
  },
  "assets/weapons/wpn_dbl_reload_f2.png": {
-  "raw": "art-source/wpn_dbl/reload_f2-comfy.png",
+  "raw": "art-source/wpn_dbl/reload_f2-comfy-guided.png",
   "box": [
    48,
    45,
@@ -9923,7 +9923,7 @@
   "status": "ok"
  },
  "assets/weapons/wpn_flamer_fire_f1.png": {
-  "raw": "art-source/wpn_flamer/fire_f1-comfy.png",
+  "raw": "art-source/wpn_flamer/fire_f1-comfy-guided.png",
   "box": [
    51,
    31,
@@ -9970,7 +9970,7 @@
   ]
  },
  "assets/weapons/wpn_flamer_fire_f2.png": {
-  "raw": "art-source/wpn_flamer/fire_f2-comfy.png",
+  "raw": "art-source/wpn_flamer/fire_f2-comfy-guided.png",
   "box": [
    54,
    51,
@@ -10051,7 +10051,7 @@
   "status": "ok"
  },
  "assets/weapons/wpn_flamer_reload_f1.png": {
-  "raw": "art-source/wpn_flamer/reload_f1-comfy.png",
+  "raw": "art-source/wpn_flamer/reload_f1-comfy-guided.png",
   "box": [
    50,
    52,
@@ -10116,12 +10116,12 @@
   "status": "ok"
  },
  "assets/weapons/wpn_flamer_reload_f3.png": {
-  "raw": "art-source/wpn_flamer/sheet-raw.png",
+  "raw": "art-source/wpn_flamer/reload_f3-comfy-guided.png",
   "box": [
-   645.5,
-   415.8,
-   1060.3,
-   764.5
+   44,
+   49,
+   1221,
+   1024
   ],
   "at": [
    23,
@@ -10129,8 +10129,39 @@
    141,
    117
   ],
-  "score": 0.152,
-  "status": "ok"
+  "status": "ok",
+  "locked": true,
+  "source": "comfy-repaint",
+  "normalPalette": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   31,
+   34
+  ]
  },
  "assets/weapons/wpn_nailgun_fire_f1.png": {
   "raw": "art-source/wpn_nailgun/sheet-raw.png",
@@ -10150,12 +10181,12 @@
   "status": "ok"
  },
  "assets/weapons/wpn_nailgun_fire_f2.png": {
-  "raw": "art-source/wpn_nailgun/sheet-raw.png",
+  "raw": "art-source/wpn_nailgun/fire_f2-comfy-guided.png",
   "box": [
-   5.3,
-   66.3,
-   460.5,
-   385.1
+   35,
+   43,
+   1342,
+   944
   ],
   "at": [
    15,
@@ -10163,8 +10194,40 @@
    165,
    116
   ],
-  "score": 0.105,
-  "status": "ok"
+  "status": "ok",
+  "locked": true,
+  "source": "comfy-repaint",
+  "normalPalette": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32
+  ]
  },
  "assets/weapons/wpn_nailgun_flash_f1.png": {
   "raw": "art-source/wpn_nailgun/sheet-raw.png",
@@ -10456,12 +10519,12 @@
   "status": "ok"
  },
  "assets/weapons/wpn_pistol_reload_f3.png": {
-  "raw": "art-source/wpn_pistol/reload-raw.png",
+  "raw": "art-source/wpn_pistol/reload_f3-comfy-guided.png",
   "box": [
-   24.3,
-   0,
-   771.5,
-   768
+   54,
+   53,
+   1147,
+   1088
   ],
   "at": [
    41,
@@ -10469,8 +10532,35 @@
    118,
    112
   ],
-  "score": 0.278,
-  "status": "ok"
+  "status": "ok",
+  "locked": true,
+  "source": "comfy-repaint",
+  "normalPalette": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   8,
+   9,
+   10,
+   11,
+   12,
+   14,
+   15,
+   18,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31
+  ]
  },
  "assets/weapons/wpn_pistol_reload_f4.png": {
   "raw": "art-source/wpn_pistol/reload-raw.png",
@@ -10575,7 +10665,7 @@
   "status": "ok"
  },
  "assets/weapons/wpn_rifle_reload_f1.png": {
-  "raw": "art-source/wpn_rifle/reload_f1-comfy.png",
+  "raw": "art-source/wpn_rifle/reload_f1-comfy-guided.png",
   "box": [
    46,
    43,
@@ -10621,7 +10711,7 @@
   ]
  },
  "assets/weapons/wpn_rifle_reload_f2.png": {
-  "raw": "art-source/wpn_rifle/reload_f2-comfy.png",
+  "raw": "art-source/wpn_rifle/reload_f2-comfy-guided.png",
   "box": [
    37,
    43,
@@ -10668,7 +10758,7 @@
   ]
  },
  "assets/weapons/wpn_rifle_reload_f3.png": {
-  "raw": "art-source/wpn_rifle/reload_f3-comfy.png",
+  "raw": "art-source/wpn_rifle/reload_f3-comfy-guided.png",
   "box": [
    37,
    43,
@@ -10713,7 +10803,7 @@
   ]
  },
  "assets/weapons/wpn_rifle_reload_f4.png": {
-  "raw": "art-source/wpn_rifle/reload_f4-comfy.png",
+  "raw": "art-source/wpn_rifle/reload_f4-comfy-guided.png",
   "box": [
    13,
    44,

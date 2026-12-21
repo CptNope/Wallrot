@@ -65,6 +65,28 @@
    "comfyFile": "wpn_flamer_reload_f1_00001_.png",
    "seed": 156270,
    "prompt": "Image 1 is a small low-resolution pixel-art sprite: first-person view: one black fingerless glove holds a home-made pipe flamethrower with a coiled hose, the other gloved hand holds a dented rusty fuel canister. Image 2 shows the same weapon and gloved hands drawn in higher detail. Redraw image 1 at high resolution, keeping exactly its composition, pose, angle, position, size, silhouette and colours, with the cleaner pixel detail and materials of image 2. Only what is in image 1. Style: 1990s boomer-shooter first-person weapon sprite, crisp pixel art, dark 1-pixel outline, flat lighting from the upper left, plain flat magenta #FF00FF background, no text, no blur"
+  },
+  {
+   "file": "assets/weapons/wpn_pistol_reload_f3.png",
+   "raw": "art-source/wpn_pistol/reload_f3-comfy.png",
+   "comfyFile": "wpn_pistol_reload_f3_00001_.png",
+   "seed": 283885,
+   "prompt": "Image 1 is a small low-resolution pixel-art sprite: first-person view of a dark pistol held up and tilted in a black fingerless glove with taped wrist, the other gloved hand pushing a magazine up into the grip. Image 2 shows the same weapon and gloved hands drawn in higher detail. Redraw image 1 at high resolution, keeping exactly its composition, pose, angle, position, size, silhouette and colours, with the cleaner pixel detail and materials of image 2. Only what is in image 1. Style: 1990s boomer-shooter first-person weapon sprite, crisp pixel art, dark 1-pixel outline, flat lighting from the upper left, plain flat magenta #FF00FF background, no text, no blur"
+  },
+  {
+   "file": "assets/weapons/wpn_nailgun_fire_f2.png",
+   "raw": "art-source/wpn_nailgun/fire_f2-comfy.png",
+   "comfyFile": "wpn_nailgun_fire_f2_00001_.png",
+   "seed": 821255,
+   "prompt": "Image 1 is a small low-resolution pixel-art sprite: first-person view of a heavy nail gun with a big rusty orange canister, held in black fingerless gloves with taped wrists, kicking up as it fires, a hose hanging below. Image 2 shows the same weapon and gloved hands drawn in higher detail. Redraw image 1 at high resolution, keeping exactly its composition, pose, angle, position, size, silhouette and colours, with the cleaner pixel detail and materials of image 2. Only what is in image 1. Style: 1990s boomer-shooter first-person weapon sprite, crisp pixel art, dark 1-pixel outline, flat lighting from the upper left, plain flat magenta #FF00FF background, no text, no blur",
+   "min_share": 0.0002
+  },
+  {
+   "file": "assets/weapons/wpn_flamer_reload_f3.png",
+   "raw": "art-source/wpn_flamer/reload_f3-comfy.png",
+   "comfyFile": "wpn_flamer_reload_f3_00001_.png",
+   "seed": 524616,
+   "prompt": "Image 1 is a small low-resolution pixel-art sprite: first-person view of a home-made pipe flamethrower held in black fingerless gloves with taped wrists, pointing straight ahead, a small blue pilot flame at the nozzle, a coiled hose below. Image 2 shows the same weapon and gloved hands drawn in higher detail. Redraw image 1 at high resolution, keeping exactly its composition, pose, angle, position, size, silhouette and colours, with the cleaner pixel detail and materials of image 2. Only what is in image 1. Style: 1990s boomer-shooter first-person weapon sprite, crisp pixel art, dark 1-pixel outline, flat lighting from the upper left, plain flat magenta #FF00FF background, no text, no blur"
   }
  ]
 }
