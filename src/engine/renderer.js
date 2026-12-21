@@ -427,6 +427,13 @@ export class Renderer {
     const skyData = sky.data, skyW = sky.w;
     this.maskN.fill(0);
     buf.fill(0xff0b0a0c);
+    // See-through walls (a chain-link fence): the ray goes on through them, and each is kept as
+    // a mask drawn over what's behind it once the flats are in, as on a flat level.
+    const clear = new Set(this.wallIds.filter((id) => assets.frame(id).hasAlpha));
+    const through = clear.size ? (this.throughH || (this.throughH = { layers: [], max: MAX_LAYERS, see: null })) : null;
+    if (through) through.see = (id) => clear.has(id);
+    const masks = this.masks, maskN = this.maskN;
+    let anyMask = false;
 
     // Which flat each pixel shows ((cell << 1) | floor), -1 for none: filled by the columns.
     const flatCode = this.flatCode && this.flatCode.length === VW * VH ? this.flatCode : (this.flatCode = new Int32Array(VW * VH));
@@ -504,7 +511,9 @@ export class Renderer {
       colRdx[x] = rdx; colRdy[x] = rdy;
       const ang = player.angle + Math.atan(camX * PLANE);
       const skyU = (((Math.floor((ang / TAU) * skyWf) % skyWf) + skyWf) % skyWf);
-      const hit = castRay(level, px, py, rdx, rdy, reach);
+      if (through) through.layers.length = 0;
+      const hit = castRay(level, px, py, rdx, rdy, reach, through);
+      let layer = 0;
       const wallD = hit ? Math.max(hit.dist, 1e-4) : 1e9;
       this.zbuf[x] = wallD;
       let top = 0, bot = VH, ncp = 0;
@@ -539,8 +548,29 @@ export class Renderer {
         // Into the next cell.
         if (side === 0) { sideX += deltaX; mapX += stepX; } else { sideY += deltaY; mapY += stepY; }
         dEnter = dExit;
-        if (!level.inside(mapX, mapY) || level.walls[mapY * W + mapX] !== null) break; // the wall itself is drawn below
         const ni = mapY * W + mapX;
+        if (!level.inside(mapX, mapY)) break;
+        if (level.walls[ni] !== null) {
+          // A see-through wall the ray went through: a mask over this cell's front, then on
+          // across the cell as if it were open (its floor and ceiling show through the gaps).
+          const lh = through && layer < through.layers.length ? through.layers[layer] : null;
+          if (!lh || lh.cellX !== mapX || lh.cellY !== mapY) break; // the wall itself is drawn below
+          layer++;
+          const lineH = PJ / dEnter;
+          const lz = floorH[ni];
+          const mTop = horizon - (lz + 1 - eyeZ) * lineH, mBot = horizon + (eyeZ - lz) * lineH;
+          const y0 = Math.max(top, Math.ceil(mTop)), y1 = Math.min(bot, Math.ceil(mBot));
+          if (y1 > y0 && maskN[x] < MAX_LAYERS) {
+            const fixed = level.wallFrame[ni];
+            const mt0 = fixed >= 0 ? assets.frame(lh.id, null, fixed) : assets.animated(lh.id, time, 2, null, ni);
+            const mt = mt0.detail ? pickDetail(mt0, lineH / mt0.h) : mt0;
+            const m = masks[x * MAX_LAYERS + maskN[x]++];
+            m.d = dEnter; m.top = mTop; m.y0 = y0; m.y1 = y1; m.vStep = mt.h / lineH; m.t = mt;
+            m.tx = Math.min(mt.w - 1, Math.floor(lh.u * mt.w));
+            m.s = Math.round(this.light(dEnter, light[ci]) * (lh.side === 1 ? SIDE_SHADE : 1));
+            anyMask = true;
+          }
+        }
         const nfz = floorH[ni], ncz = ceilH[ni];
         const u0 = side === 0 ? py + dEnter * rdy : px + dEnter * rdx;
         const u = u0 - Math.floor(u0);
@@ -592,7 +622,31 @@ export class Renderer {
         const t0 = fixed >= 0 ? assets.frame(id, null, fixed) : assets.animated(id, time, 2, null, wi);
         const L = ci >= 0 ? light[ci] : level.ambient;
         const s = Math.round(this.light(wallD, L) * (hit.side === 1 ? SIDE_SHADE : 1));
-        if (bot > top) face(x, top, bot, wallD, t0, hit.u, fz + 1, s);
+        if (bot > top) {
+          face(x, top, bot, wallD, t0, hit.u, fz + 1, s);
+          // Decals on this face of the wall (bullet holes, blood), placed on its lowest wall
+          // height, over the floor in front of it, as on a flat level.
+          const wallDecals = decals && wi >= 0 && !hit.door && !hit.jamb ? decals.wallAt(wi, faceOf(hit.side, rdx, rdy)) : undefined;
+          if (wallDecals) {
+            const wTop = horizon - (fz + 1 - eyeZ) * lineH;
+            for (const dc of wallDecals) {
+              const du = (hit.u - dc.u) / dc.size + 0.5;
+              if (du < 0 || du >= 1) continue;
+              const dt0 = decalTex(dc, assets);
+              const dt = dt0.detail ? pickDetail(dt0, (lineH * dc.size) / dt0.h) : dt0;
+              const dTop = wTop + (dc.v - dc.half) * lineH, dH = dc.size * lineH;
+              const ys = Math.max(top, Math.ceil(dTop)), ye = Math.min(bot, Math.ceil(dTop + dH));
+              const dcol = Math.min(dt.w - 1, Math.floor(du * dt.w)), ddata = dt.data, dbright = dt.bright;
+              for (let y = ys, k = ys * VW + x; y < ye; y++, k += VW) {
+                const i = Math.min(dt.h - 1, Math.floor(((y - dTop) / dH) * dt.h)) * dt.w + dcol;
+                const c = ddata[i];
+                if ((c >>> 24) < 128) continue;
+                if (dbright[i]) buf[k] = glow[k] = c | 0xff000000;
+                else { buf[k] = shade(c, s); glow[k] = 0; }
+              }
+            }
+          }
+        }
       } else if (!hit && top < bot) {
         // Nothing at all: sky above the horizon, the void below.
         for (let y = top, k = top * VW + x; y < Math.min(bot, horizon); y++, k += VW) {
@@ -640,6 +694,23 @@ export class Renderer {
         const c = data[i];
         if (bright[i]) { buf[k] = glow[k] = c | 0xff000000; continue; }
         buf[k] = shade(c, sh);
+      }
+    }
+
+    // ---------------------------------------------------------------- see-through walls
+    // Over the walls and flats behind them, farthest first, as on a flat level.
+    if (anyMask) {
+      for (let x = 0; x < VW; x++) {
+        for (let n = maskN[x] - 1; n >= 0; n--) {
+          const m = masks[x * MAX_LAYERS + n], t = m.t, data = t.data, bright = t.bright, tw = t.w, th = t.h;
+          for (let y = m.y0, k = m.y0 * VW + x; y < m.y1; y++, k += VW) {
+            const i = Math.min(th - 1, Math.floor((y - m.top) * m.vStep)) * tw + m.tx;
+            const c = data[i];
+            if ((c >>> 24) < 128) continue;
+            if (bright[i]) buf[k] = glow[k] = c | 0xff000000;
+            else { buf[k] = shade(c, m.s); glow[k] = 0; }
+          }
+        }
       }
     }
   }

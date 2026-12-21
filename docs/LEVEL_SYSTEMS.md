@@ -95,7 +95,7 @@ Each cell can have its own floor and ceiling height, in wall heights ([ADR 0023]
 - **Leave 0.75 of headroom** over every open cell (ceiling minus floor). Raise the ceiling over a raised floor: a platform at 0.75 under a ceiling at 1 can't be stood on, and the checks say so.
 - **Step faces** are drawn with the higher floor's own texture, darker. A yellow-lined platform edge (`flr_asphalt_line`) makes a good drop.
 - Things stand on the floor of their cell. Enemies take the stairs to reach you; sight lines and shots stop at a ledge or a low ceiling.
-- A level without heights is drawn exactly as before. One with heights is drawn by the height renderer, which is a little slower at high render scales and doesn't draw see-through walls or wall decals yet ([ENGINE.md](ENGINE.md#heights)).
+- A level without heights is drawn exactly as before. One with heights is drawn by the height renderer, a little slower at high render scales ([ENGINE.md](ENGINE.md#heights)).
 
 The Underline's track bed is half a wall below its platform, with a stair at the west end and a step up into the subway car.
 

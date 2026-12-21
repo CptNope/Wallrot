@@ -172,7 +172,7 @@ A level can give each cell a floor and a ceiling height ([ADR 0023](adr/0023-flo
 
 Columns only note which cell's floor or ceiling each pixel shows; the flats are then shaded by rows, where each run of one flat shares its distance and light. Walls step down their texture column like the flat renderer's. The Underline, with its sunken tracks, benches at 5.4 ms a frame at 2× against 5.1 before it had heights (`npm run bench`).
 
-Not yet: see-through walls are drawn solid on a level with heights, wall decals aren't drawn there, and you can't see one storey from another.
+See-through walls (fences) and wall decals are drawn as on a flat level: the ray carries on through a fence, which is drawn over what's behind it once the flats are in. You can't see one storey from another.
 
 ## See-through walls
 

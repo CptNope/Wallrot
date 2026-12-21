@@ -19,7 +19,6 @@ Every cell had a floor at 0 and a ceiling at 1, so a level had no steps, platfor
 - Levels can have steps, platforms, pits, stages and soffits. The Underline's track bed is now half a wall below its platform.
 - Levels with heights cost a little more to draw: columns note which flat each pixel shows and the flats are shaded by rows afterwards. The Underline benches about 6% slower at 2× than before it had heights.
 - Two renderers to keep in step: a test renders the fixture through both and requires all but 1% of pixels to match.
-- See-through walls and wall decals aren't drawn by the height renderer yet.
 
 ## Alternatives considered
 
