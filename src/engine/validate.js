@@ -62,6 +62,14 @@ export function validateLevel(json, ids) {
       }
     }
 
+    // Heights: every open cell needs room to stand
+    if (l.hasHeights) {
+      for (let y = 0; y < l.h; y++) for (let x = 0; x < l.w; x++) {
+        const i = y * l.w + x;
+        if (l.walls[i] === null && l.ceilz[i] - l.heights[i] < 0.75) err(`Ceiling only ${(l.ceilz[i] - l.heights[i]).toFixed(2)} above the floor: too low to stand under (0.75 at least)`, [x, y]);
+      }
+    }
+
     // Doors
     for (const d of l.doors.values()) {
       const ew = l.isWall(d.x - 1, d.y) && l.isWall(d.x + 1, d.y);

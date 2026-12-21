@@ -1,9 +1,9 @@
 // World: one running level. Owns the level, the player, every thing in it,
 // the trigger runner and the rules that connect them (damage, pickups, use).
 
-import { EYE, PROJ, USE_RANGE } from '../config.js';
+import { EYE, HEADROOM, PROJ, STEP_UP, USE_RANGE } from '../config.js';
 import { Level, storeysOf } from '../engine/level.js';
-import { castRay, lineOfSight } from '../engine/raycast.js';
+import { castRay, heightClear, lineOfSight } from '../engine/raycast.js';
 import { Decals, faceOf } from '../engine/decals.js';
 import { PICKUPS, WEAPONS, rollDamage } from './defs.js';
 import { Effect, Enemy, Marker, Pickup, Projectile, Prop, createThing } from './entities.js';
@@ -31,6 +31,7 @@ export class World {
     this.storey = null;
     this.enterStorey(first);
     this.player = new Player(this.level.start);
+    this.player.z = this.player.viewZ = this.level.floorZ(this.player.x, this.player.y);
     // Carried gear from the last level wins; otherwise the level's own starting kit.
     this.player.applyKit(opts.kit || levelJson.startKit || null);
     this.time = 0;
@@ -145,6 +146,7 @@ export class World {
     this.enterStorey(st);
     for (const o of st.stairs) o.inside = o === s;
     p.x = s.x; p.y = s.y; p.angle = s.angle;
+    p.z = p.viewZ = st.level.floorZ(s.x, s.y);
     this.fade = 1;
     this.sfx('stairs');
     if (st.name) this.message(st.name, 2);
@@ -241,10 +243,14 @@ export class World {
 
   sprites() {
     const out = [];
+    const l = this.level;
     for (const t of this.things) {
       if (!t.visible) continue;
       const s = t.sprite(this);
-      if (s) out.push(s);
+      if (!s) continue;
+      // On a level with heights, things stand on the floor of their cell.
+      if (l.hasHeights) s.z = (s.z || 0) + l.floorZ(s.x, s.y);
+      out.push(s);
     }
     return out;
   }
@@ -282,9 +288,16 @@ export class World {
   /** Move a body by (dx, dy), sliding along walls, doors and blocking things. */
   moveThing(body, dx, dy) {
     const r = body.radius;
+    const l0 = this.level;
+    const here = l0.hasHeights ? l0.floorZ(body.x, body.y) : 0;
     const free = (x, y) => {
       const l = this.level;
       for (const [cx, cy] of [[x - r, y - r], [x + r, y - r], [x - r, y + r], [x + r, y + r]]) {
+        if (l.hasHeights && l.inside(Math.floor(cx), Math.floor(cy))) {
+          // A ledge too high to step up, or a gap too low to fit under, is a wall.
+          const i = Math.floor(cy) * l.w + Math.floor(cx);
+          if (l.heights[i] - here > STEP_UP || l.ceilz[i] - Math.max(l.heights[i], here) < HEADROOM) return false;
+        }
         if (l.blocks(Math.floor(cx), Math.floor(cy))) {
           // Enemies open plain doors they walk into.
           const d = l.doorAt(Math.floor(cx), Math.floor(cy));
@@ -326,6 +339,10 @@ export class World {
       const d = level.doorAt(x, y);
       return !d || d.passable || (!d.key && !d.locked && !d.secret);
     };
+    // With heights, a step is one way: from the lower cell up only if it's low enough to climb.
+    // The field runs from the player outwards, so the walker goes from ni back to i.
+    const H = level.hasHeights ? level.heights : null, C = level.ceilz;
+    const climb = (i, ni) => !H || (H[i] - H[ni] <= STEP_UP && C[ni] - H[ni] >= HEADROOM && C[i] - Math.max(H[i], H[ni]) >= HEADROOM);
     const queue = [start];
     flow[start] = 0;
     for (let qi = 0; qi < queue.length; qi++) {
@@ -333,10 +350,28 @@ export class World {
       const x = i % level.w, y = Math.floor(i / level.w);
       for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
         const ni = ny * level.w + nx;
-        if (passable(nx, ny) && flow[ni] < 0) { flow[ni] = flow[i] + 1; queue.push(ni); }
+        if (passable(nx, ny) && flow[ni] < 0 && climb(i, ni)) { flow[ni] = flow[i] + 1; queue.push(ni); }
       }
     }
     return flow;
+  }
+
+  /**
+   * Heights: can a body walk straight from one point to the other, with no ledge to climb
+   * higher than a step and room overhead all the way? (Sampled every quarter cell.)
+   */
+  walkable(x0, y0, x1, y1) {
+    const l = this.level;
+    if (!l.hasHeights) return true;
+    const len = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(len / 0.25));
+    let z = l.floorZ(x0, y0);
+    for (let k = 1; k <= n; k++) {
+      const x = x0 + ((x1 - x0) * k) / n, y = y0 + ((y1 - y0) * k) / n;
+      const nz = l.floorZ(x, y);
+      if (nz - z > STEP_UP || l.ceilZ(x, y) - Math.max(z, nz) < HEADROOM) return false;
+      z = nz;
+    }
+    return true;
   }
 
   /** Centre of the neighbouring cell that is one step closer to the player (or to a noise's source, given its field). */
@@ -458,7 +493,14 @@ export class World {
   traceShot(x, y, ang, { maxRange = 64, slope = 0, assist = 0.12 } = {}) {
     const dx = Math.cos(ang), dy = Math.sin(ang);
     const wall = castRay(this.level, x, y, dx, dy, maxRange);
-    const wallDist = wall ? wall.dist : maxRange;
+    let wallDist = wall ? wall.dist : maxRange;
+    // Heights: shots start at the eye over the floor, and a ledge or low ceiling stops them.
+    const l = this.level, base = l.hasHeights ? this.player.viewZ ?? l.floorZ(x, y) : 0;
+    let ledge = null;
+    if (l.hasHeights) {
+      const stop = heightClear(l, x, y, dx, dy, base + EYE, slope, wallDist);
+      if (stop < wallDist) { wallDist = stop; ledge = { dist: stop, ledge: true, cellX: -1, cellY: -1 }; }
+    }
     let best = null, bestT = wallDist;
     for (const t of this.things) {
       const target = (t instanceof Enemy && t.alive) || (t instanceof Prop && t.shootable);
@@ -481,16 +523,16 @@ export class World {
         if (sp) span = span ? [Math.min(span[0], sp[0]), Math.max(span[1], sp[1])] : sp;
       }
       if (!span) continue;
-      const z0 = s.z || 0;
+      const z0 = (s.z || 0) + (l.hasHeights ? l.floorZ(t.x, t.y) : 0);
       const topZ = z0 + hWorld - (span[0] / tex.h) * hWorld;
       const botZ = z0 + hWorld - ((span[1] + 1) / tex.h) * hWorld;
-      const h = EYE + slope * along;
+      const h = base + EYE + slope * along;
       const tol = assist * along + 0.04;
       if (h > topZ + tol || h < botZ - tol) continue;
       best = t;
       bestT = along;
     }
-    return { thing: best, dist: bestT, wallHit: !best && wall ? wall : null, x: x + dx * bestT, y: y + dy * bestT };
+    return { thing: best, dist: bestT, wallHit: !best ? ledge || wall : null, x: x + dx * bestT, y: y + dy * bestT };
   }
 
   /** Vertical aim of the crosshair, from how far the player is looking up or down. */
@@ -505,7 +547,9 @@ export class World {
       const shot = this.traceShot(p.x, p.y, ang, { slope: this.aimSlope() });
       if (shot.thing) {
         shot.thing.damage(rollDamage(d.damage, this.rand), this);
-        const z = Math.max(0.1, Math.min(0.9, EYE + this.aimSlope() * shot.dist));
+        // Heights: the hit's height over the floor where it lands (0 everywhere on a flat level).
+        const lift = this.level.hasHeights ? (p.viewZ || 0) - this.level.floorZ(shot.x, shot.y) : 0;
+        const z = Math.max(0.1, Math.min(0.9, EYE + lift + this.aimSlope() * shot.dist));
         if (shot.thing instanceof Enemy) {
           this.spawnEffect('fx_blood', shot.x, shot.y, { z });
           this.spatter(shot.thing, ang, 0.3 / Math.sqrt(d.pellets));
@@ -513,7 +557,8 @@ export class World {
       } else if (shot.wallHit) {
         const back = Math.max(0, shot.dist - 0.05);
         if (i === 0) this.sfx('impact', p.x + Math.cos(ang) * back, p.y + Math.sin(ang) * back);
-        const z = Math.max(0.05, Math.min(0.95, EYE + this.aimSlope() * shot.dist));
+        const lift = this.level.hasHeights ? (p.viewZ || 0) - this.level.floorZ(p.x + Math.cos(ang) * back, p.y + Math.sin(ang) * back) : 0;
+        const z = Math.max(0.05, Math.min(0.95, EYE + lift + this.aimSlope() * shot.dist));
         this.spawnEffect('fx_puff', p.x + Math.cos(ang) * back, p.y + Math.sin(ang) * back, { z });
         const w = shot.wallHit;
         if (!w.door && !w.jamb && this.level.inside(w.cellX, w.cellY)) {

@@ -86,11 +86,34 @@ function doorHit(door, ox, oy, dx, dy) {
   return u >= door.open ? { t, u: u - door.open } : null;
 }
 
-/** True if nothing solid lies between the two points. */
-export function lineOfSight(level, x0, y0, x1, y1) {
+/**
+ * True if nothing solid lies between the two points. On a level with heights, the sight line
+ * runs from a little over each point's floor (`z0`, `z1`: eye heights, by default 0.6 above
+ * it), and a ledge or a low ceiling it passes through blocks it too.
+ */
+export function lineOfSight(level, x0, y0, x1, y1, z0 = null, z1 = null) {
   const dx = x1 - x0, dy = y1 - y0;
   const len = Math.hypot(dx, dy);
   if (len < 1e-6) return true;
   const hit = castRay(level, x0, y0, dx / len, dy / len, len);
-  return !hit || hit.dist >= len - 1e-6;
+  if (hit && hit.dist < len - 1e-6) return false;
+  if (!level.hasHeights) return true;
+  const a = z0 ?? level.floorZ(x0, y0) + 0.6, b = z1 ?? level.floorZ(x1, y1) + 0.6;
+  return heightClear(level, x0, y0, dx / len, dy / len, a, (b - a) / len, len) >= len;
+}
+
+/**
+ * How far a line from (x, y) along unit (dx, dy), at height z rising `slope` per unit, goes
+ * before a floor rises above it or a ceiling drops below it (heights only). Checked every
+ * quarter cell, which is fine enough for cells a whole unit wide.
+ */
+export function heightClear(level, x, y, dx, dy, z, slope, maxDist) {
+  const H = level.heights, C = level.ceilz, W = level.w;
+  for (let t = 0.25; t < maxDist; t += 0.25) {
+    const cx = Math.floor(x + dx * t), cy = Math.floor(y + dy * t);
+    if (!level.inside(cx, cy)) return t;
+    const i = cy * W + cx, h = z + slope * t;
+    if (H[i] > h || C[i] < h) return t;
+  }
+  return maxDist;
 }

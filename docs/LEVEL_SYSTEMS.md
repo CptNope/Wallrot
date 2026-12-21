@@ -82,6 +82,23 @@ A trigger's `requires` can hold `key` (a keycard colour), `kills` (a kill count)
 
 Each breaker's own actions end with `{ "do": "trigger", "target": "t_power" }`. Editor markers are `ed_player_start`, `ed_spawner`, `ed_item_spawn`, `ed_trigger`, `ed_script`, `ed_light`, `ed_sound`, `ed_secret`, `ed_exit`, `ed_waypoint` and `ed_stairs` (see [Storeys](#storeys)). They're invisible in the game, and spawn actions refer to them by `id`.
 
+## Heights
+
+Each cell can have its own floor and ceiling height, in wall heights ([ADR 0023](adr/0023-floor-and-ceiling-heights.md)): a step, a platform, a stage, a pit, a lower ceiling. `heights` holds floor heights (empty = 0) and `ceilHeights` ceiling heights (empty = 1), in any grid form, usually with numbers in the legend:
+
+```json
+"heights":     { "legend": { "t": -0.5, "s": -0.25 }, "rows": ["...", "..ssttttt..", "..."] },
+"ceilHeights": { "legend": { "h": 1.75 }, "rows": ["..."] }
+```
+
+- **A quarter (0.25) is a step**: anyone climbs up to 0.3 at a time. Anything higher is a ledge: you can drop off it but not climb it, so give a raised floor a stair of quarter steps (there are no ramps).
+- **Leave 0.75 of headroom** over every open cell (ceiling minus floor). Raise the ceiling over a raised floor: a platform at 0.75 under a ceiling at 1 can't be stood on, and the checks say so.
+- **Step faces** are drawn with the higher floor's own texture, darker. A yellow-lined platform edge (`flr_asphalt_line`) makes a good drop.
+- Things stand on the floor of their cell. Enemies take the stairs to reach you; sight lines and shots stop at a ledge or a low ceiling.
+- A level without heights is drawn exactly as before. One with heights is drawn by the height renderer, which is a little slower at high render scales and doesn't draw see-through walls or wall decals yet ([ENGINE.md](ENGINE.md#heights)).
+
+The Underline's track bed is half a wall below its platform, with a stair at the west end and a step up into the subway car.
+
 ## Storeys
 
 A level can have more than one storey: an upstairs, a basement, a roof ([ADR 0022](adr/0022-storeys-joined-by-stairwells.md)). The file's own grids, things and triggers are the main storey; `storeys` lists the others. Each is the same size as the main storey and has its own `walls`, `floors`, `ceilings`, `lights`, `things` and `triggers`, plus an `id`, an optional `name` (shown when the player arrives) and optionally its own `ambient` and `sky`.
@@ -144,6 +161,8 @@ A trigger fires from `rect: [x, y, w, h]` (the player walks in) or `use: [x, y]`
 | Things (4) | Place the selected thing; click one to select, drag to move | Delete | Doors snap to cells, others to quarter cells. Q/E turn |
 | Triggers (5) | Drag on floor for an area trigger; click a wall for a use trigger | Delete | Build actions in the inspector on the right |
 | Lights (6) | Drag a light area | Delete | Overrides `ambient` inside the area |
+| Heights (7) | Paint floor heights | Reset to 0 | Colour shows height: warm up, blue down |
+| Ceil. heights (8) | Paint ceiling heights | Reset to 1 | Red marks a ceiling lower than 1 |
 
 - **Storeys:** the tabs next to the layers switch storeys (Page Up / Page Down); **+ Storey** adds one, walled in, with the main storey's floor and ceiling. With nothing selected, the inspector edits the storey's name, id and light. Place an `ed_stairs` on each of two storeys and they pair up; the inspector's *leads to* changes the pairing. Problems on another storey say which, and clicking one switches to it. P playtests from the cursor on the storey you're on.
 - **Tools** for the grid layers: Brush (B), Rect (R), Fill (F, flood fill), Pick (I, or Alt+click) to copy a cell's ID into the brush.

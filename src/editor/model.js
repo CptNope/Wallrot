@@ -6,6 +6,9 @@
 import { decodeGrid } from '../engine/level.js';
 
 export const GRID_LAYERS = ['walls', 'floors', 'ceilings'];
+/** Number grids: floor and ceiling heights (empty = 0 and 1). Painted like the others. */
+export const HEIGHT_LAYERS = ['heights', 'ceilHeights'];
+export const PAINT_LAYERS = [...GRID_LAYERS, ...HEIGHT_LAYERS];
 const POOL = '#ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@$%&*+=?!~^<>;:/|';
 const clone = (v) => JSON.parse(JSON.stringify(v));
 
@@ -39,20 +42,20 @@ export class EditorLevel {
     const { storeys = [], ...main } = j;
     this.storeys = [this.unpack(main, { id: j.storey || 'main', name: j.storeyName || null, extra: {} })];
     for (const [i, s] of storeys.entries()) {
-      const { id, name, walls, floors, ceilings, things, triggers, lights, ...extra } = s;
-      this.storeys.push(this.unpack({ walls, floors, ceilings, things, triggers, lights }, { id: id || `storey_${i + 1}`, name: name || null, extra }));
+      const { id, name, walls, floors, ceilings, heights, ceilHeights, things, triggers, lights, ...extra } = s;
+      this.storeys.push(this.unpack({ walls, floors, ceilings, heights, ceilHeights, things, triggers, lights }, { id: id || `storey_${i + 1}`, name: name || null, extra }));
     }
     this.cur = 0;
     this.keyOrder = Object.keys(j);
     this.meta = {};
     for (const [k, v] of Object.entries(main)) {
-      if (![...GRID_LAYERS, 'things', 'triggers', 'lights', 'size'].includes(k)) this.meta[k] = v;
+      if (![...PAINT_LAYERS, 'things', 'triggers', 'lights', 'size'].includes(k)) this.meta[k] = v;
     }
   }
 
   unpack(j, head) {
     const st = { ...head, grids: {}, legends: {}, things: j.things || [], triggers: j.triggers || [], lights: j.lights || [] };
-    for (const layer of GRID_LAYERS) {
+    for (const layer of PAINT_LAYERS) {
       st.grids[layer] = decodeGrid(j[layer], this.w, this.h, layer);
       st.legends[layer] = j[layer]?.legend ? { ...j[layer].legend } : {};
     }
@@ -88,8 +91,9 @@ export class EditorLevel {
     let n = this.storeys.length;
     while (used.has(`storey_${n}`)) n++;
     const st = {
-      id: `storey_${n}`, name, extra: {}, things: [], triggers: [], lights: [], legends: { walls: {}, floors: {}, ceilings: {} },
-      grids: { walls: box(null, this.storeys[0].grids.walls.find(Boolean) || 'tex_z0_conc_a'), floors: box(first('floors'), first('floors')), ceilings: box(first('ceilings'), first('ceilings')) },
+      id: `storey_${n}`, name, extra: {}, things: [], triggers: [], lights: [], legends: { walls: {}, floors: {}, ceilings: {}, heights: {}, ceilHeights: {} },
+      grids: { walls: box(null, this.storeys[0].grids.walls.find(Boolean) || 'tex_z0_conc_a'), floors: box(first('floors'), first('floors')), ceilings: box(first('ceilings'), first('ceilings')),
+        heights: box(null, null), ceilHeights: box(null, null) },
     };
     this.storeys.push(st);
     this.cur = this.storeys.length - 1;
@@ -158,13 +162,13 @@ export class EditorLevel {
     this.h = h;
     for (const st of this.storeys) {
       const grids = {};
-      for (const layer of GRID_LAYERS) {
+      for (const layer of PAINT_LAYERS) {
         const g = new Array(w * h).fill(null);
         for (let y = 0; y < h; y++) {
           for (let x = 0; x < w; x++) {
             const sx = Math.min(x, old.w - 1), sy = Math.min(y, old.h - 1);
             const inside = x < old.w && y < old.h;
-            g[y * w + x] = inside || layer !== 'walls' ? st.grids[layer][sy * old.w + sx] : null;
+            g[y * w + x] = inside || GRID_LAYERS.includes(layer) && layer !== 'walls' ? st.grids[layer][sy * old.w + sx] : null;
           }
         }
         grids[layer] = g;
@@ -281,7 +285,7 @@ export class EditorLevel {
 
   // ---------------------------------------------------------------- output
   encode(layer, st = this.st) {
-    const ids = [...new Set(st.grids[layer].filter(Boolean))];
+    const ids = [...new Set(st.grids[layer].filter((v) => v != null))];
     const old = st.legends[layer];
     const byId = new Map(Object.entries(old).map(([ch, id]) => [id, ch]));
     const legend = {};
@@ -302,7 +306,7 @@ export class EditorLevel {
     const rows = [];
     for (let y = 0; y < this.h; y++) {
       let row = '';
-      for (let x = 0; x < this.w; x++) row += inv.get(st.grids[layer][y * this.w + x]) || '.';
+      for (let x = 0; x < this.w; x++) row += inv.get(st.grids[layer][y * this.w + x]) ?? '.';
       rows.push(row);
     }
     return { legend, rows };
@@ -316,6 +320,7 @@ export class EditorLevel {
       walls: this.encode('walls', main),
       floors: this.encode('floors', main),
       ceilings: this.encode('ceilings', main),
+      ...this.heightsOf(main),
       lights: main.lights,
       things: main.things,
       triggers: main.triggers,
@@ -324,13 +329,13 @@ export class EditorLevel {
       body.storeys = this.storeys.slice(1).map((st) => {
         const o = { id: st.id, ...(st.name ? { name: st.name } : {}), ...st.extra,
           walls: this.encode('walls', st), floors: this.encode('floors', st), ceilings: this.encode('ceilings', st),
-          lights: st.lights, things: st.things, triggers: st.triggers };
+          ...this.heightsOf(st), lights: st.lights, things: st.things, triggers: st.triggers };
         if (!o.lights.length) delete o.lights;
         return o;
       });
     }
     // Keep the file's own key order where it had one.
-    const order = [...this.keyOrder, 'version', 'id', 'name', 'zone', 'size', 'sky', 'ambient', 'startKit', ...GRID_LAYERS, 'lights', 'things', 'triggers', 'storeys'];
+    const order = [...this.keyOrder, 'version', 'id', 'name', 'zone', 'size', 'sky', 'ambient', 'startKit', ...PAINT_LAYERS, 'lights', 'things', 'triggers', 'storeys'];
     const out = {};
     for (const k of order) if (k in body && !(k in out)) out[k] = body[k];
     for (const k of Object.keys(body)) if (!(k in out)) out[k] = body[k];
@@ -338,6 +343,13 @@ export class EditorLevel {
     return out;
   }
 }
+
+/** A storey's height grids, only those it uses (a flat storey has none). */
+EditorLevel.prototype.heightsOf = function heightsOf(st) {
+  const out = {};
+  for (const layer of HEIGHT_LAYERS) if (st.grids[layer].some((v) => v != null)) out[layer] = this.encode(layer, st);
+  return out;
+};
 
 export const isDoor = (type) => (type.startsWith('int_door_') && type !== 'int_door_jamb' && type !== 'int_door_exit') || type === 'int_secret_crack';
 /** Things snap to a quarter cell; cell centres (x.5) are on that grid. */
@@ -365,7 +377,7 @@ function formatBody(level, ind) {
   keys.forEach((k, ki) => {
     const v = level[k];
     const comma = ki < keys.length - 1 ? ',' : '';
-    if (GRID_LAYERS.includes(k) && v?.rows) {
+    if (PAINT_LAYERS.includes(k) && v?.rows) {
       lines.push(`${ind}"${k}": {`);
       lines.push(`${ind}  "legend": ${j(v.legend)},`);
       lines.push(`${ind}  "rows": [`);

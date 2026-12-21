@@ -84,6 +84,14 @@ export class Level {
     this.walls = decodeGrid(json.walls, w, h, 'walls');
     this.floors = decodeGrid(json.floors, w, h, 'floors');
     this.ceilings = decodeGrid(json.ceilings, w, h, 'ceilings');
+    // Heights (docs/LEVEL_SYSTEMS.md#heights): each open cell's floor and ceiling, in wall heights.
+    // Floors default to 0 and ceilings to 1; a level that changes neither is drawn and played
+    // exactly as a flat level.
+    this.heights = new Float32Array(w * h);
+    this.ceilz = new Float32Array(w * h).fill(1);
+    if (json.heights) decodeGrid(json.heights, w, h, 'heights').forEach((v, i) => { if (v != null) this.heights[i] = Number(v); });
+    if (json.ceilHeights) decodeGrid(json.ceilHeights, w, h, 'ceilHeights').forEach((v, i) => { if (v != null) this.ceilz[i] = Number(v); });
+    this.hasHeights = this.heights.some((v) => v !== 0) || this.ceilz.some((v) => v !== 1);
     this.light = new Uint8Array(w * h).fill(this.ambient);
     if (json.light) decodeGrid(json.light, w, h, 'light').forEach((v, i) => { if (v != null) this.light[i] = Number(v); });
     for (const { area, level } of json.lights || []) this.setLight(area, level);
@@ -156,6 +164,18 @@ export class Level {
       if (this.inside(xx, yy) && this.floors[yy * this.w + xx] !== null) this.floors[yy * this.w + xx] = id;
     }
     this.version = (this.version || 0) + 1; // the renderer re-indexes its flats
+  }
+
+  /** Floor height under a world position (0 outside the map). */
+  floorZ(x, y) {
+    const cx = Math.floor(x), cy = Math.floor(y);
+    return this.inside(cx, cy) ? this.heights[cy * this.w + cx] : 0;
+  }
+
+  /** Ceiling height over a world position (1 outside the map). */
+  ceilZ(x, y) {
+    const cx = Math.floor(x), cy = Math.floor(y);
+    return this.inside(cx, cy) ? this.ceilz[cy * this.w + cx] : 1;
   }
 
   lightAt(x, y) {

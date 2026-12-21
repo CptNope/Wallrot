@@ -260,6 +260,10 @@ export class Enemy extends Thing {
       const step = fresh && h.flow ? world.flowStep(this.x, this.y, h.flow) : world.flowStep(this.x, this.y);
       if (fresh && lineOfSight(level, this.x, this.y, h.x, h.y)) { tx = h.x - this.x; ty = h.y - this.y; }
       else if (step) { tx = step.x - this.x; ty = step.y - this.y; }
+    } else if (level.hasHeights && foe === player && !world.walkable(this.x, this.y, foe.x, foe.y)) {
+      // In sight but up a ledge it can't climb: go round by the stairs, along the flow field.
+      const step = world.flowStep(this.x, this.y);
+      if (step) { tx = step.x - this.x; ty = step.y - this.y; }
     }
     if (this.def.keepAway && sees && fdist < this.def.keepAway) { tx = -tx; ty = -ty; }
     if (this.def.keepAway && sees && Math.abs(fdist - this.def.keepAway) < 0.7) return;
@@ -493,6 +497,15 @@ export class Projectile extends Thing {
     this.age = 0;
   }
 
+  /** A wall, or (heights) a ledge higher than the shot flies, from the floor it was fired from. */
+  blocked(world, x, y) {
+    const l = world.level;
+    if (l.blocks(Math.floor(x), Math.floor(y))) return true;
+    if (!l.hasHeights) return false;
+    if (this.baseZ === undefined) this.baseZ = l.floorZ(this.x, this.y);
+    return l.floorZ(x, y) > this.baseZ + 0.45;
+  }
+
   update(dt, world) {
     this.age += dt;
     this.anim.t += dt;
@@ -501,14 +514,14 @@ export class Projectile extends Thing {
     const ny = this.y + this.dy * this.speed * dt;
     if (this.fuse != null) {
       // Thrown bombs bounce off walls and go off when the fuse runs out.
-      if (world.level.blocks(Math.floor(nx), Math.floor(this.y))) this.dx = -this.dx * 0.5;
+      if (this.blocked(world, nx, this.y)) this.dx = -this.dx * 0.5;
       else this.x = nx;
-      if (world.level.blocks(Math.floor(this.x), Math.floor(ny))) this.dy = -this.dy * 0.5;
+      if (this.blocked(world, this.x, ny)) this.dy = -this.dy * 0.5;
       else this.y = ny;
       if (this.age >= this.fuse) this.impact(world);
       return;
     }
-    if (world.level.blocks(Math.floor(nx), Math.floor(ny))) { this.impact(world); return; }
+    if (this.blocked(world, nx, ny)) { this.impact(world); return; }
     this.x = nx;
     this.y = ny;
     if (this.owner === 'enemy') {

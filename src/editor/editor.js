@@ -8,7 +8,7 @@ import { SOUND_ALIASES, SOUNDS } from '../audio/synth.js';
 import { customLevels, store } from '../engine/storage.js';
 import { validateLevel } from '../engine/validate.js';
 import { ACTIONS } from '../game/triggers.js';
-import { EditorLevel, formatLevel, GRID_LAYERS, isDoor } from './model.js';
+import { EditorLevel, formatLevel, GRID_LAYERS, HEIGHT_LAYERS, isDoor, PAINT_LAYERS } from './model.js';
 
 const ROOT = '../';
 const $ = (s) => document.querySelector(s);
@@ -17,7 +17,12 @@ const fetchJson = async (p) => { const r = await fetch(ROOT + p); if (!r.ok) thr
 const LAYERS = [
   { id: 'walls', label: 'Walls' }, { id: 'floors', label: 'Floors' }, { id: 'ceilings', label: 'Ceilings' },
   { id: 'things', label: 'Things' }, { id: 'triggers', label: 'Triggers' }, { id: 'lights', label: 'Lights' },
+  { id: 'heights', label: 'Heights' }, { id: 'ceilHeights', label: 'Ceil. heights' },
 ];
+// Height values offered on the Heights layers, in wall heights (empty cells: floor 0, ceiling 1).
+const FLOOR_HEIGHTS = [-1, -0.75, -0.5, -0.25, 0, 0.125, 0.25, 0.375, 0.5, 0.75, 1, 1.25, 1.5];
+const CEIL_HEIGHTS = [0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3];
+const heightDefault = (layer) => (layer === 'heights' ? 0 : 1);
 const TOOLS = [{ id: 'brush', label: 'Brush', key: 'b' }, { id: 'rect', label: 'Rect', key: 'r' }, { id: 'fill', label: 'Fill', key: 'f' }, { id: 'pick', label: 'Pick', key: 'i' }];
 const WALL_INTERACTIVE = ['int_switch_lever', 'int_switch_button', 'int_switch_breaker', 'int_keypad', 'int_alarm', 'int_terminal', 'int_door_exit'];
 const SKY = '(open sky)';
@@ -28,7 +33,7 @@ const S = {
   assets: null, manifest: null, ids: null, levels: [],
   level: null, fileName: null, fileHandle: null, dirty: false,
   layer: 'walls', tool: 'brush',
-  pick: { walls: 'tex_z1_brick_a', floors: 'flr_conc', ceilings: 'cel_conc', things: 'enm_shambler' },
+  pick: { walls: 'tex_z1_brick_a', floors: 'flr_conc', ceilings: 'cel_conc', things: 'enm_shambler', heights: 0.25, ceilHeights: 2 },
   sel: null, // { kind: 'thing' | 'trigger' | 'light', ref }
   zoom: 20, panX: 40, panY: 40, hover: null, drag: null, space: false,
   problems: [], redraw: true,
@@ -122,6 +127,24 @@ function renderPalette() {
     box.append(el('p', { class: 'hint' }, 'Drag on open floor to make an area trigger. Click a wall (a switch or the exit) to make a use trigger. Edit its actions on the right.'));
     return;
   }
+  if (HEIGHT_LAYERS.includes(S.layer)) {
+    const floor = S.layer === 'heights';
+    box.append(el('p', { class: 'hint' }, floor
+      ? 'Floor height of each cell, in wall heights. Up to a quarter is a step anyone climbs; higher is a ledge to climb by steps. Below 0 is a pit. Paint the ceilings over raised floors higher too.'
+      : 'Ceiling height of each cell. Leave at least 0.75 over the floor to stand. A ceiling that drops shows a lintel; raise it over raised floors.'));
+    box.append(el('div', { class: 'group' }, floor ? 'Floor heights' : 'Ceiling heights'));
+    for (const v of floor ? FLOOR_HEIGHTS : CEIL_HEIGHTS) {
+      const tile = el('div', { class: `tile${S.pick[S.layer] === v ? ' on' : ''}`, title: String(v) });
+      const c = document.createElement('canvas');
+      c.width = c.height = 16;
+      const g = c.getContext('2d');
+      g.fillStyle = heightColour(S.layer, v, 1); g.fillRect(0, 0, 16, 16);
+      tile.append(c, el('span', {}, `${v > 0 && floor ? '+' : ''}${v}`));
+      tile.onclick = () => { S.pick[S.layer] = v; if (S.tool === 'pick') setTool('brush'); renderPalette(); };
+      box.append(tile);
+    }
+    return;
+  }
   if (S.layer === 'lights') {
     box.append(el('p', { class: 'hint' }, 'Drag to make a light area. Areas override the level\'s ambient light (0 = black, 255 = full). Scripts can change them with the "light" action.'));
     return;
@@ -148,6 +171,17 @@ function renderPalette() {
       box.append(tile);
     }
   }
+}
+
+/** Overlay colour for a height: warm for raised floors, blue for pits; purple for ceilings, deeper when higher. */
+function heightColour(layer, v, a = 0.55) {
+  if (layer === 'heights') {
+    if (v === 0) return `rgba(207,203,208,${a * 0.15})`;
+    const k = Math.min(1, Math.abs(v) / 1.5);
+    return v > 0 ? `rgba(255,${Math.round(210 - 110 * k)},${Math.round(90 - 60 * k)},${a * (0.35 + 0.65 * k)})` : `rgba(95,134,166,${a * (0.4 + 0.6 * k)})`;
+  }
+  const k = Math.min(1, Math.abs(v - 1) / 2);
+  return v < 1 ? `rgba(192,48,40,${a})` : `rgba(160,120,220,${a * (v === 1 ? 0.15 : 0.35 + 0.65 * k)})`;
 }
 
 // ---------------------------------------------------------------- dom helpers
@@ -217,7 +251,7 @@ function updateTitle() {
 function setLayer(id) {
   S.layer = id;
   S.sel = null;
-  if (!GRID_LAYERS.includes(id)) S.tool = 'brush';
+  if (!PAINT_LAYERS.includes(id)) S.tool = 'brush';
   document.querySelectorAll('#layers button').forEach((b) => b.classList.toggle('on', b.dataset.id === id));
   renderTools();
   renderPalette();
@@ -233,7 +267,7 @@ function setTool(id) {
 function renderTools() {
   const box = $('#tools');
   box.replaceChildren();
-  if (!GRID_LAYERS.includes(S.layer)) { box.append(el('span', { class: 'hint' }, 'Click to place or select, drag to move.')); return; }
+  if (!PAINT_LAYERS.includes(S.layer)) { box.append(el('span', { class: 'hint' }, 'Click to place or select, drag to move.')); return; }
   for (const t of TOOLS) {
     const b = el('button', { class: S.tool === t.id ? 'on' : '', title: `${t.label} (${t.key.toUpperCase()})` }, t.label);
     b.onclick = () => setTool(t.id);
@@ -502,11 +536,17 @@ function paint() {
         ctx.drawImage(thumb(floor), px, py, z, z);
         ctx.globalAlpha = 1;
       }
+      if (HEIGHT_LAYERS.includes(L) && !wall) {
+        const v = lvl.get(L, x, y) ?? heightDefault(L);
+        ctx.fillStyle = heightColour(L, v);
+        ctx.fillRect(px, py, z, z);
+        if (v !== heightDefault(L) && z >= 18) label(String(v), px + 2, py + z / 2 + 4, '#F2EEE8');
+      }
       if (wall) {
-        ctx.globalAlpha = L === 'floors' || L === 'ceilings' ? 0.25 : 1;
+        ctx.globalAlpha = L === 'floors' || L === 'ceilings' || HEIGHT_LAYERS.includes(L) ? 0.25 : 1;
         ctx.drawImage(thumb(wall), px, py, z, z);
         ctx.globalAlpha = 1;
-        if (L === 'floors' || L === 'ceilings') { ctx.fillStyle = 'rgba(11,10,12,.55)'; ctx.fillRect(px, py, z, z); }
+        if (L === 'floors' || L === 'ceilings' || HEIGHT_LAYERS.includes(L)) { ctx.fillStyle = 'rgba(11,10,12,.55)'; ctx.fillRect(px, py, z, z); }
         if (wall.startsWith('int_')) { ctx.strokeStyle = '#3BFF6A'; ctx.lineWidth = 1; ctx.strokeRect(px + 1.5, py + 1.5, z - 3, z - 3); }
       }
     }
@@ -627,7 +667,7 @@ function updateStatus() {
   const h = S.hover, lvl = S.level;
   if (!h || !lvl.inside(h.cx, h.cy)) { $('#status').textContent = `zoom ${S.zoom}px · ${lvl.w}×${lvl.h}`; return; }
   const light = lvl.lightAt(h.cx + 0.5, h.cy + 0.5)?.level ?? lvl.meta.ambient ?? 200;
-  $('#status').textContent = `${h.cx}, ${h.cy}  (${h.x.toFixed(2)}, ${h.y.toFixed(2)})  ·  wall ${lvl.get('walls', h.cx, h.cy) || '—'}  ·  floor ${lvl.get('floors', h.cx, h.cy) || '—'}  ·  ceiling ${lvl.get('ceilings', h.cx, h.cy) || 'sky'}  ·  light ${light}  ·  zoom ${S.zoom}px`;
+  $('#status').textContent = `${h.cx}, ${h.cy}  (${h.x.toFixed(2)}, ${h.y.toFixed(2)})  ·  wall ${lvl.get('walls', h.cx, h.cy) || '—'}  ·  floor ${lvl.get('floors', h.cx, h.cy) || '—'}  ·  ceiling ${lvl.get('ceilings', h.cx, h.cy) || 'sky'}  ·  height ${lvl.get('heights', h.cx, h.cy) ?? 0} to ${lvl.get('ceilHeights', h.cx, h.cy) ?? 1}  ·  light ${light}  ·  zoom ${S.zoom}px`;
 }
 
 // ---------------------------------------------------------------- mouse
@@ -645,13 +685,14 @@ canvas.addEventListener('mousedown', (e) => {
   const erase = e.button === 2;
   const L = S.layer;
 
-  if (GRID_LAYERS.includes(L)) {
+  if (PAINT_LAYERS.includes(L)) {
     if (e.altKey || (S.tool === 'pick' && !erase)) {
-      S.pick[L] = lvl.get(L, p.cx, p.cy);
+      S.pick[L] = lvl.get(L, p.cx, p.cy) ?? (HEIGHT_LAYERS.includes(L) ? heightDefault(L) : null);
       renderPalette();
       return;
     }
-    const id = erase ? null : S.pick[L];
+    // On a height layer the default height (floor 0, ceiling 1) is stored as empty.
+    const id = erase || (HEIGHT_LAYERS.includes(L) && S.pick[L] === heightDefault(L)) ? null : S.pick[L];
     if (S.tool === 'fill') { edit(() => lvl.floodFill(L, p.cx, p.cy, id)); return; }
     lvl.checkpoint();
     if (S.tool === 'rect') { S.drag = { rect: [p.cx, p.cy, p.cx, p.cy], erase, id }; S.redraw = true; return; }
@@ -741,9 +782,9 @@ addEventListener('keydown', (e) => {
   if (mod && k === 'y') { e.preventDefault(); if (S.level.redo()) { S.sel = null; changed(); } return; }
   if (mod && k === 's') { e.preventDefault(); save(); return; }
   if (k === ' ') { S.space = true; e.preventDefault(); return; }
-  if (k >= '1' && k <= '6') { setLayer(LAYERS[Number(k) - 1].id); return; }
+  if (k >= '1' && k <= '8') { setLayer(LAYERS[Number(k) - 1].id); return; }
   const tool = TOOLS.find((t) => t.key === k);
-  if (tool && GRID_LAYERS.includes(S.layer)) { setTool(tool.id); return; }
+  if (tool && PAINT_LAYERS.includes(S.layer)) { setTool(tool.id); return; }
   if ((k === 'delete' || k === 'backspace') && S.sel) {
     const s = S.sel;
     edit(() => {

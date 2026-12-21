@@ -33,6 +33,8 @@ export class Player {
     this.bob = 0;
     this.moving = 0;
     this.viewBob = 0;
+    this.z = 0; // height of the floor under the player (levels with heights)
+    this.viewZ = 0; // the same, eased: stepping up or dropping down moves the view smoothly
     this.bobScale = 1; // 0 turns off view and weapon bob (Settings → View bob)
     this.floorT = 0; // timer for floor steps and floor damage
     this.floorTint = 0;
@@ -111,6 +113,9 @@ export class Player {
     const len = Math.hypot(mx, my);
     if (len > 1) { mx /= len; my /= len; }
     world.moveThing(this, mx * speed * dt, my * speed * dt);
+    this.z = world.level.floorZ(this.x, this.y);
+    if (this.viewZ < this.z) this.viewZ = Math.min(this.z, this.viewZ + dt * 3); // climb a step
+    else if (this.viewZ > this.z) this.viewZ = Math.max(this.z, this.viewZ - dt * 4); // drop off a ledge
     this.moving = Math.min(1, len);
     this.bob += dt * 9 * this.moving;
     this.floorTint = Math.max(0, this.floorTint - dt * 2);

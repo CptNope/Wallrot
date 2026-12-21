@@ -160,6 +160,20 @@ Blood, scorch marks, puddles and bullet holes (`dcl_*`) lie on floors and walls.
 
 A boxy prop can have a second asset, `<id>_views`: five frames of it seen from the front, front-right quarter, right side, back-right quarter and back, rendered from one 3D model so the sides agree (`art-source/views/`). `Prop.view()` in `src/game/entities.js` picks the frame from the angle between the prop's facing and the player, in 45° steps, and mirrors frames 2–4 for the left side (`flip` on the sprite, honoured by the renderer), the way Doom picks enemy rotations. A prop faces its thing's `angle` (0 = east, 90 = south, like enemies); without one it faces the most open of the four directions (`defaultFacing`), so one against a wall faces away from it and one in a street lines up with the street. An animated prop (the flickering vending machine) keeps its own animated drawing when seen straight on and switches to its views as you move round it. A level loads each prop's views along with it (`World.assetIds`). Until a prop's views exist, it shows its single front-facing image as before. Collision is unchanged: a prop still blocks a circle from its own canvas width, so the long side of a car is not solid end to end.
 
+## Heights
+
+A level can give each cell a floor and a ceiling height ([ADR 0023](adr/0023-floor-and-ceiling-heights.md), format in [LEVEL_SYSTEMS.md](LEVEL_SYSTEMS.md#heights)). A level that changes neither is drawn by the flat renderer as before. One that does is drawn by `Renderer.renderHeights`, column by column, Doom-style:
+
+- Each column walks the cells its ray crosses, nearest first, keeping the screen rows still free. A cell's floor (below the eye) and ceiling (above it) fill the rows between their near and far edges. Where the floor rises at a cell edge, the step's face is drawn with the higher floor's flat, darker (`STEP_SHADE`), and the rows under its top are used up; where the ceiling drops, the same from above. The wall the ray ends on fills what's left, its texture aligned to the floor in front of it, with sky above it where that cell is open.
+- After each step the free rows are kept per column (`cpD`, `cpTop`, `cpBot`), and sprites behind a step are cut to them, so a ledge hides the feet of whatever stands behind it.
+- Things stand on the floor of their cell (`World.sprites` adds its height). The eye is `EYE` over the player's eased floor height (`player.viewZ`).
+- Bodies climb up to `STEP_UP` (0.3) and need `HEADROOM` (0.75) to fit; anything more is a wall to them. They drop off any ledge. The flow field follows the same rule, so enemies take the stairs; one that sees the player up a ledge goes round by the flow field rather than walking into it.
+- Sight lines and shots start a little over each end's floor and are stopped by a ledge or a low ceiling they pass through (`heightClear`, sampled every quarter cell). Thrown and spat projectiles stop at a ledge higher than they fly.
+
+Columns only note which cell's floor or ceiling each pixel shows; the flats are then shaded by rows, where each run of one flat shares its distance and light. Walls step down their texture column like the flat renderer's. The Underline, with its sunken tracks, benches at 5.4 ms a frame at 2× against 5.1 before it had heights (`npm run bench`).
+
+Not yet: see-through walls are drawn solid on a level with heights, wall decals aren't drawn there, and you can't see one storey from another.
+
 ## See-through walls
 
 A wall whose texture has clear texels (the chain-link fence, tagged `seeThrough` in the manifest) is drawn with what's behind it showing. The renderer's ray passes through it (`castRay`'s `through` option) and goes on to the next solid wall, up to four see-through walls per column. That wall and the floors and ceilings between are drawn as usual, then the see-through wall over them, farthest first; a sprite behind one is hidden wherever its texels are solid (`Renderer.masked`). Only the picture changes: shots, sight, use and movement still stop at the wall. Give the cell a floor and ceiling (or none, for sky), because they show through it.

@@ -22,6 +22,9 @@ export const SIDE_SHADE = 0.82; // y-facing walls are slightly darker, for depth
 export const TICK = 1 / 60; // fixed simulation step in seconds
 export const PLAYER_RADIUS = 0.25;
 export const USE_RANGE = 1.2;
+// Heights (ADR 0023): the most a body climbs without a stair, and the least room it fits under.
+export const STEP_UP = 0.3;
+export const HEADROOM = 0.75;
 export const MAX_PITCH = 60; // how far the view can look up or down, in screen pixels (Build-engine style y-shearing)
 
 export const ASSET_ROOT = './'; // manifest paths are relative to the repo root
