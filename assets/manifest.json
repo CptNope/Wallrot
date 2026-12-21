@@ -2,17 +2,17 @@
   "name": "Wallrot",
   "generatedBy": "tools/build-assets.mjs - do not edit by hand; edit tools/asset-source.mjs",
   "totals": {
-    "total": 743,
+    "total": 767,
     "tiers": {
       "1": 151,
-      "2": 490,
+      "2": 514,
       "3": 102
     },
     "categories": {
       "walls": 53,
       "flats": 35,
       "weapons": 60,
-      "enemies": 199,
+      "enemies": 223,
       "bosses": 66,
       "pickups": 35,
       "props": 117,
@@ -25,7 +25,8 @@
       "ai": 614,
       "recolour": 34,
       "hand": 30,
-      "render": 65
+      "render": 65,
+      "redraw": 24
     },
     "jobs": 326
   },
@@ -4509,6 +4510,123 @@
           "reference": "wpn_hands_ref",
           "prompt": "first-person view of a capped steel pipe bomb with a wick fuse, held in the right hand, lighter in the left held by the player's hands in black fingerless gloves with taped wrists, 1990s boomer-shooter weapon sprite, retro pixel art, weapon rises from the bottom centre of the frame and points straight ahead into the screen, throwing the pipe bomb forward, then the hand empty, chunky hard-edged pixels, flat lighting from the upper left, solid flat magenta #FF00FF background, horizontal sprite sheet of 3 evenly spaced frames showing throwing the pipe bomb forward, then the hand empty, the exact same weapon and hands at the same size and colours in every frame, frames do not overlap",
           "negative": "blurry, smooth gradients, anti-aliasing, soft edges, 3D render, photorealistic, painterly, high detail, text, letters, numbers, watermark, signature, logo, border, frame, drop shadow, cast shadow, perspective floor, cropped, cut off, extra limbs, different characters, inconsistent frames, overlapping frames"
+        }
+      ]
+    },
+    {
+      "id": "enm_shambler_angles",
+      "category": "enemies",
+      "tier": 2,
+      "canvas": [
+        64,
+        64
+      ],
+      "source": "redraw",
+      "subject": "shambler from the front-right quarter, right side, back-right quarter and back",
+      "glow": false,
+      "note": "Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4.",
+      "images": 24,
+      "tags": {
+        "role": "angles",
+        "zone": null,
+        "anglesOf": "enm_shambler"
+      },
+      "jobs": [
+        {
+          "job": "enm_shambler_angles:idle_a2",
+          "state": "idle_a2",
+          "frames": 2,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_shambler_angles_idle_a2_f1.png",
+            "assets/sprites/enemies/enm_shambler_angles_idle_a2_f2.png"
+          ],
+          "instructions": "Redraw the enm_shambler idle frames at 64 x 64: shambler from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_shambler_angles:walk_a2",
+          "state": "walk_a2",
+          "frames": 4,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_shambler_angles_walk_a2_f1.png",
+            "assets/sprites/enemies/enm_shambler_angles_walk_a2_f2.png",
+            "assets/sprites/enemies/enm_shambler_angles_walk_a2_f3.png",
+            "assets/sprites/enemies/enm_shambler_angles_walk_a2_f4.png"
+          ],
+          "instructions": "Redraw the enm_shambler walk frames at 64 x 64: shambler from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_shambler_angles:idle_a3",
+          "state": "idle_a3",
+          "frames": 2,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_shambler_angles_idle_a3_f1.png",
+            "assets/sprites/enemies/enm_shambler_angles_idle_a3_f2.png"
+          ],
+          "instructions": "Redraw the enm_shambler idle frames at 64 x 64: shambler from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_shambler_angles:walk_a3",
+          "state": "walk_a3",
+          "frames": 4,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_shambler_angles_walk_a3_f1.png",
+            "assets/sprites/enemies/enm_shambler_angles_walk_a3_f2.png",
+            "assets/sprites/enemies/enm_shambler_angles_walk_a3_f3.png",
+            "assets/sprites/enemies/enm_shambler_angles_walk_a3_f4.png"
+          ],
+          "instructions": "Redraw the enm_shambler walk frames at 64 x 64: shambler from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_shambler_angles:idle_a4",
+          "state": "idle_a4",
+          "frames": 2,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_shambler_angles_idle_a4_f1.png",
+            "assets/sprites/enemies/enm_shambler_angles_idle_a4_f2.png"
+          ],
+          "instructions": "Redraw the enm_shambler idle frames at 64 x 64: shambler from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_shambler_angles:walk_a4",
+          "state": "walk_a4",
+          "frames": 4,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_shambler_angles_walk_a4_f1.png",
+            "assets/sprites/enemies/enm_shambler_angles_walk_a4_f2.png",
+            "assets/sprites/enemies/enm_shambler_angles_walk_a4_f3.png",
+            "assets/sprites/enemies/enm_shambler_angles_walk_a4_f4.png"
+          ],
+          "instructions": "Redraw the enm_shambler walk frames at 64 x 64: shambler from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_shambler_angles:idle_a5",
+          "state": "idle_a5",
+          "frames": 2,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_shambler_angles_idle_a5_f1.png",
+            "assets/sprites/enemies/enm_shambler_angles_idle_a5_f2.png"
+          ],
+          "instructions": "Redraw the enm_shambler idle frames at 64 x 64: shambler from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_shambler_angles:walk_a5",
+          "state": "walk_a5",
+          "frames": 4,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_shambler_angles_walk_a5_f1.png",
+            "assets/sprites/enemies/enm_shambler_angles_walk_a5_f2.png",
+            "assets/sprites/enemies/enm_shambler_angles_walk_a5_f3.png",
+            "assets/sprites/enemies/enm_shambler_angles_walk_a5_f4.png"
+          ],
+          "instructions": "Redraw the enm_shambler walk frames at 64 x 64: shambler from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
         }
       ]
     },

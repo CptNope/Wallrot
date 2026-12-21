@@ -17,6 +17,15 @@ Version 1 ships every enemy and boss facing the camera only (angle A1). Most zom
 - Enemies seen from the side or behind (patrolling, fleeing) look flat. Level design favours enemies that face and chase the player.
 - An optional version 2 pass adds angles A2–A5 for idle and walk only, about 260 frames. Attack, pain and death stay front-only.
 
+## Update: version 2 started (2026-12-21)
+
+Enemies that patrol and fight each other (raiders against the rot) are now often seen from the side, so the version 2 pass has begun, piloted on the Shambler.
+
+- Angles live in a second asset, `<enemy>_angles`, with states `idle_a2` … `walk_a5` (files `enm_shambler_angles_walk_a3_f2.png`), like props' `_views`. The front frames keep their `_a1` names; nothing is renamed.
+- Each frame is redrawn from the front frame with the same state and number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, so the walk's leg pose carries over and one seed keeps the look across frames. The redraws are cut out, mirrored to face one way, scaled to the front frame's figure height, stood on its feet and palette-locked by `art-source/angles/process_angles.py`, and the high-res set is cut from them like any raw.
+- The game picks the angle as for props ([ENGINE.md](../ENGINE.md#enemy-angles)): an enemy faces the way it walks, and the player sees a2–a5 (mirrored on its left) when off its front. An enemy without the asset draws its front frames from every side, as before.
+- The Shambler's 24 angle frames bring the asset count to 767. Its recolours (hi-vis, scrubs) and the rest of the cast can follow the same route.
+
 ## Alternatives considered
 
 - **5 angles from the start:** correct for the era, but it more than doubles the enemy art before the game is proven fun.

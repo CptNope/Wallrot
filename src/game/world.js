@@ -211,7 +211,7 @@ export class World {
     // So does whatever a breakable prop can leave behind.
     const drops = ids.flatMap((id) => PROPS[id]?.drops || []);
     const named = storeysOf(levelJson).flatMap(({ json }) => (json.things || []).map((t) => t.drops).filter((d) => typeof d === 'string'));
-    return [...new Set([...ids, ...ids.map((id) => `${id}_views`), ...drops, ...named, ...ALWAYS_LOAD])];
+    return [...new Set([...ids, ...ids.map((id) => `${id}_views`), ...ids.map((id) => `${id}_angles`), ...drops, ...named, ...ALWAYS_LOAD])];
   }
 
   // ---------------------------------------------------------------- tick

@@ -110,13 +110,13 @@ const folderFor = (id) => {
   if (!hit) throw new Error(`No folder for ${id}`);
   return hit[1];
 };
-const angled = (id) => id.startsWith('enm_') || id.startsWith('bos_');
+const angled = (asset) => (asset.id.startsWith('enm_') || asset.id.startsWith('bos_')) && !asset.anglesOf; // angle sets name their own
 const range = (n) => Array.from({ length: n }, (_, i) => i + 1);
 
 function filesFor(asset, state, n) {
   const dir = folderFor(asset.id);
   if (state) {
-    const angle = angled(asset.id) ? '_a1' : '';
+    const angle = angled(asset) ? '_a1' : '';
     return range(n).map((i) => `${dir}/${asset.id}_${state}${angle}_f${i}.png`);
   }
   if (n === 1) return [`${dir}/${asset.id}.png`];
@@ -146,6 +146,7 @@ function tagsFor(a) {
     tags.weight = 1;
   }
   if (a.viewsOf) { role = 'views'; tags.role = role; tags.viewsOf = a.viewsOf; return tags; }
+  if (a.anglesOf) { tags.role = 'angles'; tags.anglesOf = a.anglesOf; return tags; }
   if (role === 'prop') tags.blocks = !['prp_corpse_a', 'prp_bodybag'].includes(a.id);
   if (role === 'decal') tags.surface = a.surface; // 'floor' or 'wall'
   if (a.seeThrough) tags.seeThrough = true; // a wall with clear texels: drawn with what's behind it showing
@@ -172,6 +173,10 @@ function jobsFor(a) {
     }
     if (source === 'hand') {
       job.instructions = `Draw by hand at ${a.canvas[0]} x ${a.canvas[1]}: ${a.subject}.`;
+      return job;
+    }
+    if (source === 'redraw') {
+      job.instructions = `Redraw the ${a.anglesOf} ${state.replace(/_a\d$/, '')} frames at ${a.canvas[0]} x ${a.canvas[1]}: ${a.subject}. ${a.note}`;
       return job;
     }
     if (source === 'render') {
@@ -261,7 +266,7 @@ const totals = {
   total: sum(assets),
   tiers: Object.fromEntries([1, 2, 3].map((t) => [t, sum(assets.filter((a) => a.tier === t))])),
   categories: Object.fromEntries(Object.keys(CATEGORIES).map((c) => [c, sum(assets.filter((a) => a.category === c))])),
-  sources: Object.fromEntries(['ai', 'recolour', 'hand', 'render'].map((s) => [s, sum(assets.filter((a) => a.source === s))])),
+  sources: Object.fromEntries(['ai', 'recolour', 'hand', 'render', 'redraw'].map((s) => [s, sum(assets.filter((a) => a.source === s))])),
   jobs: assets.reduce((s, a) => s + a.jobs.filter((j) => j.type === 'generate').length, 0),
 };
 const drift = [];

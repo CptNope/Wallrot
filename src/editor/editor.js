@@ -110,7 +110,7 @@ function paletteGroups() {
     return [
       ['Markers', MARKERS.filter(keep)],
       ['Doors', all.filter((id) => isDoor(id) && keep(id))],
-      ['Enemies', all.filter((id) => id.startsWith('enm_') && id !== 'enm_gib' && keep(id))],
+      ['Enemies', all.filter((id) => id.startsWith('enm_') && id !== 'enm_gib' && !id.endsWith('_angles') && keep(id))],
       ['Bosses', all.filter((id) => id.startsWith('bos_') && keep(id))],
       ['Weapons', all.filter((id) => id.startsWith('wpk_') && keep(id))],
       ['Pickups', all.filter((id) => id.startsWith('pkp_') && keep(id))],

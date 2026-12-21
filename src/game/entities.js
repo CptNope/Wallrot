@@ -265,6 +265,7 @@ export class Enemy extends Thing {
       const step = world.flowStep(this.x, this.y);
       if (step) { tx = step.x - this.x; ty = step.y - this.y; }
     }
+    if (tx || ty) this.angle = Math.atan2(ty, tx); // it faces where it's going (enemy angles, sprite()), even backing off
     if (this.def.keepAway && sees && fdist < this.def.keepAway) { tx = -tx; ty = -ty; }
     if (this.def.keepAway && sees && Math.abs(fdist - this.def.keepAway) < 0.7) return;
     const len = Math.hypot(tx, ty) || 1;
@@ -347,7 +348,30 @@ export class Enemy extends Thing {
       const idle = assets.frame(this.type, this.idleState(assets), 0);
       if (!idle.placeholder) tex = idle;
     }
+    const a = this.angled(world);
+    if (a) return { x: this.x, y: this.y, tex: a.tex, flip: a.flip };
     return { x: this.x, y: this.y, tex };
+  }
+
+  /**
+   * Enemy angles (ADR 0004, version 2): idle and walk drawn from the front-quarter, side,
+   * back-quarter and back (`<id>_angles`, states `idle_a2` ... `walk_a5`), picked by where the
+   * player stands relative to the way it faces and mirrored for its other side, like Prop.view.
+   * Attacks, pain and death stay front-on. Null when it has no angle art or is seen from the front.
+   */
+  angled(world) {
+    const st = this.anim.state;
+    if (st !== 'idle' && st !== 'walk') return null;
+    const id = `${this.type}_angles`, { assets, player } = world;
+    if (!assets.has(id)) return null;
+    let d = Math.atan2(player.y - this.y, player.x - this.x) - this.angle;
+    d = Math.atan2(Math.sin(d), Math.cos(d));
+    const k = Math.round(d / (Math.PI / 4));
+    if (k === 0) return null;
+    const state = `${st}_a${Math.abs(k) + 1}`;
+    if (!assets.states(id).includes(state)) return null;
+    const tex = assets.frame(id, state, this.anim.frameIndex(assets));
+    return tex.placeholder ? null : { tex, flip: k < 0 };
   }
 }
 

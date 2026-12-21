@@ -15,8 +15,10 @@
 //   subject   the {SUBJECT} that goes into the template
 //   frames    number of frames for a single-state asset (default 1)
 //   states    { stateName: frameCount } for animated characters and weapons
-//   source    'ai' (default), 'recolour', 'hand' or 'render' (views rendered from a 3D model)
+//   source    'ai' (default), 'recolour', 'hand', 'render' (views rendered from a 3D model) or
+//             'redraw' (enemy angles redrawn from its own front frames by an image-edit model)
 //   viewsOf   for views: the prop whose views these are
+//   anglesOf  for angles: the enemy whose angles these are
 //   from      for recolours: the asset ID to recolour
 //   glow      true when the asset uses fullbright colours
 //   note      extra instruction for whoever makes the asset
@@ -175,7 +177,20 @@ const enemy = (id, subject, states, tier, canvas = T64, extra = {}) => ({
   id, cat: 'enemies', tier, canvas, template: 'sprite', subject, states, ...extra,
 });
 
+// Angles (ADR 0004, version 2): an enemy's idle and walk seen from the front-right quarter (a2),
+// right side (a3), back-right quarter (a4) and back (a5), each frame redrawn from the matching
+// front frame so the pose carries over. The game mirrors them for the left side; attacks, pain
+// and death stay front-on (docs/ENGINE.md#enemy-angles).
+const ANGLES_NOTE = 'Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4.';
+const angles = (of, states = { idle: 2, walk: 4 }, tier = 2, canvas = T64) => ({
+  id: `${of}_angles`, cat: 'enemies', tier, canvas, template: 'sprite', source: 'redraw', anglesOf: of,
+  subject: `${of.replace('enm_', '').replace(/_/g, ' ')} from the front-right quarter, right side, back-right quarter and back`,
+  note: ANGLES_NOTE,
+  states: Object.fromEntries([2, 3, 4, 5].flatMap((k) => Object.entries(states).map(([s, n]) => [`${s}_a${k}`, n]))),
+});
+
 const ENEMIES = [
+  angles('enm_shambler'),
   enemy('enm_shambler', 'rotting zombie in a torn office shirt and tie, grey-green skin, glowing green eyes, arms reaching forward', STD, 1),
   enemy('enm_shambler_hivis', 'recolour of the Shambler: faded orange hi-vis vest, khaki trousers', STD, 2, T64, {
     source: 'recolour', from: 'enm_shambler',
@@ -572,10 +587,10 @@ export const ASSETS = [
 
 // Totals the art bible promises. build-assets.mjs fails if the data drifts from these.
 export const EXPECTED = {
-  total: 743,
-  tiers: { 1: 151, 2: 490, 3: 102 },
+  total: 767,
+  tiers: { 1: 151, 2: 514, 3: 102 },
   categories: {
-    walls: 53, flats: 35, weapons: 60, enemies: 199, bosses: 66, pickups: 35,
+    walls: 53, flats: 35, weapons: 60, enemies: 223, bosses: 66, pickups: 35,
     props: 117, doors: 21, fx: 63, ui: 63, levels: 31,
   },
 };
