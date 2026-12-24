@@ -366,14 +366,14 @@ export class Enemy extends Thing {
   }
 
   /**
-   * Enemy angles (ADR 0004, version 2): idle and walk drawn from the front-quarter, side,
-   * back-quarter and back (`<id>_angles`, states `idle_a2` ... `walk_a5`), picked by where the
+   * Enemy angles (ADR 0004, version 2): idle and its move (walk, run or crawl) drawn from the
+   * front-quarter, side, back-quarter and back (`<id>_angles`, states `idle_a2` ... `run_a5`), picked by where the
    * player stands relative to the way it faces and mirrored for its other side, like Prop.view.
    * Attacks, pain and death stay front-on. Null when it has no angle art or is seen from the front.
    */
   angled(world) {
     const st = this.anim.state;
-    if (st !== 'idle' && st !== 'walk') return null;
+    if (st !== 'idle' && st !== this.moveState()) return null; // its walk, run or crawl
     const id = `${this.type}_angles`, { assets, player } = world;
     if (!assets.has(id)) return null;
     let d = Math.atan2(player.y - this.y, player.x - this.x) - this.angle;

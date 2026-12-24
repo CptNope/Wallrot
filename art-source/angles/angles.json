@@ -9,6 +9,14 @@
    "flip": [
     "walk_a2_f2"
    ]
-  }
+  },
+  "enm_runner": {},
+  "enm_crawler": {},
+  "enm_bloater": {},
+  "enm_spitter": {},
+  "enm_screamer": {},
+  "enm_brute": {},
+  "enm_hazmat": {},
+  "enm_dog": {}
  }
 }

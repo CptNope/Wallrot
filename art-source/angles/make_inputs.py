@@ -24,7 +24,9 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     hdmap = json.loads((R / 'art-source/hd-map.json').read_text())
     short = eid.replace('enm_', '').replace('bos_', '')
-    for state in ('idle', 'walk'):
+    # idle and the way it moves: walk, run or crawl, whichever the enemy has
+    states = ['idle'] + [s for s in ('walk', 'run', 'crawl') if (R / f'assets/sprites/enemies/{eid}_{s}_a1_f1.png').exists()][:1]
+    for state in states:
         n = 1
         while (R / (key := f'assets/sprites/enemies/{eid}_{state}_a1_f{n}.png')).exists():
             if key in hdmap:
@@ -45,9 +47,10 @@ def main():
             crop[dark.mean(1) > 0.9] = GREY
             # pieces of the neighbouring frames in a strip reach into the padding from its sides
             fig = (np.abs(crop - np.array(GREY)).max(2) > 12).astype(np.uint8)
-            n_, lab = cv2.connectedComponents(fig, connectivity=8)
+            n_, lab, st, _ = cv2.connectedComponentsWithStats(fig, connectivity=8)
+            big = 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA])) if n_ > 1 else 0
             for side in set(np.unique(lab[:, 0])) | set(np.unique(lab[:, -1])):
-                if side:
+                if side and side != big:  # never the figure itself, if it fills its crop
                     crop[lab == side] = GREY
             im = Image.fromarray(crop.astype(np.uint8))
             s = FILL * SIZE / max(im.size)

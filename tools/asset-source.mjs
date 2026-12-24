@@ -181,7 +181,7 @@ const enemy = (id, subject, states, tier, canvas = T64, extra = {}) => ({
 // right side (a3), back-right quarter (a4) and back (a5), each frame redrawn from the matching
 // front frame so the pose carries over. The game mirrors them for the left side; attacks, pain
 // and death stay front-on (docs/ENGINE.md#enemy-angles).
-const ANGLES_NOTE = 'Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4.';
+const ANGLES_NOTE = 'Idle and its move (walk, run or crawl), each frame redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4.';
 const angles = (of, states = { idle: 2, walk: 4 }, tier = 2, canvas = T64) => ({
   id: `${of}_angles`, cat: 'enemies', tier, canvas, template: 'sprite', source: 'redraw', anglesOf: of,
   subject: `${of.replace('enm_', '').replace(/_/g, ' ')} from the front-right quarter, right side, back-right quarter and back`,
@@ -200,15 +200,23 @@ const ENEMIES = [
   enemy('enm_shambler_scrubs', 'recolour of the Shambler: blood-stained pale blue scrubs', STD, 2, T64, {
     source: 'recolour', from: 'enm_shambler',
   }),
+  angles('enm_runner', { idle: 2, run: 4 }),
   enemy('enm_runner', 'emaciated zombie in a ripped tracksuit, hunched forward mid-sprint, jaw hanging open, glowing green eyes', { idle: 2, run: 4, atk: 3, pain: 1, die: 5 }, 1),
+  angles('enm_crawler', { idle: 2, crawl: 4 }),
   enemy('enm_crawler', 'legless zombie torso dragging itself forward on its arms, low to the ground, glowing green eyes', { idle: 2, crawl: 4, atk: 3, pain: 1, die: 5 }, 2, T64, {
     note: 'The figure sits in the lower half of the canvas.',
   }),
+  angles('enm_bloater', undefined, 2, [96, 96]),
   enemy('enm_bloater', 'grossly swollen zombie covered in glowing green pustules, belly stretched tight', { idle: 2, walk: 4, atk: 3, pain: 1, burst: 6 }, 2, [96, 96], { glow: true }),
+  angles('enm_spitter'),
   enemy('enm_spitter', 'gaunt zombie with a split, distended jaw and a throat swollen with green acid', { idle: 2, walk: 4, spit: 2, pain: 1, die: 5 }, 2),
+  angles('enm_screamer', undefined, 3),
   enemy('enm_screamer', 'very tall, thin zombie with a torn-open throat, head thrown back mid-shriek', { idle: 2, walk: 4, scream: 2, pain: 1, die: 5 }, 3),
+  angles('enm_brute', undefined, 2, [96, 96]),
   enemy('enm_brute', 'huge zombie in cracked black riot armour carrying a dented riot shield with no markings', { idle: 2, walk: 4, atk: 3, block: 1, pain: 1, die: 5 }, 2, [96, 96]),
+  angles('enm_hazmat'),
   enemy('enm_hazmat', 'zombie in a torn yellow hazmat suit, cracked fogged visor, green gas leaking from the tears', STD, 2),
+  angles('enm_dog', { idle: 2, run: 4 }),
   enemy('enm_dog', 'infected dog with patchy fur, exposed ribs and glowing green eyes', { idle: 2, run: 4, bite: 3, pain: 1, die: 4 }, 2, T64, {
     note: 'The dog sits in the lower half of the canvas, facing the camera.',
   }),
@@ -591,10 +599,10 @@ export const ASSETS = [
 
 // Totals the art bible promises. build-assets.mjs fails if the data drifts from these.
 export const EXPECTED = {
-  total: 863,
-  tiers: { 1: 151, 2: 586, 3: 126 },
+  total: 1055,
+  tiers: { 1: 151, 2: 754, 3: 150 },
   categories: {
-    walls: 53, flats: 35, weapons: 60, enemies: 319, bosses: 66, pickups: 35,
+    walls: 53, flats: 35, weapons: 60, enemies: 511, bosses: 66, pickups: 35,
     props: 117, doors: 21, fx: 63, ui: 63, levels: 31,
   },
 };

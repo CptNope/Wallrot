@@ -90,3 +90,21 @@ test('an angle with a frame missing is not used at all, so the walk does not fli
   w.player.x = 8.5; // front-right quarter: a2 is whole
   assert.equal(z.angled(w).tex.data[0] & 0xff, 2);
 });
+
+test('an enemy that runs or crawls uses angles of its own move state', async () => {
+  const s = new AssetStore({
+    manifest,
+    loadImage: async (f) => {
+      const m = f.match(/enm_runner_angles_(\w+)_a(\d)_f\d\.png$/);
+      const k = m ? Number(m[2]) : f.includes('enm_runner_') ? 1 : 0;
+      return k ? new Texture(4, 4, new Uint32Array(16).fill(0xff000000 | k)).finalize() : null;
+    },
+  });
+  await s.load(['enm_runner', 'enm_runner_angles']);
+  assert.deepEqual(manifest.assets.find((a) => a.id === 'enm_runner_angles').jobs.map((j) => j.state).filter((x) => x.endsWith('a3')).sort(), ['idle_a3', 'run_a3']);
+  const w = new World(s, room({ type: 'enm_runner', x: 6.5, y: 2.5, angle: 0 }));
+  const z = w.things.find((t) => t instanceof Enemy);
+  w.player.x = 6.5; w.player.y = 3.5;
+  z.anim.set(z.type, 'run', 8, true);
+  assert.equal(z.angled(w).tex.data[0] & 0xff, 3, 'its run, seen from the side');
+});
