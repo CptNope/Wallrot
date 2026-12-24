@@ -228,7 +228,17 @@ export class Enemy extends Thing {
     this.targetTimer -= dt;
     if (this.targetTimer <= 0) { this.targetTimer = 0.5; this.pickTarget(world); }
     const foe = this.victim(world);
-    if (foe === player && player.dead) { this.play(this.idleState(assets), 4, true); return; }
+    if (foe === player && player.dead) {
+      // Hunting the player on another storey (ADR 0024): make for the stairs up or down to them.
+      const lure = this.hunting && world.lure, step = lure && !this.def.still && this.def.speed > 0 ? world.flowStep(this.x, this.y, world.flowTo(lure.x, lure.y)) : null;
+      if (!step && !(lure && Math.hypot(lure.x - this.x, lure.y - this.y) < 1.5)) { this.play(this.idleState(assets), 4, true); return; }
+      if (this.anim.state !== this.moveState()) this.play(this.moveState(), 8, true);
+      const tx = (step ? step.x : lure.x) - this.x, ty = (step ? step.y : lure.y) - this.y, len = Math.hypot(tx, ty) || 1;
+      this.angle = Math.atan2(ty, tx);
+      const sp = this.def.speed * this.speedMul * dt;
+      world.moveThing(this, (tx / len) * sp, (ty / len) * sp);
+      return;
+    }
     const fx = foe.x - this.x, fy = foe.y - this.y, fdist = Math.hypot(fx, fy);
     const sees = lineOfSight(level, this.x, this.y, foe.x, foe.y);
     if (!sees && foe !== player) { this.target = null; this.targetTimer = 0; }

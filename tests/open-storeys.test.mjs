@@ -161,3 +161,34 @@ test("things on the other storey show through the shaft, and only there", () => 
   assert.ok(total > 0, 'the shambler in the room below shows down the stairwell');
   assert.equal(above, 0, 'and only through the opening, below the horizon');
 });
+
+test('an enemy downstairs that sees the player up the stairwell comes up the stairs after them', () => {
+  const w = new World(placeholderAssets(), house({ ground: [{ type: 'enm_shambler', x: 3.5, y: 2.5, angle: 0 }] }));
+  const e = w.things.find((t) => t instanceof Enemy);
+  w.enterStorey(w.storeys.find((s) => s.id === 'upstairs'));
+  Object.assign(w.player, { x: 11.5, y: 2.5, angle: Math.PI, z: 0, viewZ: 0 });
+  for (let i = 0; i < 60 * 20 && !w.things.includes(e); i++) w.update(1 / 60, NO_INPUT);
+  assert.ok(e.awake, 'it saw the player through the shaft');
+  assert.ok(w.things.includes(e), `and climbed up to their storey (at ${e.x.toFixed(2)}, ${e.y.toFixed(2)})`);
+});
+
+test('the player can shoot down the stairwell at what they see on the storey below', () => {
+  const w = new World(placeholderAssets(), house({ ground: [{ type: 'enm_shambler', x: 8.5, y: 2.5, angle: 0 }] }));
+  const e = w.things.find((t) => t instanceof Enemy);
+  w.enterStorey(w.storeys.find((s) => s.id === 'upstairs'));
+  Object.assign(w.player, { x: 11.5, y: 2.5, angle: Math.PI, z: 0, viewZ: 0, pitch: -40 });
+  const hp = e.hp;
+  w.rand = () => 0.5;
+  w.playerHitscan({ pellets: 1, spread: 0, damage: [10, 10] });
+  assert.ok(e.hp < hp, `hit through the shaft (${hp} to ${e.hp})`);
+  assert.ok(e.hunting, 'and it comes for the player');
+  // Level aim from the far end of a storey with no shaft in the way misses: past the landing's
+  // floor there is nothing to see.
+  const solid = new World(placeholderAssets(), house({ z: null, ground: [{ type: 'enm_shambler', x: 8.5, y: 2.5, angle: 0 }] }));
+  const e2 = solid.storeys[0].things.find((t) => t instanceof Enemy);
+  solid.enterStorey(solid.storeys.find((s) => s.id === 'upstairs'));
+  Object.assign(solid.player, { x: 11.5, y: 2.5, angle: Math.PI, z: 0, viewZ: 0, pitch: -40 });
+  solid.rand = () => 0.5;
+  solid.playerHitscan({ pellets: 1, spread: 0, damage: [10, 10] });
+  assert.equal(e2.hp, hp, 'unjoined storeys: no shot between them');
+});

@@ -31,6 +31,9 @@ export class World {
     this.rand = opts.rand || Math.random;
     // Every storey is built up front; the active one's level, things, decals and triggers are
     // this.level, this.things, this.decals and this.triggers (see enterStorey).
+    // Who storeys the player isn't on see instead of the player (ADR 0024): nobody.
+    this.absent = { x: -1e4, y: -1e4, z: 0, viewZ: 0, angle: 0, pitch: 0, radius: 0.3, dead: true, alive: false, health: 0, damage() {}, give() { return false; } };
+    this.lure = null;
     this.storeys = storeysOf(levelJson).map(({ id, name, json }) => this.buildStorey(id, name, json));
     joinStoreys(this.storeys.map((st) => st.level));
     const first = this.storeys.find((s) => s.level.json.things?.some((t) => t.type === 'ed_player_start')) || this.storeys[0];
@@ -142,6 +145,102 @@ export class World {
     }
   }
 
+  /** The storeys seen from this one through shafts (ADR 0024): they run too, with the player away. */
+  neighbours() {
+    const l = this.level;
+    return [l.up, l.down].map((g) => g && this.storeys.find((o) => o.level === g)).filter(Boolean);
+  }
+
+  /**
+   * One tick of a storey the player can see into but isn't on. Its things move, fight and die,
+   * but to them the player isn't there (a stand-in, dead and far away), except that enemies
+   * hunting the player (they saw them through a shaft, were shot from there, or were left behind
+   * chasing them) head for the stairs that lead to the player's storey.
+   */
+  runNeighbour(st, dt) {
+    const real = this.player, here = this.level;
+    const lure = this.stairsToward(st.level, here, real);
+    this.withStorey(st, () => {
+      // Enemies that can see the player through the shaft notice them.
+      for (const t of this.things) {
+        if (!(t instanceof Enemy) || !t.alive || t.def.static || t.ambush && !t.awake) continue;
+        if ((t.crossLook = (t.crossLook || 0) - dt) > 0) continue;
+        t.crossLook = 0.5;
+        if (Math.hypot(t.x - real.x, t.y - real.y) < 16 && !real.dead && this.crossSight(st.level, t.x, t.y, 0.6, here, real.x, real.y, (real.viewZ || 0) + EYE)) {
+          if (!t.awake) t.wake(this);
+          t.hunting = true;
+        }
+      }
+      this.player = this.absent;
+      this.lure = lure;
+      try {
+        st.level.update(dt);
+        for (const t of this.things) t.update(dt, this);
+        this.things = this.things.filter((t) => !t.removed);
+      } finally { this.player = real; this.lure = null; }
+    });
+    this.crossThings(st);
+  }
+
+  /**
+   * Where on storey `from` the stairs lead to storey `to`: the shaft cell, of those you cross
+   * on, nearest the player. Null if none.
+   */
+  stairsToward(from, to, p) {
+    const shaft = from.up === to ? from.upShaft : from.down === to ? from.downShaft : null;
+    if (!shaft) return null;
+    let best = null, bestD = Infinity;
+    for (let c = 0; c < shaft.length; c++) {
+      if (!shaft[c]) continue;
+      const z = from.heights[c];
+      if (from.up === to ? z < 0.5 : z >= -0.5) continue;
+      const x = (c % from.w) + 0.5, y = Math.floor(c / from.w) + 0.5, d = Math.hypot(x - p.x, y - p.y);
+      if (d < bestD) { bestD = d; best = { x, y }; }
+    }
+    return best;
+  }
+
+  /**
+   * Enemies on storey st standing in a shaft past halfway (as the player crosses) go on to the
+   * storey above or below. Those hunting the player stop hunting once they're on its storey.
+   */
+  crossThings(st) {
+    const l = st.level;
+    if (!l.upShaft && !l.downShaft) return;
+    const stay = [];
+    for (const t of st === this.storey ? this.things : st.things) {
+      const cx = Math.floor(t.x), cy = Math.floor(t.y), ci = l.inside(cx, cy) ? cy * l.w + cx : -1;
+      let to = null;
+      if (t instanceof Enemy && t.alive && ci >= 0) {
+        const z = l.heights[ci];
+        if (l.upShaft && l.upShaft[ci] && z >= 0.5) to = l.up;
+        else if (l.downShaft && l.downShaft[ci] && z < -0.5) to = l.down;
+      }
+      const dest = to && this.storeys.find((o) => o.level === to);
+      if (!dest) { stay.push(t); continue; }
+      if (dest === this.storey) { t.hunting = false; t.target = null; }
+      if (dest === this.storey) this.things.push(t); else dest.things.push(t);
+    }
+    if (st === this.storey) this.things = stay; else st.things = stay;
+  }
+
+  /**
+   * Sight between storeys (ADR 0024): from (ax, ay) at height az on level a to (bx, by) at bz
+   * on the level above or below it. The line must cross between them in a shaft, and be clear on
+   * each storey's side of the crossing. Heights are each storey's own.
+   */
+  crossSight(a, ax, ay, az, b, bx, by, bz) {
+    const up = a.up === b, down = a.down === b;
+    if (!up && !down) return false;
+    const plane = up ? 1 : 0, bAbs = bz + (up ? 1 : -1); // b's height in a's terms
+    if (up ? bAbs <= plane || az >= plane : bAbs >= plane || az <= plane) return false;
+    const t = (plane - az) / (bAbs - az);
+    const cx = ax + (bx - ax) * t, cy = ay + (by - ay) * t;
+    const ix = Math.floor(cx), iy = Math.floor(cy);
+    if (!a.inside(ix, iy) || !(up ? a.upShaft : a.downShaft)[iy * a.w + ix]) return false;
+    return lineOfSight(a, ax, ay, cx, cy) && lineOfSight(b, cx, cy, bx, by);
+  }
+
   /**
    * Walk onto the storey above (dz 1) or below (-1) through a shaft. Awake enemies close behind
    * follow, as through a stairwell, coming up (or down) the same stairs a moment later.
@@ -155,7 +254,7 @@ export class World {
       if (!(e instanceof Enemy) || !e.alive || !e.awake || e.def.boss || e.def.static) continue;
       if (e.target && e.target !== p) continue;
       const d = Math.hypot(e.x - p.x, e.y - p.y);
-      if (d > 7 || !lineOfSight(this.level, e.x, e.y, p.x, p.y) && d > 3) continue;
+      if (d > 7 || !lineOfSight(this.level, e.x, e.y, p.x, p.y) && d > 3) { e.hunting = true; continue; }
       this.arrivals.push({ e, from: old, to: st, stairs: at, at: this.time + 0.4 + d / Math.max(0.5, e.def.speed || 1) });
     }
     this.enterStorey(st);
@@ -249,7 +348,7 @@ export class World {
       src.splice(i, 1);
       // Out of the stairwell, a little in front of it, wherever there's room.
       let x = a.stairs.x, y = a.stairs.y;
-      for (const r of [0.8, 0.5, 0]) {
+      for (const r of a.stairs.kind === 'shaft' ? [0] : [0.8, 0.5, 0]) { // through a shaft: where the player crossed
         const nx = a.stairs.x + Math.cos(a.stairs.angle) * r, ny = a.stairs.y + Math.sin(a.stairs.angle) * r;
         if (!a.to.level.blocks(Math.floor(nx), Math.floor(ny))) { x = nx; y = ny; break; }
       }
@@ -320,6 +419,8 @@ export class World {
     if (this.flowTimer <= 0) { this.flowTimer = 0.4; this.updateFlow(); }
     for (const t of this.things) t.update(dt, this);
     this.things = this.things.filter((t) => !t.removed);
+    for (const st of this.neighbours()) this.runNeighbour(st, dt);
+    this.crossThings(this.storey);
     this.triggers.update(dt);
     // Scripts started on other storeys keep running (a wait, then a door opens upstairs).
     for (const st of this.storeys) if (st !== this.storey && st.triggers.scripts.length) this.withStorey(st, () => st.triggers.updateScripts(dt));
@@ -506,8 +607,9 @@ export class World {
     const { level } = this;
     const cx = Math.floor(x), cy = Math.floor(y);
     if (!level.inside(cx, cy)) return null;
-    if (this.flowCache?.level !== level) this.flowCache = { level, cells: new Map() };
-    const cell = cy * level.w + cx, { cells } = this.flowCache, hit = cells.get(cell);
+    if (!this.flowCaches) this.flowCaches = new Map();
+    if (!this.flowCaches.has(level)) this.flowCaches.set(level, new Map());
+    const cell = cy * level.w + cx, cells = this.flowCaches.get(level), hit = cells.get(cell);
     if (hit && this.time - hit.t < 1) return hit.flow;
     if (cells.size > 24) cells.clear();
     const flow = this.fillFlow(hit?.flow || new Int16Array(level.w * level.h), cell);
@@ -627,14 +729,17 @@ export class World {
       const stop = heightClear(l, x, y, dx, dy, base + EYE, slope, wallDist);
       if (stop < wallDist) { wallDist = stop; ledge = { dist: stop, ledge: true, cellX: -1, cellY: -1 }; }
     }
-    let best = null, bestT = wallDist;
-    for (const t of this.things) {
+    let best = null, bestT = wallDist, bestSt = null;
+    // Open storeys (ADR 0024): things on the storeys above and below can be hit through a shaft,
+    // past this storey's walls, if the shot crosses between the storeys in the shaft.
+    const pools = [[this.things, null], ...this.neighbours().map((st) => [st.things, st])];
+    for (const [things, st] of pools) for (const t of things) {
       const target = (t instanceof Enemy && t.alive) || (t instanceof Prop && t.shootable);
       if (!target) continue;
       const rx = t.x - x, ry = t.y - y;
       const along = rx * dx + ry * dy;
-      if (along <= 0 || along >= bestT) continue;
-      const s = t.sprite(this);
+      if (along <= 0 || along >= (st ? (best ? bestT : Infinity) : bestT)) continue;
+      const s = st ? this.withStorey(st, () => t.sprite(this)) : t.sprite(this);
       const tex = s?.tex;
       if (!tex) continue;
       const scale = s.scale || 1;
@@ -649,16 +754,19 @@ export class World {
         if (sp) span = span ? [Math.min(span[0], sp[0]), Math.max(span[1], sp[1])] : sp;
       }
       if (!span) continue;
-      const z0 = (s.z || 0) + (l.hasHeights ? l.floorZ(t.x, t.y) : 0);
+      const lift = st ? st.level.z - l.z : 0; // the other storey's heights in this storey's terms
+      const z0 = (s.z || 0) + (l.hasHeights ? (st ? st.level : l).floorZ(t.x, t.y) : 0) + lift;
       const topZ = z0 + hWorld - (span[0] / tex.h) * hWorld;
       const botZ = z0 + hWorld - ((span[1] + 1) / tex.h) * hWorld;
       const h = base + EYE + slope * along;
       const tol = assist * along + 0.04;
       if (h > topZ + tol || h < botZ - tol) continue;
+      if (st && !this.crossSight(l, x, y, base + EYE, st.level, x + dx * along, y + dy * along, Math.max(botZ, Math.min(topZ, h)) - lift)) continue;
       best = t;
       bestT = along;
+      bestSt = st;
     }
-    return { thing: best, dist: bestT, wallHit: !best ? ledge || wall : null, x: x + dx * bestT, y: y + dy * bestT };
+    return { thing: best, storey: bestSt, dist: bestT, wallHit: !best ? ledge || wall : null, x: x + dx * bestT, y: y + dy * bestT };
   }
 
   /** Vertical aim of the crosshair, from how far the player is looking up or down. */
@@ -671,7 +779,18 @@ export class World {
     for (let i = 0; i < d.pellets; i++) {
       const ang = p.angle + (this.rand() - 0.5) * 2 * d.spread;
       const shot = this.traceShot(p.x, p.y, ang, { slope: this.aimSlope() });
-      if (shot.thing) {
+      if (shot.thing && shot.storey) {
+        // On the storey above or below: hit there, and it comes for the player by the stairs.
+        const t = shot.thing, lift = shot.storey.level.z - this.level.z;
+        const z = Math.max(0.1, Math.min(0.9, EYE + (p.viewZ || 0) + this.aimSlope() * shot.dist - lift - shot.storey.level.floorZ(shot.x, shot.y)));
+        this.withStorey(shot.storey, () => {
+          t.damage(rollDamage(d.damage, this.rand), this);
+          if (t instanceof Enemy) {
+            if (t.alive) { if (!t.awake) t.wake(this); t.hunting = true; }
+            this.spawnEffect('fx_blood', shot.x, shot.y, { z });
+          }
+        });
+      } else if (shot.thing) {
         shot.thing.damage(rollDamage(d.damage, this.rand), this);
         // Heights: the hit's height over the floor where it lands (0 everywhere on a flat level).
         const lift = this.level.hasHeights ? (p.viewZ || 0) - this.level.floorZ(shot.x, shot.y) : 0;

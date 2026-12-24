@@ -122,7 +122,7 @@ A level can have more than one storey: an upstairs, a basement, a roof ([ADR 002
   - `"kind": "elevator"`: the screen darkens as the doors close, the car rides for a moment in the dark with a hum, then dings, and the first plain door within two cells in front of the arrival marker opens. Nobody follows you into a lift. You can't move during the ride.
   - `"kind": "ladder"`, with `"dir": "up"` or `"down"` for which way that end climbs: the view tips up (or down) the rungs and bobs, the weapon lowered, for 0.7 s before you arrive. Enemies follow as on stairs, except dogs, crawlers, bloaters and brutes, which can't climb.
   - Put the matching wall on the cell the marker backs onto: `tex_z0_stairwell` (a doorway onto stairs), `tex_z0_lift` (steel lift doors) or `tex_z0_ladder` (a rung ladder). A lift is usually a one-cell alcove ending in `tex_z0_lift`.
-- **Only the storey you're on runs.** Enemies on other storeys wait. Awake enemies chasing you within about 7 cells of a stairwell follow you through it a moment later.
+- **Only the storey you're on runs** (and, with [open storeys](#open-storeys), the ones above and below it). Enemies on other storeys wait. Awake enemies chasing you within about 7 cells of a stairwell follow you through it a moment later.
 - **Triggers act on their own storey**, even when another storey fires them (a lever downstairs can open a door upstairs with a `trigger` action). Trigger ids, `requires.fired` and enemy `onDeath` / `onHalf` work across storeys. `open`, `spawn` and the other actions refer to doors and markers on the trigger's own storey.
 - **One player start**, on any storey. Kill and secret totals count every storey, and the level checks follow stairwells and open stairs: a storey neither reaches is an error.
 
@@ -134,7 +134,8 @@ Give storeys a `z`, their floor's height in wall heights over the main storey (1
 - **Stairs**: build them with [Heights](#heights) on the lower storey, inside the shaft, rising in quarter steps (0.25, 0.5, 0.75); the top step meets a landing on the upper storey. In a shaft each storey takes the other's height, so the stairs are solid from both. Past halfway up (a floor of 0.5) you are on the upper storey; below it, the lower. There's no fade: the two look the same there. Enemies chasing close behind follow, as through a stairwell.
 - Falling into a shaft from upstairs drops you to the storey below, like any ledge.
 - **The checks** catch a cell with no floor upstairs over a wall or ceiling below (a hole into nothing) and a shaft with no floor at the bottom, and warn about a ceiling left open under an upstairs floor (it shows the sky).
-- Things on the storey above or below are drawn where you can see them through a shaft. That storey waits while you're away, so they stand still until you arrive. Not yet: shooting or being shot between storeys, and a see-through wall seen into another storey shows dark gaps.
+- **The storeys above and below run too.** Their things are drawn where you see them through a shaft, and they move, fight and die while you watch; to them you aren't there, unless they see you through the shaft or you shoot them from it. Then they come for you by the stairs. Hitscan shots cross between storeys through a shaft; rockets, thrown things and enemy shots don't yet. Enemies left behind chasing you come by the stairs too.
+- Not yet: a see-through wall seen into another storey shows dark gaps.
 
 St. Agnes Hospital has a morgue in its basement. A door off the east corridor opens onto a stairwell you can see down, its stairs going down to the morgue door. A service lift in an alcove beside it comes up from the far end of the morgue, so you don't have to walk back through it.
 

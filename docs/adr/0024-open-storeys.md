@@ -18,11 +18,12 @@ Storeys ([ADR 0022](0022-storeys-joined-by-stairwells.md)) give a level an upsta
 
 - Levels can have stairwells you look down, stairs you climb from one storey into the next, and holes and balconies. St. Agnes's morgue stairs are now real stairs down a stairwell off the east corridor.
 - No cost where nothing is joined: levels without `z` are unchanged, and the Underline benches the same as before.
-- Only the storey you're on runs. Things on the storeys above and below are drawn where they show through a shaft (each pixel a walk into another storey fills remembers that storey and how far its wall is), but they wait, still, until you arrive, and shots don't cross between storeys. A see-through wall seen into another storey shows dark gaps.
+- The storeys above and below the player's run as well (`runNeighbour`). Their things are drawn where they show through a shaft (each pixel a walk into another storey fills remembers that storey and how far its wall is). To them the player is a dead stand-in far away, so they ignore you, unless they see you through the shaft (`crossSight`: the line must cross between storeys in a shaft and be clear on both sides), you shoot them from it (hitscan crosses storeys the same way), or they were left behind chasing you. Then they hunt you: they make for the stairs toward your storey and cross on them as the player does. Rockets, thrown things and enemy shots don't cross between storeys yet, and a see-through wall seen into another storey shows dark gaps.
+- A tick costs a little more where storeys are joined: St. Agnes runs both its storeys in about 0.2 ms.
 - Three new level checks: a hole upstairs over a wall or ceiling below, a shaft with no floor at the bottom (errors), and a ceiling left open under an upstairs floor (a warning).
 
 ## Alternatives considered
 
 - **A sector engine:** true rooms over rooms everywhere, but months of work and a new editor.
 - **Storeys as one grid with very tall heights:** no rooms over rooms.
-- **Leaving the other storey's things out:** cheaper, but a stairwell you look down would be empty until you went down it.
+- **Leaving the other storey's things out, or frozen:** cheaper, but a stairwell you look down would be empty, or full of statues you couldn't shoot.
