@@ -391,6 +391,7 @@ export class Renderer {
           if (sp.flip) u = tw - 1 - u;
           for (let y = ys, k = ys * VW + x; y < ye; y++, k += VW) {
             if (this.pxOwner[k] !== og.gi || this.pxLimit[k] < depth) continue;
+            if (maskN[x] && this.masked(x, y, depth)) continue; // behind a fence on its storey
             const i = rowV[y] + u;
             const c = data[i];
             if ((c >>> 24) < 128) continue;
@@ -409,7 +410,8 @@ export class Renderer {
         }
         let u = Math.min(tw - 1, Math.floor(((x - x0) / sw) * tw));
         if (sp.flip) u = tw - 1 - u; // a view drawn for one side, mirrored for the other
-        const behind = maskN[x] && masks[x * MAX_LAYERS].d < depth; // behind a fence in this column
+        let behind = false; // behind a fence in this column
+        for (let n = 0; n < maskN[x] && !behind; n++) behind = masks[x * MAX_LAYERS + n].d < depth;
         for (let y = cy0, k = cy0 * VW + x; y < cy1; y++, k += VW) {
           const i = rowV[y] + u;
           const c = data[i];
@@ -485,8 +487,9 @@ export class Renderer {
     this.maskN.fill(0);
     buf.fill(0xff0b0a0c);
     // See-through walls (a chain-link fence): the ray goes on through them, and each is kept as
-    // a mask drawn over what's behind it once the flats are in, as on a flat level. (Only in the
-    // storey the eye is in; seen into another storey, a fence's gaps stay dark.)
+    // a mask drawn over what's behind it once the flats are in, as on a flat level, in whichever
+    // storey the walk is.
+    if (!this.throughD) this.throughD = [];
     const clear = new Set(this.wallIds.filter((id) => assets.frame(id).hasAlpha));
     const through = clear.size ? (this.throughH || (this.throughH = { layers: [], max: MAX_LAYERS, see: null })) : null;
     if (through) through.see = (id) => clear.has(id);
@@ -585,14 +588,16 @@ export class Renderer {
       const deltaX = rdx === 0 ? 1e30 : Math.abs(1 / rdx), deltaY = rdy === 0 ? 1e30 : Math.abs(1 / rdy);
       const stepX = rdx < 0 ? -1 : 1, stepY = rdy < 0 ? -1 : 1;
       let hit;
+      // Each walk keeps its own list of see-through walls it passed (one per depth).
+      const thr = through ? (this.throughD[depth] || (this.throughD[depth] = { layers: [], max: MAX_LAYERS, see: through.see })) : null;
+      if (thr) { thr.layers.length = 0; thr.see = through.see; }
       if (depth === 0) {
-        if (through) through.layers.length = 0;
-        hit = castRay(level, px, py, rdx, rdy, reach, through);
+        hit = castRay(level, px, py, rdx, rdy, reach, thr);
       } else {
         // From where the ray enters this cell, kept inside it.
         const sx = Math.min(mapX + 0.9999, Math.max(mapX + 1e-4, px + rdx * dEnter));
         const sy = Math.min(mapY + 0.9999, Math.max(mapY + 1e-4, py + rdy * dEnter));
-        hit = castRay(level, sx, sy, rdx, rdy, reach, null);
+        hit = castRay(level, sx, sy, rdx, rdy, reach, thr);
         if (hit) hit = { ...hit, dist: hit.dist + dEnter };
       }
       let layer = 0;
@@ -639,7 +644,7 @@ export class Renderer {
         if (level.walls[ni] !== null) {
           // A see-through wall the ray went through: a mask over this cell's front, then on
           // across the cell as if it were open (its floor and ceiling show through the gaps).
-          const lh = depth === 0 && through && layer < through.layers.length ? through.layers[layer] : null;
+          const lh = thr && layer < thr.layers.length ? thr.layers[layer] : null;
           if (!lh || lh.cellX !== mapX || lh.cellY !== mapY) break; // the wall itself is drawn below
           layer++;
           const lineH = PJ / dEnter;
@@ -794,9 +799,14 @@ export class Renderer {
     // ---------------------------------------------------------------- see-through walls
     // Over the walls and flats behind them, farthest first, as on a flat level.
     if (anyMask) {
+      const order = this.maskOrder || (this.maskOrder = []);
       for (let x = 0; x < VW; x++) {
-        for (let n = maskN[x] - 1; n >= 0; n--) {
-          const m = masks[x * MAX_LAYERS + n], t = m.t, data = t.data, bright = t.bright, tw = t.w, th = t.h;
+        // Farthest first: a column can hold fences from more than one storey (ADR 0024).
+        order.length = 0;
+        for (let n = 0; n < maskN[x]; n++) order.push(masks[x * MAX_LAYERS + n]);
+        if (order.length > 1) order.sort((a, b) => b.d - a.d);
+        for (const m of order) {
+          const t = m.t, data = t.data, bright = t.bright, tw = t.w, th = t.h;
           for (let y = m.y0, k = m.y0 * VW + x; y < m.y1; y++, k += VW) {
             const i = Math.min(th - 1, Math.floor((y - m.top) * m.vStep)) * tw + m.tx;
             const c = data[i];
@@ -838,8 +848,7 @@ export class Renderer {
   masked(x, y, depth) {
     for (let n = 0; n < this.maskN[x]; n++) {
       const m = this.masks[x * MAX_LAYERS + n];
-      if (m.d >= depth) return false;
-      if (y < m.y0 || y >= m.y1) continue;
+      if (m.d >= depth || y < m.y0 || y >= m.y1) continue; // fences from two storeys can be out of order
       const t = m.t;
       const i = Math.min(t.h - 1, Math.floor((y - m.top) * m.vStep)) * t.w + m.tx;
       if ((t.data[i] >>> 24) >= 128) return true;

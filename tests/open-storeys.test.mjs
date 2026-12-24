@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { joinStoreys, Level } from '../src/engine/level.js';
 import { Renderer } from '../src/engine/renderer.js';
+import { Texture } from '../src/engine/texture.js';
 import { Enemy } from '../src/game/entities.js';
 import { World } from '../src/game/world.js';
 import { validateLevel } from '../src/engine/validate.js';
@@ -98,7 +99,7 @@ test('looking up the stairwell shows upstairs, and looking down it shows the sta
   };
   const dark = (px, y0, y1, r) => {
     let n = 0, all = 0;
-    for (let y = y0; y < y1; y++) for (let x = 0; x < r.vw; x++) { all++; if ((px[y * r.vw + x] & 0xffffff) === 0x0c0a0b) n++; }
+    for (let y = y0; y < y1; y++) for (let x = 0; x < r.vw; x++) { all++; if ((px[y * r.vw + x] & 0xffffff) === 0x0b0a0c) n++; }
     return n / all;
   };
   // From the foot of the stairs, looking up at them: with the storeys joined, upstairs' walls
@@ -191,4 +192,38 @@ test('the player can shoot down the stairwell at what they see on the storey bel
   solid.rand = () => 0.5;
   solid.playerHitscan({ pellets: 1, spread: 0, damage: [10, 10] });
   assert.equal(e2.hp, hp, 'unjoined storeys: no shot between them');
+});
+
+test('a raider downstairs that sees the player up the stairwell shoots up it', () => {
+  const w = new World(placeholderAssets(), house({ ground: [{ type: 'enm_raider_gun', x: 5.5, y: 2.5, angle: 0 }] }));
+  const e = w.things.find((t) => t instanceof Enemy);
+  w.enterStorey(w.storeys.find((s) => s.id === 'upstairs'));
+  Object.assign(w.player, { x: 11.5, y: 2.5, angle: Math.PI, z: 0, viewZ: 0 });
+  w.rand = () => 0.99; // every shot that's taken lands
+  const hp = w.player.health;
+  for (let i = 0; i < 60 * 4 && w.player.health === hp; i++) w.update(1 / 60, NO_INPUT);
+  assert.ok(w.player.health < hp, `shot from below (${hp} to ${w.player.health}); the raider is at ${e.x.toFixed(1)}, ${e.y.toFixed(1)}`);
+});
+
+test('a fence on the storey below shows what is behind it through its gaps', () => {
+  const json = house();
+  json.walls.rows = json.walls.rows.map((r, y) => (y >= 1 && y <= 3 ? r.replace(/^(.{3})./, '$1F') : r));
+  json.walls.legend.F = 'tex_z2_fence';
+  const a = placeholderAssets();
+  const t = new Texture(64, 64);
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) t.data[y * 64 + x] = (x >> 3) % 2 ? 0xff0000ff : 0;
+  a.textures.set(a.job('tex_z2_fence').files[0], t.finalize());
+  const w = new World(a, json);
+  w.enterStorey(w.storeys.find((s) => s.id === 'upstairs'));
+  Object.assign(w.player, { x: 11.5, y: 2.5, angle: Math.PI, pitch: -30, z: 0, viewZ: 0 });
+  const r = new Renderer(1);
+  r.render(w);
+  let bars = 0, holes = 0;
+  for (let y = 0; y < r.vh; y++) {
+    const row = r.view.subarray(y * r.vw, (y + 1) * r.vw);
+    if (!row.some((c) => c === 0xff0000ff || (c & 0xff) > 3 * ((c >>> 8) & 0xff) && (c & 0xff) > 60)) continue;
+    for (const c of row) { if ((c & 0xff) > 3 * ((c >>> 8) & 0xff) && (c & 0xff) > 60) bars++; if ((c & 0xffffff) === 0x0b0a0c) holes++; }
+  }
+  assert.ok(bars > 0, 'the fence is seen down the stairwell');
+  assert.equal(holes, 0, 'with no dark holes between its bars');
 });

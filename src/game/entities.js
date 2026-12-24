@@ -639,7 +639,9 @@ export class Projectile extends Thing {
 
   sprite(world) {
     const t = this.anim.tex(world.assets);
-    return { x: this.x, y: this.y, z: Math.max(0, 0.4 - (t.h / 64) / 2), tex: t, fullbright: true };
+    // It flies level from the floor it was fired from (heights): the floor under it may be lower.
+    const l = world.level, fz = l.hasHeights ? l.floorZ(this.x, this.y) : 0, base = this.baseZ ?? fz;
+    return { x: this.x, y: this.y, z: Math.max(0, 0.4 - (t.h / 64) / 2) + base - fz, tex: t, fullbright: true };
   }
 }
 

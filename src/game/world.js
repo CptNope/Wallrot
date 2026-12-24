@@ -171,6 +171,17 @@ export class World {
           t.hunting = true;
         }
       }
+      // Hunters with a gun shoot across the shaft at a player they can see and reach.
+      for (const t of this.things) {
+        if (!(t instanceof Enemy) || !t.alive || !t.awake || !t.hunting || t.mode !== 'chase' || t.cooldown > 0) continue;
+        const atk = [t.def.attack, t.def.alt].find((a) => a && a.type === 'hitscan');
+        if (!atk || real.dead || Math.hypot(t.x - real.x, t.y - real.y) > atk.range) continue;
+        if (!this.crossSight(st.level, t.x, t.y, 0.6, here, real.x, real.y, (real.viewZ || 0) + EYE)) continue;
+        t.mode = 'attack'; t.current = atk; t.attackDone = false; t.crossShot = { player: real, level: here };
+        t.cooldown = atk.cooldown * t.cooldownMul * (0.8 + Math.random() * 0.4);
+        t.angle = Math.atan2(real.y - t.y, real.x - t.x);
+        t.play(atk.state, 10, false);
+      }
       this.player = this.absent;
       this.lure = lure;
       try {
@@ -890,6 +901,18 @@ export class World {
   // ---------------------------------------------------------------- enemy actions
   /** An enemy's attack lands on what it is after: the player or another faction's enemy. */
   enemyAttack(e, atk) {
+    if (e.crossShot) {
+      // A shot across a shaft at the player on the storey above or below (runNeighbour).
+      const { player: p, level } = e.crossShot;
+      e.crossShot = null;
+      this.sfx('raider_shot', e.x, e.y);
+      const dist = Math.hypot(p.x - e.x, p.y - e.y);
+      for (let i = 0; i < (atk.pellets || 1); i++) {
+        const miss = (dist / atk.range) * 0.5 + atk.spread;
+        if (!p.dead && this.crossSight(this.level, e.x, e.y, 0.6, level, p.x, p.y, (p.viewZ || 0) + EYE) && this.rand() > miss) p.damage(rollDamage(atk.damage, this.rand), this, e);
+      }
+      return;
+    }
     const p = this.player;
     const v = e.victim(this);
     const hit = (amount) => (v === p ? p.damage(amount, this, e) : v.damage(amount, this, { source: e }));
