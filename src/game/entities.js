@@ -382,8 +382,11 @@ export class Enemy extends Thing {
     if (k === 0) return null;
     const state = `${st}_a${Math.abs(k) + 1}`;
     if (!assets.states(id).includes(state)) return null;
+    // Only a whole angle: with one of its frames missing it would flicker to the front view.
+    const n = assets.frameCount(id, state);
+    for (let f = 0; f < n; f++) if (assets.frame(id, state, f).placeholder) return null;
     const tex = assets.frame(id, state, this.anim.frameIndex(assets));
-    return tex.placeholder ? null : { tex, flip: k < 0 };
+    return { tex, flip: k < 0 };
   }
 }
 

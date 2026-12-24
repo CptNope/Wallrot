@@ -5,8 +5,11 @@ angles (a2 front-right quarter, a3 right side, a4 back-right quarter, a5 back) b
 Qwen-Image-Edit-2511 with the multiple-angles LoRA. Those 1024 x 1024 redraws are kept as they
 came out in art-source/<id>_angles/qwen/<state>_a<k>_f<n>.png. This script:
 
-  1. cuts the figure out: the light grey background, and the fake grey checkerboard some views
-     come out on, flood-filled from the border (the figure's dark outline stops the fill);
+  1. checks the background first: a redraw that came out on a checkerboard, a painted scene or
+     rubble instead of flat light grey is discarded, its frame left out (and any earlier copy of
+     it removed), and listed in art-source/angles/redo.json to redraw; then it cuts the figure out
+     of the flat grey, flood-filled from the border (the figure's dark outline stops the fill),
+     keeping only the figure and pieces inside its outline box (a held bottle, a loose strap);
   2. mirrors it if needed so every view faces the same way, its front toward the right side of
      the canvas: Qwen turns some side and back-quarter frames one way and some the other, so for
      a3 and a4 the arm reaching furthest from the feet says which way it faces. "flip" in
@@ -65,13 +68,30 @@ def cutout(img):
     holes = [i for i in range(1, n) if stats[i, cv2.CC_STAT_AREA] >= 150]
     bg |= np.isin(lab2, holes)
     fig = ~bg
-    # keep the largest blob (the figure) and anything touching it; drop specks
+    # keep the largest blob (the figure) and sizeable pieces lying inside its box (a bottle held
+    # out, a strap); anything mostly outside it is debris or scenery, and specks go
     n, lab, stats, _ = cv2.connectedComponentsWithStats(fig.astype(np.uint8), connectivity=8)
     if n > 1:
         big = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
-        keep = [i for i in range(1, n) if i == big or stats[i, cv2.CC_STAT_AREA] > 0.02 * stats[big, cv2.CC_STAT_AREA]]
+        bx, by, bw, bh = stats[big, :4]
+        m = 0.03 * img.shape[0]
+        X0, Y0, X1, Y1 = bx - m, by - m, bx + bw + m, by + bh + m
+        def inside(i):
+            x, y, w, h = stats[i, :4]
+            ix = max(0, min(x + w, X1) - max(x, X0)) * max(0, min(y + h, Y1) - max(y, Y0))
+            return ix >= 0.8 * w * h
+        keep = [i for i in range(1, n) if i == big or (stats[i, cv2.CC_STAT_AREA] > 0.02 * stats[big, cv2.CC_STAT_AREA] and inside(i))]
         fig = np.isin(lab, keep)
     return fig
+
+
+BUSY = 0.01  # share of background pixels allowed off its flat grey; clean redraws ~0.3%, bad ones 2-65%
+
+
+def busy_background(img, fig):
+    """Share of the background that isn't the flat grey it should be (checkerboard, scenery, rubble)."""
+    bg = img[~fig].astype(np.int16)
+    return float((np.abs(bg - np.median(bg, 0)).max(1) > 18).mean())
 
 
 def lock(rgb, allowed, glow_ok):
@@ -129,6 +149,7 @@ def main():
     hdmap = json.loads(hdmap_path.read_text())
     manifest = json.loads((R / 'assets/manifest.json').read_text())
     from PIL import Image
+    redo = {}
     for eid, c in cfg['enemies'].items():
         if only and eid not in only:
             continue
@@ -158,6 +179,16 @@ def main():
                 qwen = np.asarray(Image.open(src / f'qwen/{state}_f{i}.png').convert('RGB'))
                 fig = cutout(qwen)
                 name = f'{state}_f{i}'
+                file = f'assets/sprites/enemies/{aid}_{state}_f{i}.png'
+                b = busy_background(qwen, fig)
+                if b > BUSY:
+                    # Not a clean redraw: leave the frame out rather than ship scenery or checkerboard.
+                    print(f'{aid} {name}: discarded, {b:.0%} of its background is not plain grey; redraw it')
+                    redo.setdefault(aid, []).append(name)
+                    (R / file).unlink(missing_ok=True)
+                    (src / f'{name}-cut.png').unlink(missing_ok=True)
+                    hdmap.pop(file, None)
+                    continue
                 flip = name in c.get('flip', []) or (k in '34' and name not in c.get('keep', []) and faces_left(fig))
                 if flip:
                     qwen, fig = qwen[:, ::-1], fig[:, ::-1]
@@ -195,7 +226,6 @@ def main():
                 out = np.zeros((H, W, 4), np.uint8)
                 out[full_a, :3] = PAL[full_i[full_a]]
                 out[full_a, 3] = 255
-                file = f'assets/sprites/enemies/{aid}_{state}_f{i}.png'
                 Image.fromarray(out).save(R / file)
                 fys, fxs = np.nonzero(full_a)
                 bx0, by0, bx1, by1 = fxs.min(), fys.min(), fxs.max() + 1, fys.max() + 1
@@ -206,6 +236,15 @@ def main():
                                'glowPalette': [i for i in allowed if i in GLOW]}
                 print(file, f'scale {s:.4f}', 'mirrored' if flip else '', f'(clipped {lost} px)' if lost else '')
     hdmap_path.write_text(json.dumps(dict(sorted(hdmap.items())), indent=1) + '\n')
+    redo_path = R / 'art-source/angles/redo.json'
+    old = json.loads(redo_path.read_text()) if redo_path.exists() else {}
+    for eid in cfg['enemies']:
+        if not only or eid in only:
+            old.pop(f'{eid}_angles', None)
+    old.update(redo)
+    redo_path.write_text(json.dumps(old, indent=1, sort_keys=True) + '\n')
+    if redo:
+        print(f'{sum(map(len, redo.values()))} frames to redraw (art-source/angles/redo.json)')
 
 
 if __name__ == '__main__':

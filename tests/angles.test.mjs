@@ -75,3 +75,18 @@ test('a walking enemy turns to face where it goes', async () => {
   assert.ok(Math.cos(z.angle) < -0.9, `faces west toward the player (angle ${z.angle.toFixed(2)})`);
   assert.deepEqual(shown(z.sprite(w)), [1, false], 'so the player sees its front');
 });
+
+test('an angle with a frame missing is not used at all, so the walk does not flicker', async () => {
+  const s = new AssetStore({
+    manifest,
+    loadImage: async (f) => (/angles_walk_a3_f2/.test(f) ? null : new Texture(4, 4, new Uint32Array(16).fill(0xff000000 | (angleOf(f) || 1))).finalize()),
+  });
+  await s.load(['enm_shambler', 'enm_shambler_angles']);
+  const w = new World(s, room({ type: 'enm_shambler', x: 6.5, y: 2.5, angle: 0 }));
+  const z = w.things.find((t) => t instanceof Enemy);
+  w.player.x = 6.5; w.player.y = 3.5; // its right side: a3
+  z.anim.set(z.type, 'walk', 8, true);
+  assert.equal(z.angled(w), null, 'walk a3 has a hole: front view throughout');
+  w.player.x = 8.5; // front-right quarter: a2 is whole
+  assert.equal(z.angled(w).tex.data[0] & 0xff, 2);
+});
