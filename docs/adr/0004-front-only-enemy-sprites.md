@@ -24,7 +24,7 @@ Enemies that patrol and fight each other (raiders against the rot) are now often
 - Angles live in a second asset, `<enemy>_angles`, with states `idle_a2` … `walk_a5` (files `enm_shambler_angles_walk_a3_f2.png`), like props' `_views`. The front frames keep their `_a1` names; nothing is renamed.
 - Each frame is redrawn from the front frame with the same state and number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, so the walk's leg pose carries over and one seed keeps the look across frames. The redraws are cut out, mirrored to face one way, scaled to the front frame's figure height, stood on its feet and palette-locked by `art-source/angles/process_angles.py`, and the high-res set is cut from them like any raw.
 - The game picks the angle as for props ([ENGINE.md](../ENGINE.md#enemy-angles)): an enemy faces the way it walks, and the player sees a2–a5 (mirrored on its left) when off its front. An enemy without the asset draws its front frames from every side, as before.
-- The Shambler's 24 angle frames bring the asset count to 767. Its recolours (hi-vis, scrubs) and the rest of the cast can follow the same route.
+- The Shambler's 24 angle frames brought the asset count to 767. On Dec 24 its hi-vis and scrubs recolours and both raiders followed (each recolour redrawn from its own front frames, since a recolour swaps colours by region, not by palette index), making 863. Every prompt now asks for a plain grey background, and a redraw that comes out on a checkerboard or scenery is discarded and redrawn (`art-source/angles/README.md`). The Runner, Spitter and the rest of the cast can follow the same route.
 
 ## Alternatives considered
 
