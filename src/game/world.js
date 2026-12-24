@@ -1,7 +1,7 @@
 // World: one running level. Owns the level, the player, every thing in it,
 // the trigger runner and the rules that connect them (damage, pickups, use).
 
-import { EYE, HEADROOM, PROJ, STEP_UP, USE_RANGE } from '../config.js';
+import { EYE, HEADROOM, MAX_DROP, PROJ, STEP_UP, USE_RANGE } from '../config.js';
 import { Level, joinStoreys, storeysOf } from '../engine/level.js';
 import { castRay, heightClear, lineOfSight } from '../engine/raycast.js';
 import { Decals, faceOf } from '../engine/decals.js';
@@ -166,7 +166,7 @@ export class World {
         if (!(t instanceof Enemy) || !t.alive || t.def.static || t.ambush && !t.awake) continue;
         if ((t.crossLook = (t.crossLook || 0) - dt) > 0) continue;
         t.crossLook = 0.5;
-        if (Math.hypot(t.x - real.x, t.y - real.y) < 16 && !real.dead && this.crossSight(st.level, t.x, t.y, 0.6, here, real.x, real.y, (real.viewZ || 0) + EYE)) {
+        if (Math.hypot(t.x - real.x, t.y - real.y) < 20 && !real.dead && this.crossSight(st.level, t.x, t.y, 0.6, here, real.x, real.y, (real.viewZ || 0) + EYE)) {
           if (!t.awake) t.wake(this);
           t.hunting = true;
         }
@@ -203,8 +203,9 @@ export class World {
     let best = null, bestD = Infinity;
     for (let c = 0; c < shaft.length; c++) {
       if (!shaft[c]) continue;
+      // A step past halfway: stairs, not the floor at the bottom of a drop.
       const z = from.heights[c];
-      if (from.up === to ? z < 0.5 : z >= -0.5) continue;
+      if (from.up === to ? z < 0.5 : z >= -0.5 || z <= -1 + 1e-6) continue;
       const x = (c % from.w) + 0.5, y = Math.floor(c / from.w) + 0.5, d = Math.hypot(x - p.x, y - p.y);
       if (d < bestD) { bestD = d; best = { x, y }; }
     }
@@ -512,6 +513,7 @@ export class World {
           // A ledge too high to step up, or a gap too low to fit under, is a wall.
           const i = Math.floor(cy) * l.w + Math.floor(cx);
           if (l.heights[i] - here > STEP_UP || l.ceilz[i] - Math.max(l.heights[i], here) < HEADROOM) return false;
+          if (body instanceof Enemy && here - l.heights[i] > MAX_DROP) return false; // won't jump off a catwalk
         }
         if (l.blocks(Math.floor(cx), Math.floor(cy))) {
           // Enemies open plain doors they walk into.
@@ -562,7 +564,7 @@ export class World {
     // With heights, a step is one way: from the lower cell up only if it's low enough to climb.
     // The field runs from the player outwards, so the walker goes from ni back to i.
     const H = level.hasHeights ? level.heights : null, C = level.ceilz;
-    const climb = (i, ni) => !H || (H[i] - H[ni] <= STEP_UP && C[ni] - H[ni] >= HEADROOM && C[i] - Math.max(H[i], H[ni]) >= HEADROOM);
+    const climb = (i, ni) => !H || (H[i] - H[ni] <= STEP_UP && H[ni] - H[i] <= MAX_DROP && C[ni] - H[ni] >= HEADROOM && C[i] - Math.max(H[i], H[ni]) >= HEADROOM);
     const queue = [start];
     flow[start] = 0;
     for (let qi = 0; qi < queue.length; qi++) {
@@ -588,7 +590,7 @@ export class World {
     for (let k = 1; k <= n; k++) {
       const x = x0 + ((x1 - x0) * k) / n, y = y0 + ((y1 - y0) * k) / n;
       const nz = l.floorZ(x, y);
-      if (nz - z > STEP_UP || l.ceilZ(x, y) - Math.max(z, nz) < HEADROOM) return false;
+      if (nz - z > STEP_UP || z - nz > MAX_DROP || l.ceilZ(x, y) - Math.max(z, nz) < HEADROOM) return false;
       z = nz;
     }
     return true;
@@ -603,7 +605,9 @@ export class World {
     let best = null, bestD = here;
     for (const [nx, ny] of [[cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]]) {
       if (!level.inside(nx, ny)) continue;
-      const d = flow[ny * level.w + nx];
+      const ni = ny * level.w + nx, d = flow[ni];
+      // Only a step it can take: a lower neighbour on the field may be a drop too far (a catwalk's edge).
+      if (level.hasHeights) { const dz = level.heights[ni] - level.heights[cy * level.w + cx]; if (dz > STEP_UP || -dz > MAX_DROP) continue; }
       if (d >= 0 && d < bestD) { bestD = d; best = { x: nx + 0.5, y: ny + 0.5 }; }
     }
     return best;

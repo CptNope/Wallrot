@@ -16,7 +16,8 @@ Storeys ([ADR 0022](0022-storeys-joined-by-stairwells.md)) give a level an upsta
 
 ## Consequences
 
-- Levels can have stairwells you look down, stairs you climb from one storey into the next, and holes and balconies. St. Agnes's morgue stairs are now real stairs down a stairwell off the east corridor.
+- Levels can have stairwells you look down, stairs you climb from one storey into the next, and holes and balconies. St. Agnes's morgue stairs are now real stairs down a stairwell off the east corridor, and the Foundry's boiler house has a catwalk round its walls.
+- Enemies won't step down more than 0.8 of a wall (`MAX_DROP`), so they take stairs rather than jumping off a catwalk; their path field and steps both respect it.
 - No cost where nothing is joined: levels without `z` are unchanged, and the Underline benches the same as before.
 - The storeys above and below the player's run as well (`runNeighbour`). Their things are drawn where they show through a shaft (each pixel a walk into another storey fills remembers that storey and how far its wall is). To them the player is a dead stand-in far away, so they ignore you, unless they see you through the shaft (`crossSight`: the line must cross between storeys in a shaft and be clear on both sides), you shoot them from it (hitscan crosses storeys the same way), or they were left behind chasing you. Then they hunt you: they make for the stairs toward your storey and cross on them as the player does, and hunters with a hitscan gun shoot across the shaft when they can see you. Projectiles fly level from the floor they were fired from, so they never leave their storey. Each walk into another storey keeps its own see-through walls, drawn farthest first with the rest.
 - A tick costs a little more where storeys are joined: St. Agnes runs both its storeys in about 0.2 ms.

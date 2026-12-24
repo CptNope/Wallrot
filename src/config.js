@@ -24,6 +24,7 @@ export const PLAYER_RADIUS = 0.25;
 export const USE_RANGE = 1.2;
 // Heights (ADR 0023): the most a body climbs without a stair, and the least room it fits under.
 export const STEP_UP = 0.3;
+export const MAX_DROP = 0.8; // enemies won't step down further: off a storey-high catwalk, they take the stairs
 export const HEADROOM = 0.75;
 export const MAX_PITCH = 60; // how far the view can look up or down, in screen pixels (Build-engine style y-shearing)
 

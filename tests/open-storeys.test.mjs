@@ -6,7 +6,7 @@ import { Texture } from '../src/engine/texture.js';
 import { Enemy } from '../src/game/entities.js';
 import { World } from '../src/game/world.js';
 import { validateLevel } from '../src/engine/validate.js';
-import { manifest, miniLevel, NO_INPUT, placeholderAssets } from './helpers.mjs';
+import { manifest, miniLevel, NO_INPUT, placeholderAssets, readJson, seeded } from './helpers.mjs';
 
 // A ground floor whose three steps (x 8 to 10) rise east under an open ceiling, and an upstairs
 // whose floor is open over the stairwell (x 7 to 10) with a landing at the top (x 11).
@@ -226,4 +226,23 @@ test('a fence on the storey below shows what is behind it through its gaps', () 
   }
   assert.ok(bars > 0, 'the fence is seen down the stairwell');
   assert.equal(holes, 0, 'with no dark holes between its bars');
+});
+
+test("the Foundry's catwalk raider shoots down into the boiler house, then takes the stairs, never the drop", () => {
+  const json = readJson('levels/z5_foundry.json');
+  const w = new World(placeholderAssets(), json);
+  w.things = w.things.filter((t) => !(t instanceof Enemy));
+  w.player.health = 1000;
+  w.rand = seeded(3);
+  Object.assign(w.player, { x: 52.5, y: 22.5, angle: 0, z: 0, viewZ: 0 });
+  const cat = w.storeys.find((s) => s.id === 'catwalk');
+  const r = cat.things.find((t) => t instanceof Enemy);
+  let came = null;
+  for (let i = 0; i < 60 * 30 && !came; i++) {
+    w.update(1 / 60, NO_INPUT);
+    if (w.things.includes(r)) came = { x: r.x, y: r.y };
+  }
+  assert.ok(w.player.health < 1000, 'it shot down from the catwalk');
+  assert.ok(came, 'it came down to the player');
+  assert.ok(came.x > 49 && came.x < 53 && came.y > 27 && came.y < 31, `by the stairs (${came.x.toFixed(1)}, ${came.y.toFixed(1)})`);
 });
