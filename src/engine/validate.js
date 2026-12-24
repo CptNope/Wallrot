@@ -93,6 +93,9 @@ export function validateLevel(json, ids) {
       if (!t.to || !to) err(`Stairwell ${t.id} leads nowhere: "to" must name another ed_stairs`, [t.x, t.y]);
       else if (to.st.l === l) err(`Stairwell ${t.id} leads to ${t.to} on the same storey`, [t.x, t.y]);
       else if (to.to !== t.id) warn(`Stairwell ${t.id} goes to ${t.to}, but ${t.to} doesn't come back to it`, [t.x, t.y]);
+      if (t.kind && !['stairs', 'elevator', 'ladder'].includes(t.kind)) err(`Stairwell ${t.id}: kind must be stairs, elevator or ladder, not "${t.kind}"`, [t.x, t.y]);
+      if (t.dir && !['up', 'down'].includes(t.dir)) err(`Stairwell ${t.id}: dir must be up or down`, [t.x, t.y]);
+      if (to && (to.kind || 'stairs') !== (t.kind || 'stairs')) warn(`Stairwell ${t.id} is ${t.kind || 'stairs'} but ${t.to} is ${to.kind || 'stairs'}`, [t.x, t.y]);
     }
 
     // Triggers

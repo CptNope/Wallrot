@@ -33,7 +33,7 @@
       "XTT............................................T..........TX",
       "XXT..............tTATtTTTtTTTt.TTtATTtTTTtTT.tTT..........MX",
       "XXt..............TXT.....P...............TX...XT..........tX",
-      "XXXtTT.tTTTtTTTtTXXt.....P...............TX...Xt...K..K...TX",
+      "XXXtTT.tTTTtTTTtTXXt.....P...............TX....t...K..K...TX",
       "XXXXt...tXXXXXXXXXXT.....................AX...XT..........EX",
       "XXXXT...TXXXXXXXXXXT.....P...............tXXXXXT..........TX",
       "XXCCCC.CCCCCCCCCCXXXPP.PPPPPPPPP.PPTTTTTTXXXXXXT..........tX",
@@ -260,7 +260,8 @@
     { "type": "prp_corpse_pile", "x": 56.4, "y": 17 },
     { "type": "prp_bodybag", "x": 50, "y": 21.5 },
     { "id": "door_stairs", "type": "int_door_metal", "x": 44, "y": 21 },
-    { "id": "stairs_morgue_up", "type": "ed_stairs", "x": 44.5, "y": 24.5, "angle": 270, "to": "stairs_morgue_down" }
+    { "id": "stairs_morgue_up", "type": "ed_stairs", "x": 44.5, "y": 24.5, "angle": 270, "to": "stairs_morgue_down" },
+    { "id": "lift_morgue_up", "type": "ed_stairs", "kind": "elevator", "x": 46.5, "y": 23.5, "angle": 180, "to": "lift_morgue_down" }
   ],
   "triggers": [
     { "id": "t_intro", "rect": [5, 30, 7, 4], "actions": [
@@ -349,7 +350,7 @@
           "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXCCCCCXXXXXXXXXXXXXXXXXXXXXXXXX",
           "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXC...CXXXXXXXXXXXXXXXXXXXXXXXXX",
           "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXC...CXXXXXXXXXXXXXXXXXXXXXXXXX",
-          "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXCC.CCCCCCCCXXXXXXXCCCCCCCCCXXX",
+          "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXCC.CCCCCCCCXXXXXXXCCCC.CCCCXXX",
           "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXC.........CXCCCCCXC.......CXXX",
           "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXC.........CXC...CXC.......CXXX",
           "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXC.........CXC...CXC.......CXXX",
@@ -390,7 +391,7 @@
           "............................................................",
           "...............................ccc..........................",
           "...............................ccc..........................",
-          "................................c...........................",
+          "................................c...................c.......",
           "...............................ccccccccc.........ccccccc....",
           "...............................ccccccccc...ccc...ccccccc....",
           "...............................ccccccccc...ccc...ccccccc....",
@@ -431,7 +432,7 @@
           "............................................................",
           "...............................kkk..........................",
           "...............................kkk..........................",
-          "................................k...........................",
+          "................................k...................k.......",
           "...............................kkkkkkkkk.........kkkkkkk....",
           "...............................kkkkkkkkk...kkk...kkkkkkk....",
           "...............................kkkkkkkkk...kkk...kkkkkkk....",
@@ -460,6 +461,7 @@
       ],
       "things": [
         { "id": "stairs_morgue_down", "type": "ed_stairs", "x": 44.5, "y": 22.5, "angle": 90, "to": "stairs_morgue_up" },
+        { "id": "lift_morgue_down", "type": "ed_stairs", "kind": "elevator", "x": 52.5, "y": 20.5, "angle": 90, "to": "lift_morgue_up" },
         { "type": "int_door_metal", "x": 44, "y": 25 },
         { "type": "int_door_metal", "x": 35, "y": 25 },
         { "type": "int_door_hosp", "x": 52, "y": 25 },

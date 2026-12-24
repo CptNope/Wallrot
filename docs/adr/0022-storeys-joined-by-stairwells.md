@@ -29,3 +29,7 @@ A level file may hold `storeys`: more grids of the same size, each with its own 
 - **Separate level files linked by `end` actions:** loses state (doors, kills, the player's position) and needs a loading screen.
 - **Height cells first:** the bigger change, and it still wouldn't give rooms over rooms.
 - **A sector engine:** months of work; see the roadmap.
+
+## Update: lifts and ladders (2026-12-24)
+
+A stairwell marker's `kind` makes it a lift (`elevator`) or a ladder, as the roadmap planned: the same pairing, level checks and editor, with a transit before or after the switch (a ride in the dark that nobody follows into; a short climb that only enemies with hands follow). See [LEVEL_SYSTEMS.md](../LEVEL_SYSTEMS.md#storeys). St. Agnes has the first lift, from the far end of the morgue back up beside the stairs.

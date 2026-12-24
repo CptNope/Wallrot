@@ -192,9 +192,11 @@ const angles = (of, states = { idle: 2, walk: 4 }, tier = 2, canvas = T64) => ({
 const ENEMIES = [
   angles('enm_shambler'),
   enemy('enm_shambler', 'rotting zombie in a torn office shirt and tie, grey-green skin, glowing green eyes, arms reaching forward', STD, 1),
+  angles('enm_shambler_hivis'),
   enemy('enm_shambler_hivis', 'recolour of the Shambler: faded orange hi-vis vest, khaki trousers', STD, 2, T64, {
     source: 'recolour', from: 'enm_shambler',
   }),
+  angles('enm_shambler_scrubs'),
   enemy('enm_shambler_scrubs', 'recolour of the Shambler: blood-stained pale blue scrubs', STD, 2, T64, {
     source: 'recolour', from: 'enm_shambler',
   }),
@@ -210,9 +212,11 @@ const ENEMIES = [
   enemy('enm_dog', 'infected dog with patchy fur, exposed ribs and glowing green eyes', { idle: 2, run: 4, bite: 3, pain: 1, die: 4 }, 2, T64, {
     note: 'The dog sits in the lower half of the canvas, facing the camera.',
   }),
+  angles('enm_raider_gun'),
   enemy('enm_raider_gun', 'scavenger raider in scrap-metal armour and a gas mask, aiming a rifle', { idle: 2, walk: 4, shoot: 2, pain: 1, die: 5 }, 2, T64, {
     note: 'Raiders are living humans: no glowing eyes.',
   }),
+  angles('enm_raider_fire', undefined, 3),
   enemy('enm_raider_fire', 'raider in a welding mask and leather apron, holding a lit bottle firebomb', { idle: 2, walk: 4, throw: 3, pain: 1, die: 5 }, 3, T64, {
     note: 'Raiders are living humans: no glowing eyes.',
   }),
@@ -587,10 +591,10 @@ export const ASSETS = [
 
 // Totals the art bible promises. build-assets.mjs fails if the data drifts from these.
 export const EXPECTED = {
-  total: 767,
-  tiers: { 1: 151, 2: 514, 3: 102 },
+  total: 863,
+  tiers: { 1: 151, 2: 586, 3: 126 },
   categories: {
-    walls: 53, flats: 35, weapons: 60, enemies: 223, bosses: 66, pickups: 35,
+    walls: 53, flats: 35, weapons: 60, enemies: 319, bosses: 66, pickups: 35,
     props: 117, doors: 21, fx: 63, ui: 63, levels: 31,
   },
 };

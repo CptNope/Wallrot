@@ -376,6 +376,14 @@ function inspectThing(box, t) {
       const now = others.find((o) => o.t.id === v);
       if (now) now.t.to = t.id;
     })));
+    // Kind: stairs, a lift or a ladder, set on both ends at once.
+    box.append(field('kind', select([['stairs'], ['elevator', 'elevator (a ride in the dark)'], ['ladder', 'ladder (a short climb)']], t.kind || 'stairs', (v) => {
+      const pair = others.find((o) => o.t.id === t.to);
+      for (const m of [t, pair?.t].filter(Boolean)) { if (v === 'stairs') delete m.kind; else m.kind = v; }
+      if (v !== 'ladder') { delete t.dir; if (pair) delete pair.t.dir; }
+      else if (pair && !t.dir && !pair.t.dir) { t.dir = 'up'; pair.t.dir = 'down'; }
+    })));
+    if (t.kind === 'ladder') box.append(field('climb', select([['up'], ['down']], t.dir || 'up', (v) => { t.dir = v; })));
     box.append(el('p', { class: 'hint' }, 'Stepping onto this cell takes the player to that stairwell, facing its arrow. Put one on each storey; they pair up as you place them.'));
   }
   if (isDoor(t.type)) {

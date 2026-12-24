@@ -118,11 +118,15 @@ A level can have more than one storey: an upstairs, a basement, a roof ([ADR 002
 ```
 
 - **Stairwells** are `ed_stairs` markers, one on each storey, each naming the other in `to`. Stepping onto one takes the player to the other, facing its `angle`. Arriving on one doesn't send you back: step off and on again. Put them at the back of a small room with a door, so the player chooses to go.
+- **Lifts and ladders** are stairwells with a `kind` (the same on both ends; the editor sets both):
+  - `"kind": "elevator"`: the screen darkens as the doors close, the car rides for a moment in the dark with a hum, then dings, and the first plain door within two cells in front of the arrival marker opens. Nobody follows you into a lift. You can't move during the ride.
+  - `"kind": "ladder"`, with `"dir": "up"` or `"down"` for which way that end climbs: the view tips up (or down) the rungs and bobs, the weapon lowered, for 0.7 s before you arrive. Enemies follow as on stairs, except dogs, crawlers, bloaters and brutes, which can't climb.
+  - There's no lift or ladder art yet: a lift is a one-cell alcove or a small room behind a door; a ladder needs a ladder decal on its wall.
 - **Only the storey you're on runs.** Enemies on other storeys wait. Awake enemies chasing you within about 7 cells of a stairwell follow you through it a moment later.
 - **Triggers act on their own storey**, even when another storey fires them (a lever downstairs can open a door upstairs with a `trigger` action). Trigger ids, `requires.fired` and enemy `onDeath` / `onHalf` work across storeys. `open`, `spawn` and the other actions refer to doors and markers on the trigger's own storey.
 - **One player start**, on any storey. Kill and secret totals count every storey, and the level checks follow stairwells: a storey no stairwell reaches is an error.
 
-St. Agnes Hospital has a morgue in its basement, down a stairwell off the east corridor.
+St. Agnes Hospital has a morgue in its basement, down a stairwell off the east corridor. A service lift in an alcove beside the stairs comes up from the far end of the morgue, so you don't have to walk back through it.
 
 **Floors** can do something to the player: `flr_water` slows you to 70% and splashes, `flr_mud` and `flr_flesh` slow you a little, and `flr_acid` slows you and burns 6 health every half second. The numbers are in `FLOORS` in `src/game/defs.js`.
 

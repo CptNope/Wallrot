@@ -120,3 +120,76 @@ test('a level preloads the art of every storey', () => {
   const ids = World.assetIds(lvl);
   assert.ok(ids.includes('prp_crate') && ids.includes('flr_lino'));
 });
+
+/** The same building with its stairwells turned into a lift or a ladder. */
+const kindOf = (lvl, kind, dirs = {}) => {
+  for (const t of [...lvl.things, ...lvl.storeys[0].things]) if (t.type === 'ed_stairs') { t.kind = kind; if (dirs[t.id]) t.dir = dirs[t.id]; }
+  return lvl;
+};
+const run = (w, seconds) => { for (let i = 0; i < Math.round(seconds * 35); i++) w.update(1 / 35, NO_INPUT); };
+
+test('a lift closes, rides in the dark for a moment, then dings; you cannot move meanwhile', () => {
+  const w = new World(placeholderAssets(), kindOf(building(), 'elevator'));
+  stepTo(w, 8.5, 2.5);
+  assert.equal(w.storey.id, 'main', 'the doors close first');
+  assert.ok(w.events.some((e) => e.id === 'elevator'));
+  run(w, 0.4);
+  assert.equal(w.storey.id, 'upstairs');
+  assert.equal(w.fade, 1, 'dark while the car rides');
+  w.update(1 / 35, { ...NO_INPUT, forward: 1 });
+  assert.deepEqual([w.player.x, w.player.y], [8.5, 2.5], 'no walking out mid-ride');
+  let ding = false;
+  for (let i = 0; i < 50 && !ding; i++) { w.update(1 / 35, NO_INPUT); ding = w.events.some((e) => e.id === 'elevator_ding'); }
+  assert.ok(ding, 'dings on arrival');
+  run(w, 0.5);
+  assert.ok(w.fade < 0.1, 'and the doors open');
+  w.update(1 / 35, { ...NO_INPUT, forward: 1 });
+  assert.notDeepEqual([w.player.x, w.player.y], [8.5, 2.5], 'free to walk out');
+});
+
+test('nobody follows you into a lift; a ladder takes runners but not dogs', () => {
+  const chasers = [{ type: 'enm_runner', id: 'r', x: 6.5, y: 1.5 }, { type: 'enm_dog', id: 'd', x: 6.5, y: 3.5 }];
+  for (const [kind, expect] of [['elevator', []], ['ladder', ['r']]]) {
+    const w = new World(placeholderAssets(), kindOf(building({ ground: chasers.map((c) => ({ ...c })) }), kind, { st_g: 'up', st_u: 'down' }), { rand: seeded(3) });
+    for (const t of w.things) if (t instanceof Enemy) t.wake(w);
+    stepTo(w, 8.5, 2.5);
+    run(w, 6);
+    const up = w.things.filter((t) => t instanceof Enemy).map((t) => t.id).sort();
+    assert.deepEqual(up, expect, `${kind}: who came up`);
+  }
+});
+
+test('a ladder tips the view up the rungs and lowers the weapon, then puts it back', () => {
+  const w = new World(placeholderAssets(), kindOf(building(), 'ladder', { st_g: 'up', st_u: 'down' }));
+  w.player.pitch = 5;
+  stepTo(w, 8.5, 2.5);
+  assert.ok(w.events.some((e) => e.id === 'ladder'));
+  run(w, 0.3);
+  assert.equal(w.storey.id, 'main', 'still climbing');
+  assert.ok(w.player.pitch > 25, `looking up the ladder (${w.player.pitch.toFixed(1)})`);
+  assert.equal(w.player.switchT, 1, 'weapon lowered');
+  run(w, 0.5);
+  assert.equal(w.storey.id, 'upstairs');
+  assert.equal(w.player.pitch, 5, 'the view comes back level');
+  run(w, 1);
+  assert.equal(w.player.switchT, 0, 'and the weapon comes back up');
+});
+
+test('the level checks know stairwell kinds', () => {
+  const probs = (lvl, sev) => validateLevel(lvl, IDS).filter((p) => p.severity === sev).map((p) => p.message);
+  assert.ok(probs(kindOf(building(), 'escalator'), 'error').some((m) => /kind must be/.test(m)));
+  const mixed = building();
+  mixed.things.find((t) => t.id === 'st_g').kind = 'ladder';
+  assert.ok(probs(mixed, 'warning').some((m) => /is ladder but st_u is stairs/.test(m)));
+  assert.deepEqual(probs(kindOf(building(), 'elevator'), 'error'), []);
+});
+
+test('a lift opens the plain door in front of its car when it arrives', () => {
+  const lvl = kindOf(building({ upstairs: [{ type: 'int_door_metal', x: 7, y: 2 }] }), 'elevator');
+  lvl.storeys[0].walls.rows = ['##########', '#......#.#', '#........#', '#......#.#', '##########'];
+  const w = new World(placeholderAssets(), lvl);
+  stepTo(w, 8.5, 2.5);
+  run(w, 2);
+  assert.equal(w.storey.id, 'upstairs');
+  assert.equal(w.level.doorAt(7, 2).target, 1);
+});

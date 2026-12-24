@@ -20,6 +20,11 @@ export const ALWAYS_LOAD = [
   'ui_statusbar', 'ui_face_hp_c', 'ui_face_hp_l', 'ui_face_hp_r', 'ui_face_special', 'ui_key_icons', 'ui_crosshair', 'ui_overlay_gasmask', 'ui_intermission_bg', 'ui_panel',
 ];
 
+/** Stairwell kinds (`ed_stairs` `kind`): how long a lift's doors take to close and its ride, and a climb. */
+const LIFT_CLOSE = 0.35, LIFT_RIDE = 1.1, LADDER_TIME = 0.7;
+/** Enemies that can't climb a ladder after the player. */
+const NO_LADDERS = new Set(['enm_dog', 'enm_crawler', 'enm_bloater', 'enm_brute']);
+
 export class World {
   constructor(assets, levelJson, opts = {}) {
     this.assets = assets;
@@ -45,6 +50,7 @@ export class World {
     this.alarm = false;
     this.collapsing = [];
     this.arrivals = []; // enemies on their way up or down a stairwell after the player
+    this.transit = null; // a lift ride or a ladder climb under way (updateTransit)
     this.fade = 0; // 1 just after taking the stairs, down to 0
     this.totalEnemies = this.storeys.reduce((n, st) => n + st.things.filter((t) => t instanceof Enemy).length, 0);
     this.flow = new Int16Array(this.level.w * this.level.h).fill(-1);
@@ -64,7 +70,7 @@ export class World {
       this.triggers = st.triggers = new TriggerRunner(this, level.triggers);
     });
     for (const t of level.things) {
-      if (t.type === 'ed_stairs') st.stairs.push({ id: t.id, to: t.to, x: t.x, y: t.y, angle: ((t.angle || 0) * Math.PI) / 180, inside: false });
+      if (t.type === 'ed_stairs') st.stairs.push({ id: t.id, to: t.to, x: t.x, y: t.y, angle: ((t.angle || 0) * Math.PI) / 180, kind: t.kind || 'stairs', up: t.dir !== 'down', inside: false });
     }
     // Alarm lights stay dark until an alarm action turns them on.
     level.walls.forEach((wid, i) => { if (wid === 'int_alarm') level.wallFrame[i] = 1; });
@@ -112,16 +118,19 @@ export class World {
    * Stairwells: stepping onto an `ed_stairs` marker's cell takes the player to the marker it
    * names in `to`, on its storey, facing that marker's angle. Arriving on a stairwell doesn't
    * send you back: you have to step off it and on again. Awake enemies close behind follow.
+   * A marker's `kind` can make it a lift (a ride in the dark, nobody follows) or a ladder (a
+   * short climb first; only enemies with hands follow).
    */
-  updateStairs() {
+  updateStairs(dt) {
     const p = this.player;
+    if (this.transit) { this.updateTransit(dt); return; }
     if (p.dead || this.state !== 'playing') return;
     const cx = Math.floor(p.x), cy = Math.floor(p.y);
     for (const s of this.storey.stairs) {
       const inside = Math.floor(s.x) === cx && Math.floor(s.y) === cy;
       if (inside && !s.inside) {
         const dest = this.stairsById(s.to);
-        if (dest) { s.inside = true; this.takeStairs(s, dest); return; }
+        if (dest) { s.inside = true; this.startStairs(s, dest); return; }
       }
       s.inside = inside;
     }
@@ -132,12 +141,58 @@ export class World {
     return null;
   }
 
-  takeStairs(from, { st, s }) {
+  /** Stairs are taken at once; a lift or a ladder first runs its transit (updateTransit). */
+  startStairs(s, dest) {
+    if (s.kind === 'stairs') { this.takeStairs(s, dest); return; }
+    const p = this.player;
+    this.transit = { s, dest, t: 0, pitch: p.pitch };
+    this.sfx(s.kind === 'elevator' ? 'elevator' : 'ladder');
+  }
+
+  /**
+   * A lift: the doors close (the screen darkens), the player arrives, and the car rides on in
+   * the dark for a moment before a ding and the doors open. A ladder: the view tips up (or down)
+   * the rungs and bobs with each hand-over-hand pull, the weapon lowered, then the next storey.
+   * The player can't move or shoot meanwhile.
+   */
+  updateTransit(dt) {
+    const tr = this.transit, p = this.player;
+    tr.t += dt;
+    if (tr.s.kind === 'ladder') {
+      const k = Math.min(1, tr.t / 0.25);
+      p.pitch = tr.pitch + (tr.s.up ? 1 : -1) * 38 * k * k * (3 - 2 * k) - tr.pitch * k;
+      p.viewBob = Math.sin(tr.t * 21) * 3;
+      p.switchT = 1;
+      this.fade = Math.max(0, (tr.t - LADDER_TIME + 0.2) / 0.2);
+      if (tr.t >= LADDER_TIME) { this.transit = null; p.pitch = tr.pitch; this.takeStairs(tr.s, tr.dest); }
+      return;
+    }
+    if (!tr.arrived) {
+      this.fade = Math.min(1, tr.t / LIFT_CLOSE);
+      if (tr.t >= LIFT_CLOSE) { tr.arrived = true; this.takeStairs(tr.s, tr.dest, { lift: true }); }
+    } else {
+      this.fade = 1;
+      if (tr.t >= LIFT_CLOSE + LIFT_RIDE) {
+        this.transit = null;
+        this.sfx('elevator_ding');
+        // The car's doors: the first plain door within two cells in front of the arrival marker opens.
+        const s = tr.dest.s;
+        for (const r of [1, 2]) {
+          const d = this.level.doorAt(Math.floor(s.x + Math.cos(s.angle) * r), Math.floor(s.y + Math.sin(s.angle) * r));
+          if (d) { if (!d.key && !d.locked && !d.secret) d.target = 1; break; }
+        }
+      }
+    }
+  }
+
+  takeStairs(from, { st, s }, { lift = false } = {}) {
     const old = this.storey;
     const p = this.player;
-    // Who follows: awake enemies that are after the player and close to the stairwell.
-    for (const e of this.things) {
+    // Who follows: awake enemies that are after the player and close to the stairwell. Nobody
+    // squeezes into the lift, and only things with hands climb a ladder.
+    for (const e of (lift ? [] : this.things)) {
       if (!(e instanceof Enemy) || !e.alive || !e.awake || e.def.boss || e.def.static) continue;
+      if (from.kind === 'ladder' && NO_LADDERS.has(e.type.replace(/_(hivis|scrubs)$/, ''))) continue;
       if (e.target && e.target !== p) continue;
       const d = Math.hypot(e.x - from.x, e.y - from.y);
       if (d > 7 || !lineOfSight(this.level, e.x, e.y, from.x, from.y) && d > 3) continue;
@@ -148,8 +203,8 @@ export class World {
     p.x = s.x; p.y = s.y; p.angle = s.angle;
     p.z = p.viewZ = st.level.floorZ(s.x, s.y);
     this.fade = 1;
-    this.sfx('stairs');
-    if (st.name) this.message(st.name, 2);
+    if (!lift) this.sfx(from.kind === 'ladder' ? 'ladder' : 'stairs');
+    if (st.name) this.message(st.name, lift ? 2 + LIFT_RIDE : 2);
   }
 
   /** Enemies that followed the player through a stairwell come out of it. */
@@ -171,7 +226,7 @@ export class World {
       }
       a.e.x = x; a.e.y = y;
       a.e.target = null; a.e.heard = null;
-      if (a.to === this.storey) { this.things.push(a.e); this.sfx('stairs', x, y); } else a.to.things.push(a.e);
+      if (a.to === this.storey) { this.things.push(a.e); this.sfx(a.stairs.kind === 'ladder' ? 'ladder' : 'stairs', x, y); } else a.to.things.push(a.e);
     }
   }
 
@@ -227,11 +282,11 @@ export class World {
       }
     }
     if (this.alarm && (this.alarmT -= dt) <= 0) { this.alarmT = 9; this.sfx('alarm'); }
-    if (this.state === 'playing') this.player.update(dt, input, this);
+    if (this.state === 'playing' && !this.transit) this.player.update(dt, input, this);
     else this.player.update(dt, { forward: 0, strafe: 0, turn: 0, mouseX: 0 }, this);
-    this.updateStairs();
+    this.updateStairs(dt);
     this.updateArrivals();
-    if (this.fade > 0) this.fade = Math.max(0, this.fade - dt * 2.5);
+    if (this.fade > 0 && !this.transit) this.fade = Math.max(0, this.fade - dt * 2.5);
     this.flowTimer -= dt;
     if (this.flowTimer <= 0) { this.flowTimer = 0.4; this.updateFlow(); }
     for (const t of this.things) t.update(dt, this);

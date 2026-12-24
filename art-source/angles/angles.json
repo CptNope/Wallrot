@@ -1,6 +1,10 @@
 {
  "_comment": "Enemies with angle views (ADR 0004, version 2), processed by process_angles.py. flip: frames to mirror by hand; keep: side or back-quarter frames whose facing the script gets wrong.",
  "enemies": {
-  "enm_shambler": {}
+  "enm_shambler": {},
+  "enm_shambler_hivis": {},
+  "enm_shambler_scrubs": {},
+  "enm_raider_gun": {},
+  "enm_raider_fire": {}
  }
 }

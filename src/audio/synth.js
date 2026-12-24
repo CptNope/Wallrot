@@ -211,6 +211,12 @@ export const SOUNDS = {
   // the world
   // footsteps on a stairwell: the player taking the stairs, or something following up them
   stairs: { layers: [0, 0.16, 0.32, 0.48, 0.64].flatMap((at, i) => [...thud(at, 0.35 - i * 0.04), click(at + 0.01, 900, 0.25)]) },
+  // a lift: the doors clunk shut, then the motor hums and the car rattles through the ride
+  elevator: { layers: [...thud(0, 0.5), click(0.02, 700, 0.4), { at: 0.3, type: 'saw', f: [55, 62], dur: 1.2, a: 0.25, h: 0.6, d: 0.35, lp: 260, amp: 0.55 }, { at: 0.3, type: 'noise', dur: 1.2, a: 0.25, h: 0.6, d: 0.35, bp: 380, q: 1.5, trem: [7, 0.4], amp: 0.3 }] },
+  // the car arriving: a two-tone chime
+  elevator_ding: { layers: [note(0, 84, 0.5, 'sine', 0.35), note(0.12, 79, 0.7, 'sine', 0.35)] },
+  // hand over hand up a steel ladder: four rung clanks, a boot scuffing
+  ladder: { layers: [0, 0.17, 0.34, 0.51].flatMap((at, i) => [click(at, 1300 - i * 60, 0.45), { at, type: 'sine', f: [420, 380], dur: 0.09, d: 0.08, amp: 0.25 }]).concat([{ at: 0.25, type: 'noise', dur: 0.15, d: 0.12, bp: 1200, amp: 0.15 }]) },
   // a wooden crate smashed open: a sharp crack, splintering, the lid landing
   crate_break: { layers: [{ type: 'noise', dur: 0.08, d: 0.06, bp: 1800, q: 0.8, amp: 0.8 }, { type: 'noise', at: 0.03, dur: 0.35, d: 0.3, bp: [900, 2600], q: 2, amp: 0.45 }, click(0.05, 2400, 0.4), click(0.11, 1600, 0.35), click(0.19, 2100, 0.3), ...thud(0.22, 0.5)], vary: 0.08 },
   door_open: { layers: [{ type: 'saw', f: [85, 115], dur: 0.7, d: 0.7, a: 0.05, h: 0.5, lp: 550, amp: 0.5 }, { type: 'noise', dur: 0.7, a: 0.05, h: 0.5, d: 0.2, bp: [450, 800], amp: 0.35 }, ...thud(0.62, 0.6)] },

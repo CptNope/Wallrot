@@ -2,17 +2,17 @@
   "name": "Wallrot",
   "generatedBy": "tools/build-assets.mjs - do not edit by hand; edit tools/asset-source.mjs",
   "totals": {
-    "total": 767,
+    "total": 863,
     "tiers": {
       "1": 151,
-      "2": 514,
-      "3": 102
+      "2": 586,
+      "3": 126
     },
     "categories": {
       "walls": 53,
       "flats": 35,
       "weapons": 60,
-      "enemies": 223,
+      "enemies": 319,
       "bosses": 66,
       "pickups": 35,
       "props": 117,
@@ -26,7 +26,7 @@
       "recolour": 34,
       "hand": 30,
       "render": 65,
-      "redraw": 24
+      "redraw": 120
     },
     "jobs": 326
   },
@@ -4631,6 +4631,123 @@
       ]
     },
     {
+      "id": "enm_shambler_hivis_angles",
+      "category": "enemies",
+      "tier": 2,
+      "canvas": [
+        64,
+        64
+      ],
+      "source": "redraw",
+      "subject": "shambler hivis from the front-right quarter, right side, back-right quarter and back",
+      "glow": false,
+      "note": "Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4.",
+      "images": 24,
+      "tags": {
+        "role": "angles",
+        "zone": null,
+        "anglesOf": "enm_shambler_hivis"
+      },
+      "jobs": [
+        {
+          "job": "enm_shambler_hivis_angles:idle_a2",
+          "state": "idle_a2",
+          "frames": 2,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_shambler_hivis_angles_idle_a2_f1.png",
+            "assets/sprites/enemies/enm_shambler_hivis_angles_idle_a2_f2.png"
+          ],
+          "instructions": "Redraw the enm_shambler_hivis idle frames at 64 x 64: shambler hivis from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_shambler_hivis_angles:walk_a2",
+          "state": "walk_a2",
+          "frames": 4,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_shambler_hivis_angles_walk_a2_f1.png",
+            "assets/sprites/enemies/enm_shambler_hivis_angles_walk_a2_f2.png",
+            "assets/sprites/enemies/enm_shambler_hivis_angles_walk_a2_f3.png",
+            "assets/sprites/enemies/enm_shambler_hivis_angles_walk_a2_f4.png"
+          ],
+          "instructions": "Redraw the enm_shambler_hivis walk frames at 64 x 64: shambler hivis from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_shambler_hivis_angles:idle_a3",
+          "state": "idle_a3",
+          "frames": 2,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_shambler_hivis_angles_idle_a3_f1.png",
+            "assets/sprites/enemies/enm_shambler_hivis_angles_idle_a3_f2.png"
+          ],
+          "instructions": "Redraw the enm_shambler_hivis idle frames at 64 x 64: shambler hivis from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_shambler_hivis_angles:walk_a3",
+          "state": "walk_a3",
+          "frames": 4,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_shambler_hivis_angles_walk_a3_f1.png",
+            "assets/sprites/enemies/enm_shambler_hivis_angles_walk_a3_f2.png",
+            "assets/sprites/enemies/enm_shambler_hivis_angles_walk_a3_f3.png",
+            "assets/sprites/enemies/enm_shambler_hivis_angles_walk_a3_f4.png"
+          ],
+          "instructions": "Redraw the enm_shambler_hivis walk frames at 64 x 64: shambler hivis from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_shambler_hivis_angles:idle_a4",
+          "state": "idle_a4",
+          "frames": 2,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_shambler_hivis_angles_idle_a4_f1.png",
+            "assets/sprites/enemies/enm_shambler_hivis_angles_idle_a4_f2.png"
+          ],
+          "instructions": "Redraw the enm_shambler_hivis idle frames at 64 x 64: shambler hivis from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_shambler_hivis_angles:walk_a4",
+          "state": "walk_a4",
+          "frames": 4,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_shambler_hivis_angles_walk_a4_f1.png",
+            "assets/sprites/enemies/enm_shambler_hivis_angles_walk_a4_f2.png",
+            "assets/sprites/enemies/enm_shambler_hivis_angles_walk_a4_f3.png",
+            "assets/sprites/enemies/enm_shambler_hivis_angles_walk_a4_f4.png"
+          ],
+          "instructions": "Redraw the enm_shambler_hivis walk frames at 64 x 64: shambler hivis from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_shambler_hivis_angles:idle_a5",
+          "state": "idle_a5",
+          "frames": 2,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_shambler_hivis_angles_idle_a5_f1.png",
+            "assets/sprites/enemies/enm_shambler_hivis_angles_idle_a5_f2.png"
+          ],
+          "instructions": "Redraw the enm_shambler_hivis idle frames at 64 x 64: shambler hivis from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_shambler_hivis_angles:walk_a5",
+          "state": "walk_a5",
+          "frames": 4,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_shambler_hivis_angles_walk_a5_f1.png",
+            "assets/sprites/enemies/enm_shambler_hivis_angles_walk_a5_f2.png",
+            "assets/sprites/enemies/enm_shambler_hivis_angles_walk_a5_f3.png",
+            "assets/sprites/enemies/enm_shambler_hivis_angles_walk_a5_f4.png"
+          ],
+          "instructions": "Redraw the enm_shambler_hivis walk frames at 64 x 64: shambler hivis from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        }
+      ]
+    },
+    {
       "id": "enm_shambler_hivis",
       "category": "enemies",
       "tier": 2,
@@ -4707,6 +4824,123 @@
             "assets/sprites/enemies/enm_shambler_hivis_die_a1_f5.png"
           ],
           "instructions": "Recolour the finished enm_shambler frames: recolour of the Shambler: faded orange hi-vis vest, khaki trousers. Keep every pixel position; change only colours, staying inside the palette."
+        }
+      ]
+    },
+    {
+      "id": "enm_shambler_scrubs_angles",
+      "category": "enemies",
+      "tier": 2,
+      "canvas": [
+        64,
+        64
+      ],
+      "source": "redraw",
+      "subject": "shambler scrubs from the front-right quarter, right side, back-right quarter and back",
+      "glow": false,
+      "note": "Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4.",
+      "images": 24,
+      "tags": {
+        "role": "angles",
+        "zone": null,
+        "anglesOf": "enm_shambler_scrubs"
+      },
+      "jobs": [
+        {
+          "job": "enm_shambler_scrubs_angles:idle_a2",
+          "state": "idle_a2",
+          "frames": 2,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_shambler_scrubs_angles_idle_a2_f1.png",
+            "assets/sprites/enemies/enm_shambler_scrubs_angles_idle_a2_f2.png"
+          ],
+          "instructions": "Redraw the enm_shambler_scrubs idle frames at 64 x 64: shambler scrubs from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_shambler_scrubs_angles:walk_a2",
+          "state": "walk_a2",
+          "frames": 4,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_shambler_scrubs_angles_walk_a2_f1.png",
+            "assets/sprites/enemies/enm_shambler_scrubs_angles_walk_a2_f2.png",
+            "assets/sprites/enemies/enm_shambler_scrubs_angles_walk_a2_f3.png",
+            "assets/sprites/enemies/enm_shambler_scrubs_angles_walk_a2_f4.png"
+          ],
+          "instructions": "Redraw the enm_shambler_scrubs walk frames at 64 x 64: shambler scrubs from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_shambler_scrubs_angles:idle_a3",
+          "state": "idle_a3",
+          "frames": 2,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_shambler_scrubs_angles_idle_a3_f1.png",
+            "assets/sprites/enemies/enm_shambler_scrubs_angles_idle_a3_f2.png"
+          ],
+          "instructions": "Redraw the enm_shambler_scrubs idle frames at 64 x 64: shambler scrubs from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_shambler_scrubs_angles:walk_a3",
+          "state": "walk_a3",
+          "frames": 4,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_shambler_scrubs_angles_walk_a3_f1.png",
+            "assets/sprites/enemies/enm_shambler_scrubs_angles_walk_a3_f2.png",
+            "assets/sprites/enemies/enm_shambler_scrubs_angles_walk_a3_f3.png",
+            "assets/sprites/enemies/enm_shambler_scrubs_angles_walk_a3_f4.png"
+          ],
+          "instructions": "Redraw the enm_shambler_scrubs walk frames at 64 x 64: shambler scrubs from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_shambler_scrubs_angles:idle_a4",
+          "state": "idle_a4",
+          "frames": 2,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_shambler_scrubs_angles_idle_a4_f1.png",
+            "assets/sprites/enemies/enm_shambler_scrubs_angles_idle_a4_f2.png"
+          ],
+          "instructions": "Redraw the enm_shambler_scrubs idle frames at 64 x 64: shambler scrubs from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_shambler_scrubs_angles:walk_a4",
+          "state": "walk_a4",
+          "frames": 4,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_shambler_scrubs_angles_walk_a4_f1.png",
+            "assets/sprites/enemies/enm_shambler_scrubs_angles_walk_a4_f2.png",
+            "assets/sprites/enemies/enm_shambler_scrubs_angles_walk_a4_f3.png",
+            "assets/sprites/enemies/enm_shambler_scrubs_angles_walk_a4_f4.png"
+          ],
+          "instructions": "Redraw the enm_shambler_scrubs walk frames at 64 x 64: shambler scrubs from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_shambler_scrubs_angles:idle_a5",
+          "state": "idle_a5",
+          "frames": 2,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_shambler_scrubs_angles_idle_a5_f1.png",
+            "assets/sprites/enemies/enm_shambler_scrubs_angles_idle_a5_f2.png"
+          ],
+          "instructions": "Redraw the enm_shambler_scrubs idle frames at 64 x 64: shambler scrubs from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_shambler_scrubs_angles:walk_a5",
+          "state": "walk_a5",
+          "frames": 4,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_shambler_scrubs_angles_walk_a5_f1.png",
+            "assets/sprites/enemies/enm_shambler_scrubs_angles_walk_a5_f2.png",
+            "assets/sprites/enemies/enm_shambler_scrubs_angles_walk_a5_f3.png",
+            "assets/sprites/enemies/enm_shambler_scrubs_angles_walk_a5_f4.png"
+          ],
+          "instructions": "Redraw the enm_shambler_scrubs walk frames at 64 x 64: shambler scrubs from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
         }
       ]
     },
@@ -5334,6 +5568,123 @@
           "reference": "enm_dog_ref",
           "prompt": "infected dog with patchy fur, exposed ribs and glowing green eyes, sprite for a 1990s boomer-shooter first-person game, retro pixel art, front view facing the camera, full figure, bottom of the figure touching the bottom edge, centred, chunky hard-edged pixels, 1-pixel dark outline, limited muted palette of rust brown, concrete grey, sickly green and dried-blood red, flat lighting from the upper left, solid flat magenta #FF00FF background, no ground shadow, no scenery, horizontal sprite sheet of 4 evenly spaced frames showing dying and collapsing; the last frame lies dead on the ground, the exact same character at the same size and colours in every frame, frames do not overlap",
           "negative": "blurry, smooth gradients, anti-aliasing, soft edges, 3D render, photorealistic, painterly, high detail, text, letters, numbers, watermark, signature, logo, border, frame, drop shadow, cast shadow, perspective floor, cropped, cut off, extra limbs, different characters, inconsistent frames, overlapping frames"
+        }
+      ]
+    },
+    {
+      "id": "enm_raider_gun_angles",
+      "category": "enemies",
+      "tier": 2,
+      "canvas": [
+        64,
+        64
+      ],
+      "source": "redraw",
+      "subject": "raider gun from the front-right quarter, right side, back-right quarter and back",
+      "glow": false,
+      "note": "Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4.",
+      "images": 24,
+      "tags": {
+        "role": "angles",
+        "zone": null,
+        "anglesOf": "enm_raider_gun"
+      },
+      "jobs": [
+        {
+          "job": "enm_raider_gun_angles:idle_a2",
+          "state": "idle_a2",
+          "frames": 2,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_raider_gun_angles_idle_a2_f1.png",
+            "assets/sprites/enemies/enm_raider_gun_angles_idle_a2_f2.png"
+          ],
+          "instructions": "Redraw the enm_raider_gun idle frames at 64 x 64: raider gun from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_raider_gun_angles:walk_a2",
+          "state": "walk_a2",
+          "frames": 4,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_raider_gun_angles_walk_a2_f1.png",
+            "assets/sprites/enemies/enm_raider_gun_angles_walk_a2_f2.png",
+            "assets/sprites/enemies/enm_raider_gun_angles_walk_a2_f3.png",
+            "assets/sprites/enemies/enm_raider_gun_angles_walk_a2_f4.png"
+          ],
+          "instructions": "Redraw the enm_raider_gun walk frames at 64 x 64: raider gun from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_raider_gun_angles:idle_a3",
+          "state": "idle_a3",
+          "frames": 2,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_raider_gun_angles_idle_a3_f1.png",
+            "assets/sprites/enemies/enm_raider_gun_angles_idle_a3_f2.png"
+          ],
+          "instructions": "Redraw the enm_raider_gun idle frames at 64 x 64: raider gun from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_raider_gun_angles:walk_a3",
+          "state": "walk_a3",
+          "frames": 4,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_raider_gun_angles_walk_a3_f1.png",
+            "assets/sprites/enemies/enm_raider_gun_angles_walk_a3_f2.png",
+            "assets/sprites/enemies/enm_raider_gun_angles_walk_a3_f3.png",
+            "assets/sprites/enemies/enm_raider_gun_angles_walk_a3_f4.png"
+          ],
+          "instructions": "Redraw the enm_raider_gun walk frames at 64 x 64: raider gun from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_raider_gun_angles:idle_a4",
+          "state": "idle_a4",
+          "frames": 2,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_raider_gun_angles_idle_a4_f1.png",
+            "assets/sprites/enemies/enm_raider_gun_angles_idle_a4_f2.png"
+          ],
+          "instructions": "Redraw the enm_raider_gun idle frames at 64 x 64: raider gun from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_raider_gun_angles:walk_a4",
+          "state": "walk_a4",
+          "frames": 4,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_raider_gun_angles_walk_a4_f1.png",
+            "assets/sprites/enemies/enm_raider_gun_angles_walk_a4_f2.png",
+            "assets/sprites/enemies/enm_raider_gun_angles_walk_a4_f3.png",
+            "assets/sprites/enemies/enm_raider_gun_angles_walk_a4_f4.png"
+          ],
+          "instructions": "Redraw the enm_raider_gun walk frames at 64 x 64: raider gun from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_raider_gun_angles:idle_a5",
+          "state": "idle_a5",
+          "frames": 2,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_raider_gun_angles_idle_a5_f1.png",
+            "assets/sprites/enemies/enm_raider_gun_angles_idle_a5_f2.png"
+          ],
+          "instructions": "Redraw the enm_raider_gun idle frames at 64 x 64: raider gun from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_raider_gun_angles:walk_a5",
+          "state": "walk_a5",
+          "frames": 4,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_raider_gun_angles_walk_a5_f1.png",
+            "assets/sprites/enemies/enm_raider_gun_angles_walk_a5_f2.png",
+            "assets/sprites/enemies/enm_raider_gun_angles_walk_a5_f3.png",
+            "assets/sprites/enemies/enm_raider_gun_angles_walk_a5_f4.png"
+          ],
+          "instructions": "Redraw the enm_raider_gun walk frames at 64 x 64: raider gun from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
         }
       ]
     },
@@ -9713,6 +10064,123 @@
           "reference": "enm_screamer_ref",
           "prompt": "very tall, thin zombie with a torn-open throat, head thrown back mid-shriek, sprite for a 1990s boomer-shooter first-person game, retro pixel art, front view facing the camera, full figure, bottom of the figure touching the bottom edge, centred, chunky hard-edged pixels, 1-pixel dark outline, limited muted palette of rust brown, concrete grey, sickly green and dried-blood red, flat lighting from the upper left, solid flat magenta #FF00FF background, no ground shadow, no scenery, horizontal sprite sheet of 5 evenly spaced frames showing dying and collapsing; the last frame lies dead on the ground, the exact same character at the same size and colours in every frame, frames do not overlap",
           "negative": "blurry, smooth gradients, anti-aliasing, soft edges, 3D render, photorealistic, painterly, high detail, text, letters, numbers, watermark, signature, logo, border, frame, drop shadow, cast shadow, perspective floor, cropped, cut off, extra limbs, different characters, inconsistent frames, overlapping frames"
+        }
+      ]
+    },
+    {
+      "id": "enm_raider_fire_angles",
+      "category": "enemies",
+      "tier": 3,
+      "canvas": [
+        64,
+        64
+      ],
+      "source": "redraw",
+      "subject": "raider fire from the front-right quarter, right side, back-right quarter and back",
+      "glow": false,
+      "note": "Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4.",
+      "images": 24,
+      "tags": {
+        "role": "angles",
+        "zone": null,
+        "anglesOf": "enm_raider_fire"
+      },
+      "jobs": [
+        {
+          "job": "enm_raider_fire_angles:idle_a2",
+          "state": "idle_a2",
+          "frames": 2,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_raider_fire_angles_idle_a2_f1.png",
+            "assets/sprites/enemies/enm_raider_fire_angles_idle_a2_f2.png"
+          ],
+          "instructions": "Redraw the enm_raider_fire idle frames at 64 x 64: raider fire from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_raider_fire_angles:walk_a2",
+          "state": "walk_a2",
+          "frames": 4,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_raider_fire_angles_walk_a2_f1.png",
+            "assets/sprites/enemies/enm_raider_fire_angles_walk_a2_f2.png",
+            "assets/sprites/enemies/enm_raider_fire_angles_walk_a2_f3.png",
+            "assets/sprites/enemies/enm_raider_fire_angles_walk_a2_f4.png"
+          ],
+          "instructions": "Redraw the enm_raider_fire walk frames at 64 x 64: raider fire from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_raider_fire_angles:idle_a3",
+          "state": "idle_a3",
+          "frames": 2,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_raider_fire_angles_idle_a3_f1.png",
+            "assets/sprites/enemies/enm_raider_fire_angles_idle_a3_f2.png"
+          ],
+          "instructions": "Redraw the enm_raider_fire idle frames at 64 x 64: raider fire from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_raider_fire_angles:walk_a3",
+          "state": "walk_a3",
+          "frames": 4,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_raider_fire_angles_walk_a3_f1.png",
+            "assets/sprites/enemies/enm_raider_fire_angles_walk_a3_f2.png",
+            "assets/sprites/enemies/enm_raider_fire_angles_walk_a3_f3.png",
+            "assets/sprites/enemies/enm_raider_fire_angles_walk_a3_f4.png"
+          ],
+          "instructions": "Redraw the enm_raider_fire walk frames at 64 x 64: raider fire from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_raider_fire_angles:idle_a4",
+          "state": "idle_a4",
+          "frames": 2,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_raider_fire_angles_idle_a4_f1.png",
+            "assets/sprites/enemies/enm_raider_fire_angles_idle_a4_f2.png"
+          ],
+          "instructions": "Redraw the enm_raider_fire idle frames at 64 x 64: raider fire from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_raider_fire_angles:walk_a4",
+          "state": "walk_a4",
+          "frames": 4,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_raider_fire_angles_walk_a4_f1.png",
+            "assets/sprites/enemies/enm_raider_fire_angles_walk_a4_f2.png",
+            "assets/sprites/enemies/enm_raider_fire_angles_walk_a4_f3.png",
+            "assets/sprites/enemies/enm_raider_fire_angles_walk_a4_f4.png"
+          ],
+          "instructions": "Redraw the enm_raider_fire walk frames at 64 x 64: raider fire from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_raider_fire_angles:idle_a5",
+          "state": "idle_a5",
+          "frames": 2,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_raider_fire_angles_idle_a5_f1.png",
+            "assets/sprites/enemies/enm_raider_fire_angles_idle_a5_f2.png"
+          ],
+          "instructions": "Redraw the enm_raider_fire idle frames at 64 x 64: raider fire from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
+        },
+        {
+          "job": "enm_raider_fire_angles:walk_a5",
+          "state": "walk_a5",
+          "frames": 4,
+          "type": "redraw",
+          "files": [
+            "assets/sprites/enemies/enm_raider_fire_angles_walk_a5_f1.png",
+            "assets/sprites/enemies/enm_raider_fire_angles_walk_a5_f2.png",
+            "assets/sprites/enemies/enm_raider_fire_angles_walk_a5_f3.png",
+            "assets/sprites/enemies/enm_raider_fire_angles_walk_a5_f4.png"
+          ],
+          "instructions": "Redraw the enm_raider_fire walk frames at 64 x 64: raider fire from the front-right quarter, right side, back-right quarter and back. Redrawn from the front frame of the same state and frame number by Qwen-Image-Edit-2511 with the multiple-angles LoRA, then cut out and palette-locked by art-source/angles/process_angles.py: same figure height as the front frame, feet on the same row, facing the right side of the canvas for a2-a4."
         }
       ]
     },
