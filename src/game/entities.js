@@ -67,6 +67,13 @@ const SIGHT = 12;
 /** How long, in seconds, an enemy keeps after whoever last hurt it. */
 const GRUDGE = { player: 4, enemy: 6 };
 
+/** Whether a body of half-width r fits along the straight line from a to b: both its edges clear. */
+function bodyClear(level, a, b, r) {
+  const d = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+  const ox = (-(b.y - a.y) / d) * r, oy = ((b.x - a.x) / d) * r;
+  return lineOfSight(level, a.x + ox, a.y + oy, b.x + ox, b.y + oy) && lineOfSight(level, a.x - ox, a.y - oy, b.x - ox, b.y - oy);
+}
+
 export class Enemy extends Thing {
   constructor(spec, assets) {
     super(spec);
@@ -258,11 +265,16 @@ export class Enemy extends Thing {
       const h = this.heard;
       const fresh = h && world.time < h.until && Math.hypot(h.x - this.x, h.y - this.y) > 0.8;
       const step = fresh && h.flow ? world.flowStep(this.x, this.y, h.flow) : world.flowStep(this.x, this.y);
-      if (fresh && lineOfSight(level, this.x, this.y, h.x, h.y)) { tx = h.x - this.x; ty = h.y - this.y; }
+      if (fresh && bodyClear(level, this, h, this.radius * 0.9)) { tx = h.x - this.x; ty = h.y - this.y; }
       else if (step) { tx = step.x - this.x; ty = step.y - this.y; }
     } else if (level.hasHeights && foe === player && !world.walkable(this.x, this.y, foe.x, foe.y)) {
       // In sight but up a ledge it can't climb: go round by the stairs, along the flow field.
       const step = world.flowStep(this.x, this.y);
+      if (step) { tx = step.x - this.x; ty = step.y - this.y; }
+    } else if (!bodyClear(level, this, foe, this.radius * 0.9)) {
+      // In sight but not straight through for a body this wide (a doorway seen at an angle):
+      // walking at it would wedge on the corner, so follow the path to it instead.
+      const step = world.flowStep(this.x, this.y, foe === player ? world.flow : world.flowTo(foe.x, foe.y));
       if (step) { tx = step.x - this.x; ty = step.y - this.y; }
     }
     if (tx || ty) this.angle = Math.atan2(ty, tx); // it faces where it's going (enemy angles, sprite()), even backing off

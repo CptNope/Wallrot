@@ -136,7 +136,9 @@ def main():
         asset = next(a for a in manifest['assets'] if a['id'] == aid)
         W, H = asset['canvas']
         states = {j['state']: j['frames'] for j in asset['jobs']}
-        front_files = sorted((R / 'assets/sprites/enemies').glob(f'{eid}_*_a1_f*.png'))
+        # the enemy's own front frames only (a glob on the id would take in its recolours too)
+        front = next(a for a in manifest['assets'] if a['id'] == eid)
+        front_files = [R / f for j in front['jobs'] for f in j['files'] if (R / f).exists()]
         used = set()
         for f in front_files:
             a = np.asarray(Image.open(f).convert('RGBA'))

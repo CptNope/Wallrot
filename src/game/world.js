@@ -311,8 +311,13 @@ export class World {
       for (const t of this.things) {
         if (!t.blocks || t === body) continue;
         const rr = t.radius + r;
-        const was = Math.hypot(body.x - t.x, body.y - t.y);
-        if (Math.hypot(x - t.x, y - t.y) < rr && Math.hypot(x - t.x, y - t.y) < was) return false;
+        const was = Math.hypot(body.x - t.x, body.y - t.y), now = Math.hypot(x - t.x, y - t.y);
+        if (now < rr && now < was) {
+          // Heading into it (within 60 degrees) is blocked; sliding past it is not, or
+          // a crowd pressed together in a doorway locks solid: each body pinned by the next.
+          const mx = x - body.x, my = y - body.y;
+          if (((t.x - body.x) * mx + (t.y - body.y) * my) > 0.5 * Math.hypot(mx, my) * (was || 1)) return false;
+        }
       }
       if (body !== this.player && !this.player.dead) {
         const rr = this.player.radius + r;
@@ -390,6 +395,24 @@ export class World {
       if (d >= 0 && d < bestD) { bestD = d; best = { x: nx + 0.5, y: ny + 0.5 }; }
     }
     return best;
+  }
+
+  /**
+   * A distance field to any cell, for an enemy after something other than the player (another
+   * faction) that it can't walk straight to. Shared by everyone after that cell and refreshed after
+   * a second, since doors open and the target moves. Kept per storey.
+   */
+  flowTo(x, y) {
+    const { level } = this;
+    const cx = Math.floor(x), cy = Math.floor(y);
+    if (!level.inside(cx, cy)) return null;
+    if (this.flowCache?.level !== level) this.flowCache = { level, cells: new Map() };
+    const cell = cy * level.w + cx, { cells } = this.flowCache, hit = cells.get(cell);
+    if (hit && this.time - hit.t < 1) return hit.flow;
+    if (cells.size > 24) cells.clear();
+    const flow = this.fillFlow(hit?.flow || new Int16Array(level.w * level.h), cell);
+    cells.set(cell, { flow, t: this.time });
+    return flow;
   }
 
   // ---------------------------------------------------------------- spawning

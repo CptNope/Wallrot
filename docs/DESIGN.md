@@ -75,6 +75,10 @@ flowchart LR
 
 **Raiders and the rot fight each other.** Raiders are living people, and they shoot whatever is nearest that they can see, zombie or player. Zombies go for the nearest living thing in sight, and gunfire draws them: they remember where a shot came from and find their way there round corners. Anything that gets hurt turns on whoever hurt it for a few seconds. So a raider camp under siege can be left to grind itself down before you walk in, and a loud firefight brings company. Kills between them still count toward a level's kill total. The rules are `HOSTILE` and `faction` in `src/game/defs.js`; the target picking is `Enemy.pickTarget` in `src/game/entities.js`.
 
+Two campaign levels stage it. In The Foundry the rot comes over the yard's north fence at a raider sandbag line as you walk in; in The Wall the raiders in the container yard have opened the wrong container, and two waves of the rot, the Riot Brute among them, break out into their camp. Both were tuned by running the fight headless with the player standing in the doorway: the raiders lose one to three of five, so there is something left for you either way.
+
+An enemy after another faction walks straight at it while it can see it, unless the gap is too narrow for its body (a doorway seen at an angle); then it follows a path to the target (`World.flowTo`, shared and refreshed every second), as it would to the player. Bodies pressed together can slide past each other, and only a move heading into another body (within 60°) is blocked, so a crowd in a doorway doesn't lock solid.
+
 **Bosses:** the Abomination (Z4), a fused mass of bodies that slams and vomits acid. The Warden (Z6), a mutated commander with a rotary gun arm. The Hive Heart (Z7), a stationary fungal heart with tendrils and spawn pods, and an exposed core in phase two.
 
 ![The Abomination, the Warden and the Hive Heart](img/bosses.png)
