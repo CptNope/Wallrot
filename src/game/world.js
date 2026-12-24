@@ -674,7 +674,15 @@ export class World {
 
   playerFlame(d) {
     const p = this.player;
-    this.spawnEffect('fx_flame_stream', p.x + Math.cos(p.angle) * 1.2, p.y + Math.sin(p.angle) * 1.2, { z: 0.35, fullbright: true, fps: 20 });
+    // A stream, not a fireball: small puffs leave the nozzle along the aim with a little spread,
+    // slow as they go and swell, so the fire fans out to the weapon's reach and licks walls.
+    for (let i = 0; i < 2; i++) {
+      const a = p.angle + (this.rand() - 0.5) * 0.16, sp = 8.5 + this.rand() * 2;
+      const r = 0.45 + i * 0.25;
+      this.spawnEffect('fx_flame_stream', p.x + Math.cos(a) * r, p.y + Math.sin(a) * r, {
+        z: 0.33, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, vz: 0.15, drag: 1.8, scale: [0.3, 1.25], fullbright: true, fps: 7,
+      });
+    }
     for (const t of this.things) {
       if (!(t instanceof Enemy && t.alive)) continue;
       const dx = t.x - p.x, dy = t.y - p.y;

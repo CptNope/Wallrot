@@ -2612,6 +2612,36 @@ seamless tileable dense fungal shelf growths with few mycelium threads texture, 
 
 ## Tier 3: polish
 
+### `tex_z0_stairwell`
+
+64×64 · `assets/textures/walls/tex_z0_stairwell.png`
+
+Note: Seen straight on: the doorway fills the middle of the texture, concrete on both sides.
+
+```text
+seamless tileable open doorway in a concrete wall onto a dark stairwell, the first concrete steps rising into shadow, a steel handrail texture, 1990s boomer-shooter wall texture, retro pixel art, straight-on orthographic front view, flat even lighting with no spotlight or vignette, pattern fills the whole square edge to edge, no perspective, nothing in front of the surface, muted post-apocalyptic palette of rust, concrete grey and grime
+```
+
+### `tex_z0_lift`
+
+64×64 · `assets/textures/walls/tex_z0_lift.png`
+
+Note: No numbers, letters or arrows on the panel or above the doors.
+
+```text
+seamless tileable closed brushed-steel lift doors set in a concrete wall, a small call-button panel beside them texture, 1990s boomer-shooter wall texture, retro pixel art, straight-on orthographic front view, flat even lighting with no spotlight or vignette, pattern fills the whole square edge to edge, no perspective, nothing in front of the surface, muted post-apocalyptic palette of rust, concrete grey and grime
+```
+
+### `tex_z0_ladder`
+
+64×64 · `assets/textures/walls/tex_z0_ladder.png`
+
+Note: The ladder runs off the top and bottom edges so it tiles upward; concrete either side.
+
+```text
+seamless tileable steel rung ladder bolted to a stained concrete wall, running from bottom to top texture, 1990s boomer-shooter wall texture, retro pixel art, straight-on orthographic front view, flat even lighting with no spotlight or vignette, pattern fills the whole square edge to edge, no perspective, nothing in front of the surface, muted post-apocalyptic palette of rust, concrete grey and grime
+```
+
 ### `tex_z2_billboard`
 
 64×64 · `assets/textures/walls/tex_z2_billboard.png`

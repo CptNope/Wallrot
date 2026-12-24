@@ -56,6 +56,17 @@ const WALLS = [
   wall('tex_z0_sign_blank', 'blank weathered metal sign panel bolted to concrete', 1, {
     note: 'Leave the sign blank. Letter it by hand with the pixel font.',
   }),
+  // Behind a stairwell marker (ed_stairs): the wall the player walks up to, to go up, down, or
+  // into a lift (docs/LEVEL_SYSTEMS.md#storeys).
+  wall('tex_z0_stairwell', 'open doorway in a concrete wall onto a dark stairwell, the first concrete steps rising into shadow, a steel handrail', 3, {
+    note: 'Seen straight on: the doorway fills the middle of the texture, concrete on both sides.',
+  }),
+  wall('tex_z0_lift', 'closed brushed-steel lift doors set in a concrete wall, a small call-button panel beside them', 3, {
+    note: 'No numbers, letters or arrows on the panel or above the doors.',
+  }),
+  wall('tex_z0_ladder', 'steel rung ladder bolted to a stained concrete wall, running from bottom to top', 3, {
+    note: 'The ladder runs off the top and bottom edges so it tiles upward; concrete either side.',
+  }),
   wall('tex_z1_brick_a', 'sooty red brick wall with dark mortar', 1),
   wall('tex_z1_brick_b', 'red brick wall with bullet holes and a dried blood smear', 1),
   wall('tex_z1_brick_hole', 'red brick wall with a collapsed hole showing a dark interior', 2),
@@ -599,10 +610,10 @@ export const ASSETS = [
 
 // Totals the art bible promises. build-assets.mjs fails if the data drifts from these.
 export const EXPECTED = {
-  total: 1055,
-  tiers: { 1: 151, 2: 754, 3: 150 },
+  total: 1058,
+  tiers: { 1: 151, 2: 754, 3: 153 },
   categories: {
-    walls: 53, flats: 35, weapons: 60, enemies: 511, bosses: 66, pickups: 35,
+    walls: 56, flats: 35, weapons: 60, enemies: 511, bosses: 66, pickups: 35,
     props: 117, doors: 21, fx: 63, ui: 63, levels: 31,
   },
 };

@@ -496,12 +496,15 @@ export function defaultFacing(level, x, y) {
 export class Effect extends Thing {
   /**
    * @param {object} opts  fps, z (height), loopFor (seconds to loop before ending),
-   *                       hurt ({damage, radius, toxic, every}), fullbright
+   *                       hurt ({damage, radius, toxic, every}), fullbright,
+   *                       vx, vy, vz (it drifts, cells a second; stops at a wall), drag (a
+   *                       second), scale [from, to] (grows or shrinks over its animation)
    */
   constructor(type, x, y, assets, opts = {}) {
     super({ type, x, y });
     this.opts = opts;
     this.z = opts.z ?? 0.35;
+    this.vx = opts.vx || 0; this.vy = opts.vy || 0; this.vz = opts.vz || 0;
     this.anim = new Anim(type, null, opts.fps || 14, Boolean(opts.loopFor));
     this.life = opts.loopFor || 0;
     this.hurtTimer = 0;
@@ -510,6 +513,13 @@ export class Effect extends Thing {
 
   update(dt, world) {
     this.anim.t += dt;
+    if (this.vx || this.vy || this.vz) {
+      const nx = this.x + this.vx * dt, ny = this.y + this.vy * dt;
+      if (world.level.blocks(Math.floor(nx), Math.floor(ny))) { this.vx = this.vy = 0; } else { this.x = nx; this.y = ny; }
+      this.z += this.vz * dt;
+      const k = Math.exp(-(this.opts.drag || 0) * dt);
+      this.vx *= k; this.vy *= k;
+    }
     if (this.opts.hurt) {
       this.hurtTimer -= dt;
       if (this.hurtTimer <= 0) {
@@ -527,7 +537,13 @@ export class Effect extends Thing {
 
   sprite(world) {
     const t = this.anim.tex(world.assets);
-    return { x: this.x, y: this.y, z: Math.max(0, this.z - (t.h / 64) / 2), tex: t, fullbright: this.opts.fullbright };
+    let scale = 1;
+    if (this.opts.scale) {
+      const n = world.assets.frameCount(this.type, this.anim.state) || 1;
+      const u = Math.min(1, this.anim.t * (this.opts.fps || 14) / n);
+      scale = this.opts.scale[0] + (this.opts.scale[1] - this.opts.scale[0]) * u;
+    }
+    return { x: this.x, y: this.y, z: Math.max(0, this.z - (t.h * scale / 64) / 2), tex: t, scale, fullbright: this.opts.fullbright };
   }
 }
 

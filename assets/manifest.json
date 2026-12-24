@@ -2,14 +2,14 @@
   "name": "Wallrot",
   "generatedBy": "tools/build-assets.mjs - do not edit by hand; edit tools/asset-source.mjs",
   "totals": {
-    "total": 1055,
+    "total": 1058,
     "tiers": {
       "1": 151,
       "2": 754,
-      "3": 150
+      "3": 153
     },
     "categories": {
-      "walls": 53,
+      "walls": 56,
       "flats": 35,
       "weapons": 60,
       "enemies": 511,
@@ -22,13 +22,13 @@
       "levels": 31
     },
     "sources": {
-      "ai": 614,
+      "ai": 617,
       "recolour": 34,
       "hand": 30,
       "render": 65,
       "redraw": 312
     },
-    "jobs": 326
+    "jobs": 329
   },
   "palette": {
     "file": "assets/palette/wallrot.gpl",
@@ -10436,6 +10436,105 @@
             "assets/textures/walls/tex_z7_fungus_b.png"
           ],
           "prompt": "seamless tileable dense fungal shelf growths with few mycelium threads texture, 1990s boomer-shooter wall texture, retro pixel art, straight-on orthographic front view, flat even lighting with no spotlight or vignette, pattern fills the whole square edge to edge, no perspective, nothing in front of the surface, muted post-apocalyptic palette of rust, concrete grey and grime",
+          "negative": "blurry, smooth gradients, anti-aliasing, soft edges, 3D render, photorealistic, painterly, high detail, text, letters, numbers, watermark, signature, logo, border, frame, drop shadow, cast shadow, perspective floor, cropped, cut off, multiple characters, duplicate, extra limbs, vignette, light falloff, visible seams, objects"
+        }
+      ]
+    },
+    {
+      "id": "tex_z0_stairwell",
+      "category": "walls",
+      "tier": 3,
+      "canvas": [
+        64,
+        64
+      ],
+      "source": "ai",
+      "subject": "open doorway in a concrete wall onto a dark stairwell, the first concrete steps rising into shadow, a steel handrail",
+      "glow": false,
+      "note": "Seen straight on: the doorway fills the middle of the texture, concrete on both sides.",
+      "images": 1,
+      "tags": {
+        "role": "wall",
+        "zone": "Z0",
+        "rooms": [],
+        "weight": 1
+      },
+      "jobs": [
+        {
+          "job": "tex_z0_stairwell",
+          "state": null,
+          "frames": 1,
+          "type": "generate",
+          "files": [
+            "assets/textures/walls/tex_z0_stairwell.png"
+          ],
+          "prompt": "seamless tileable open doorway in a concrete wall onto a dark stairwell, the first concrete steps rising into shadow, a steel handrail texture, 1990s boomer-shooter wall texture, retro pixel art, straight-on orthographic front view, flat even lighting with no spotlight or vignette, pattern fills the whole square edge to edge, no perspective, nothing in front of the surface, muted post-apocalyptic palette of rust, concrete grey and grime",
+          "negative": "blurry, smooth gradients, anti-aliasing, soft edges, 3D render, photorealistic, painterly, high detail, text, letters, numbers, watermark, signature, logo, border, frame, drop shadow, cast shadow, perspective floor, cropped, cut off, multiple characters, duplicate, extra limbs, vignette, light falloff, visible seams, objects"
+        }
+      ]
+    },
+    {
+      "id": "tex_z0_lift",
+      "category": "walls",
+      "tier": 3,
+      "canvas": [
+        64,
+        64
+      ],
+      "source": "ai",
+      "subject": "closed brushed-steel lift doors set in a concrete wall, a small call-button panel beside them",
+      "glow": false,
+      "note": "No numbers, letters or arrows on the panel or above the doors.",
+      "images": 1,
+      "tags": {
+        "role": "wall",
+        "zone": "Z0",
+        "rooms": [],
+        "weight": 1
+      },
+      "jobs": [
+        {
+          "job": "tex_z0_lift",
+          "state": null,
+          "frames": 1,
+          "type": "generate",
+          "files": [
+            "assets/textures/walls/tex_z0_lift.png"
+          ],
+          "prompt": "seamless tileable closed brushed-steel lift doors set in a concrete wall, a small call-button panel beside them texture, 1990s boomer-shooter wall texture, retro pixel art, straight-on orthographic front view, flat even lighting with no spotlight or vignette, pattern fills the whole square edge to edge, no perspective, nothing in front of the surface, muted post-apocalyptic palette of rust, concrete grey and grime",
+          "negative": "blurry, smooth gradients, anti-aliasing, soft edges, 3D render, photorealistic, painterly, high detail, text, letters, numbers, watermark, signature, logo, border, frame, drop shadow, cast shadow, perspective floor, cropped, cut off, multiple characters, duplicate, extra limbs, vignette, light falloff, visible seams, objects"
+        }
+      ]
+    },
+    {
+      "id": "tex_z0_ladder",
+      "category": "walls",
+      "tier": 3,
+      "canvas": [
+        64,
+        64
+      ],
+      "source": "ai",
+      "subject": "steel rung ladder bolted to a stained concrete wall, running from bottom to top",
+      "glow": false,
+      "note": "The ladder runs off the top and bottom edges so it tiles upward; concrete either side.",
+      "images": 1,
+      "tags": {
+        "role": "wall",
+        "zone": "Z0",
+        "rooms": [],
+        "weight": 1
+      },
+      "jobs": [
+        {
+          "job": "tex_z0_ladder",
+          "state": null,
+          "frames": 1,
+          "type": "generate",
+          "files": [
+            "assets/textures/walls/tex_z0_ladder.png"
+          ],
+          "prompt": "seamless tileable steel rung ladder bolted to a stained concrete wall, running from bottom to top texture, 1990s boomer-shooter wall texture, retro pixel art, straight-on orthographic front view, flat even lighting with no spotlight or vignette, pattern fills the whole square edge to edge, no perspective, nothing in front of the surface, muted post-apocalyptic palette of rust, concrete grey and grime",
           "negative": "blurry, smooth gradients, anti-aliasing, soft edges, 3D render, photorealistic, painterly, high detail, text, letters, numbers, watermark, signature, logo, border, frame, drop shadow, cast shadow, perspective floor, cropped, cut off, multiple characters, duplicate, extra limbs, vignette, light falloff, visible seams, objects"
         }
       ]
