@@ -53,9 +53,10 @@ def oklab(rgb):
     return lms @ m2.T
 
 
-def cutout(img):
+def cutout(img, shadow=False):
     """Mask of the figure: everything not reached by a fill from the border over light,
-    nearly grey pixels (the plain background and the fake checkerboard)."""
+    nearly grey pixels (the plain background and the fake checkerboard). With shadow, the
+    neutral grey ground shadow under a figure on the floor goes too (returned as a second mask)."""
     f = img.astype(np.int16)
     chroma = f.max(2) - f.min(2)
     # flat light grey, or very light with a tint: the glow Qwen paints round a flame
@@ -63,6 +64,14 @@ def cutout(img):
     n, lab = cv2.connectedComponents(light.astype(np.uint8), connectivity=4)
     edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
     bg = np.isin(lab, list(edge))
+    sh = np.zeros_like(bg)
+    if shadow:
+        # neutral grey of any depth joined to the background without crossing the figure's
+        # dark outline or its colours: the soft shadow Qwen paints under a body on the ground
+        grey = bg | ((chroma < 16) & (f.mean(2) > 70))
+        n, lab3 = cv2.connectedComponents(grey.astype(np.uint8), connectivity=4)
+        sh = np.isin(lab3, list(set(np.unique(lab3[bg])) - {0})) & ~bg
+        bg |= sh
     # background trapped between an arm and the body: an enclosed patch of flat, light grey
     # (the shirt and highlights have some colour; tiny patches are left as detail)
     flat = (chroma < 10) & (f.mean(2) > 175)
@@ -84,15 +93,24 @@ def cutout(img):
             return ix >= 0.8 * w * h
         keep = [i for i in range(1, n) if i == big or (stats[i, cv2.CC_STAT_AREA] > 0.02 * stats[big, cv2.CC_STAT_AREA] and inside(i))]
         fig = np.isin(lab, keep)
-    return fig
+    if shadow:
+        # the shadow's pale rim is background already; mark all of it, dark core to rim, as one
+        # patch of grey darker than the backdrop that touches the figure
+        med = np.median(f[~fig], 0).mean()
+        dim = ~fig & (chroma < 16) & (f.mean(2) < med - 8)
+        n, lab4 = cv2.connectedComponents(dim.astype(np.uint8), connectivity=8)
+        near = cv2.dilate(fig.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+        sh = np.isin(lab4, list(set(np.unique(lab4[near & dim])) - {0}))
+    return (fig, sh) if shadow else fig
 
 
 BUSY = 0.01  # share of background pixels allowed off its flat grey; clean redraws ~0.3%, bad ones 2-65%
 
 
-def busy_background(img, fig):
-    """Share of the background that isn't the flat grey it should be (checkerboard, scenery, rubble)."""
-    bg = img[~fig].astype(np.int16)
+def busy_background(img, fig, shadow=None):
+    """Share of the background that isn't the flat grey it should be (checkerboard, scenery, rubble);
+    a ground shadow, when given, doesn't count."""
+    bg = img[~fig & (True if shadow is None else ~shadow)].astype(np.int16)
     return float((np.abs(bg - np.median(bg, 0)).max(1) > 18).mean())
 
 
@@ -180,10 +198,10 @@ def main():
                     print(f'{aid} {state} f{i}: no redraw yet')
                     continue
                 qwen = np.asarray(Image.open(src / f'qwen/{state}_f{i}.png').convert('RGB'))
-                fig = cutout(qwen)
+                fig, shadow = cutout(qwen, True) if c.get('shadow') else (cutout(qwen), None)
                 name = f'{state}_f{i}'
                 file = f'assets/sprites/enemies/{aid}_{state}_f{i}.png'
-                b = busy_background(qwen, fig)
+                b = busy_background(qwen, fig, shadow)
                 if b > BUSY:
                     # Not a clean redraw: leave the frame out rather than ship scenery or checkerboard.
                     print(f'{aid} {name}: discarded, {b:.0%} of its background is not plain grey; redraw it')
@@ -195,7 +213,9 @@ def main():
                 # Side and back-quarter: the reaching arm says which way it faces. Front-quarter: only
                 # when it clearly does (zombie arms, a rifle, a bottle held out); a turned body with
                 # its hands down reads either way and is left as drawn.
-                auto = name not in c.get('keep', []) and (faces_left(fig) if k in '34' else k == '2' and faces_left(fig, 0.08))
+                # "reach": "behind" for an animal, whose tail and hind legs stick out behind it
+                tf = fig[:, ::-1] if c.get('reach') == 'behind' else fig
+                auto = name not in c.get('keep', []) and (faces_left(tf) if k in '34' else k == '2' and faces_left(tf, 0.08))
                 flip = name in c.get('flip', []) or auto
                 if flip:
                     qwen, fig = qwen[:, ::-1], fig[:, ::-1]

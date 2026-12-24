@@ -1,5 +1,5 @@
 {
- "_comment": "Enemies with angle views (ADR 0004, version 2), processed by process_angles.py. flip: frames to mirror by hand; keep: side or back-quarter frames whose facing the script gets wrong; glow \"loose\": a mid-green glow (the Spitter's sac, the Bloater's pustules), found at full size before shrinking.",
+ "_comment": "Enemies with angle views (ADR 0004, version 2), processed by process_angles.py. flip: frames to mirror by hand; keep: side or back-quarter frames whose facing the script gets wrong; glow \"loose\": a mid-green glow (the Spitter's sac, the Bloater's pustules), found at full size before shrinking; reach \"behind\": an animal, whose tail and hind legs stick out behind, so the facing test is reversed; shadow: drop the grey ground shadow under a figure on the floor (not for enemies dressed in grey).",
  "enemies": {
   "enm_shambler": {},
   "enm_shambler_hivis": {},
@@ -11,7 +11,14 @@
    ]
   },
   "enm_runner": {},
-  "enm_crawler": {},
+  "enm_crawler": {
+   "shadow": true,
+   "keep": [
+    "idle_a2_f1",
+    "idle_a4_f1",
+    "crawl_a4_f1"
+   ]
+  },
   "enm_bloater": {
    "keep": [
     "idle_a3_f1",
@@ -39,6 +46,14 @@
   },
   "enm_brute": {},
   "enm_hazmat": {},
-  "enm_dog": {}
+  "enm_dog": {
+   "reach": "behind",
+   "flip": [
+    "run_a2_f1",
+    "run_a2_f2",
+    "run_a2_f3",
+    "run_a2_f4"
+   ]
+  }
  }
 }
