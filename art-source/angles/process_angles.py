@@ -14,7 +14,7 @@ came out in art-source/<id>_angles/qwen/<state>_a<k>_f<n>.png. This script:
      the canvas: Qwen turns some frames one way and some the other, so for a3 and a4 the arm
      reaching furthest from the feet says which way it faces, and for a2 too when that reach is
      clearly one-sided. "flip" in
-     angles.json names frames to mirror by hand (e.g. "walk_a2_f3"), "keep" frames to leave;
+     angles.json names frames to mirror by hand (e.g. "walk_a2_f3"), "keep" frames to leave; "glow": "loose" for a glow that is mid green, not bright;
   3. writes the keyed cutout (magenta background, cropped) as the high-res source;
   4. scales the figure to the front frame's height, stands its feet where the front frame's
      feet are, palette-locks it (nearest by RGB, as the front frames were) to the colours the
@@ -215,7 +215,17 @@ def main():
                 rgb = np.clip(pm / np.maximum(cov[..., None], 1e-6), 0, 255).astype(np.uint8)
                 alpha = cov >= 0.5
                 g = rgb.astype(int)
-                glow_ok = (g[..., 1] > 170) & (g[..., 1] > g[..., 0] + 70) & (g[..., 1] > g[..., 2] + 50)
+                if c.get('glow') == 'loose':
+                    # a mid-green sac (the Spitter's), not a bright eye: found at full size, where it
+                    # is still green, then shrunk; a pixel mostly sac takes the sac's own colour
+                    hi = cut.astype(int)
+                    gh = m & (hi[..., 1] > 100) & (hi[..., 1] > hi[..., 0] + 30) & (hi[..., 1] > hi[..., 2] + 60)
+                    gcov = cv2.resize(gh.astype(np.float32), (cw, ch), interpolation=cv2.INTER_AREA)
+                    gsum = cv2.resize(np.where(gh[..., None], cut, 0).astype(np.float32), (cw, ch), interpolation=cv2.INTER_AREA)
+                    glow_ok = alpha & (gcov >= 0.4 * np.maximum(cov, 1e-6))
+                    rgb[glow_ok] = np.clip(gsum[glow_ok] / gcov[glow_ok][:, None] * 1.25, 0, 255).astype(np.uint8)
+                else:
+                    glow_ok = (g[..., 1] > 170) & (g[..., 1] > g[..., 0] + 70) & (g[..., 1] > g[..., 2] + 50)
                 idx = lock(rgb, allowed, glow_ok)
                 # place: bottom row on the front frame's bottom row, feet over its feet
                 ys, xs = np.nonzero(alpha)

@@ -1,5 +1,5 @@
 {
- "built": 768,
+ "built": 792,
  "recoloured": 34,
  "kept": [
   "assets/weapons/wpn_dbl_flash_f1.png",
@@ -205,6 +205,54 @@
    1
   ],
   [
+   "assets/sprites/enemies/enm_spitter_angles_idle_a2_f1.png",
+   2
+  ],
+  [
+   "assets/sprites/enemies/enm_spitter_angles_idle_a2_f2.png",
+   1
+  ],
+  [
+   "assets/sprites/enemies/enm_spitter_angles_walk_a2_f2.png",
+   2
+  ],
+  [
+   "assets/sprites/enemies/enm_spitter_angles_walk_a2_f3.png",
+   3
+  ],
+  [
+   "assets/sprites/enemies/enm_spitter_angles_walk_a2_f4.png",
+   1
+  ],
+  [
+   "assets/sprites/enemies/enm_spitter_angles_idle_a3_f1.png",
+   1
+  ],
+  [
+   "assets/sprites/enemies/enm_spitter_angles_idle_a3_f2.png",
+   2
+  ],
+  [
+   "assets/sprites/enemies/enm_spitter_angles_walk_a3_f1.png",
+   1
+  ],
+  [
+   "assets/sprites/enemies/enm_spitter_angles_walk_a3_f2.png",
+   2
+  ],
+  [
+   "assets/sprites/enemies/enm_spitter_angles_walk_a3_f3.png",
+   1
+  ],
+  [
+   "assets/sprites/enemies/enm_spitter_angles_walk_a3_f4.png",
+   1
+  ],
+  [
+   "assets/sprites/enemies/enm_spitter_angles_idle_a4_f1.png",
+   1
+  ],
+  [
    "assets/sprites/enemies/enm_dog_idle_a1_f1.png",
    1
   ],
@@ -365,7 +413,7 @@
    4
   ]
  ],
- "bytes": 8918208,
+ "bytes": 9020369,
  "variants": [
   [
    "assets/textures/flats/cel_drop_light_f2.png",
