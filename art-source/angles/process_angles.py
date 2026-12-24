@@ -11,8 +11,9 @@ came out in art-source/<id>_angles/qwen/<state>_a<k>_f<n>.png. This script:
      of the flat grey, flood-filled from the border (the figure's dark outline stops the fill),
      keeping only the figure and pieces inside its outline box (a held bottle, a loose strap);
   2. mirrors it if needed so every view faces the same way, its front toward the right side of
-     the canvas: Qwen turns some side and back-quarter frames one way and some the other, so for
-     a3 and a4 the arm reaching furthest from the feet says which way it faces. "flip" in
+     the canvas: Qwen turns some frames one way and some the other, so for a3 and a4 the arm
+     reaching furthest from the feet says which way it faces, and for a2 too when that reach is
+     clearly one-sided. "flip" in
      angles.json names frames to mirror by hand (e.g. "walk_a2_f3"), "keep" frames to leave;
   3. writes the keyed cutout (magenta background, cropped) as the high-res source;
   4. scales the figure to the front frame's height, stands its feet where the front frame's
@@ -57,7 +58,8 @@ def cutout(img):
     nearly grey pixels (the plain background and the fake checkerboard)."""
     f = img.astype(np.int16)
     chroma = f.max(2) - f.min(2)
-    light = (chroma < 22) & (f.mean(2) > 150)
+    # flat light grey, or very light with a tint: the glow Qwen paints round a flame
+    light = ((chroma < 22) & (f.mean(2) > 150)) | ((f.mean(2) > 205) & (chroma < 70))
     n, lab = cv2.connectedComponents(light.astype(np.uint8), connectivity=4)
     edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
     bg = np.isin(lab, list(edge))
@@ -125,13 +127,14 @@ def finish(idx, alpha):
     return idx, alpha
 
 
-def faces_left(fig):
-    """Whether the figure faces the left: its arm reaches further left of its feet than right."""
+def faces_left(fig, margin=0.0):
+    """Whether the figure faces the left: its arm reaches further left of its feet than right,
+    by more than `margin` of its height."""
     ys, xs = np.nonzero(fig)
     y0, h = ys.min(), ys.max() - ys.min()
     up = (ys > y0 + 0.15 * h) & (ys < y0 + 0.45 * h)
     f = feet_x(fig)
-    return f - xs[up].min() > xs[up].max() - f
+    return (f - xs[up].min()) - (xs[up].max() - f) > margin * h
 
 
 def feet_x(alpha):
@@ -189,7 +192,11 @@ def main():
                     (src / f'{name}-cut.png').unlink(missing_ok=True)
                     hdmap.pop(file, None)
                     continue
-                flip = name in c.get('flip', []) or (k in '34' and name not in c.get('keep', []) and faces_left(fig))
+                # Side and back-quarter: the reaching arm says which way it faces. Front-quarter: only
+                # when it clearly does (zombie arms, a rifle, a bottle held out); a turned body with
+                # its hands down reads either way and is left as drawn.
+                auto = name not in c.get('keep', []) and (faces_left(fig) if k in '34' else k == '2' and faces_left(fig, 0.08))
+                flip = name in c.get('flip', []) or auto
                 if flip:
                     qwen, fig = qwen[:, ::-1], fig[:, ::-1]
                 ys, xs = np.nonzero(fig)

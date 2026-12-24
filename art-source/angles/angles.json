@@ -5,6 +5,10 @@
   "enm_shambler_hivis": {},
   "enm_shambler_scrubs": {},
   "enm_raider_gun": {},
-  "enm_raider_fire": {}
+  "enm_raider_fire": {
+   "flip": [
+    "walk_a2_f2"
+   ]
+  }
  }
 }
