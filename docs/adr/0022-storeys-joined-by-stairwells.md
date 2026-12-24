@@ -33,3 +33,7 @@ A level file may hold `storeys`: more grids of the same size, each with its own 
 ## Update: lifts and ladders (2026-12-24)
 
 A stairwell marker's `kind` makes it a lift (`elevator`) or a ladder, as the roadmap planned: the same pairing, level checks and editor, with a transit before or after the switch (a ride in the dark that nobody follows into; a short climb that only enemies with hands follow). See [LEVEL_SYSTEMS.md](../LEVEL_SYSTEMS.md#storeys). St. Agnes has the first lift, from the far end of the morgue back up beside the stairs.
+
+## Update: open storeys (2026-12-24)
+
+Storeys with a `z` one apart can now be seen between and walked between on real stairs, through cells open in both ([ADR 0024](0024-open-storeys.md)). St. Agnes's morgue stairwell is now one: its markers are gone.

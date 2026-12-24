@@ -24,6 +24,38 @@ export function storeysOf(json) {
   ];
 }
 
+/**
+ * Join stacked storeys you can see between (docs/LEVEL_SYSTEMS.md#open-storeys). A storey's `z`
+ * is its floor's height in wall heights, the main storey's 0; two storeys are joined when one is
+ * exactly one higher. A shaft is a cell open in both: the lower storey has no ceiling there, the
+ * upper no floor, and neither a wall. Through a shaft each storey borrows the other's height: the
+ * lower storey's ceiling is the upper's plus one, the upper storey's floor the lower's minus one,
+ * so walking, sight and pathing need nothing new. Sets `up` / `down` (the joined level) and
+ * `upShaft` / `downShaft` (1 per shaft cell) on the levels; returns the number of shaft cells.
+ */
+export function joinStoreys(levels) {
+  if (!levels.some((l, i) => i > 0 && typeof l.z === 'number')) return 0;
+  const zOf = (l, i) => (typeof l.z === 'number' ? l.z : i === 0 ? 0 : null);
+  let n = 0;
+  levels.forEach((lo, i) => {
+    const z = zOf(lo, i);
+    if (z === null) return;
+    const hi = levels.find((l, j) => zOf(l, j) === z + 1);
+    if (!hi || hi.w !== lo.w || hi.h !== lo.h) return;
+    lo.z = z; hi.z = z + 1;
+    lo.up = hi; hi.down = lo;
+    lo.upShaft = new Uint8Array(lo.w * lo.h); hi.downShaft = new Uint8Array(lo.w * lo.h);
+    for (let c = 0; c < lo.w * lo.h; c++) {
+      if (lo.walls[c] !== null || hi.walls[c] !== null || lo.ceilings[c] || hi.floors[c]) continue;
+      lo.upShaft[c] = hi.downShaft[c] = 1; n++;
+      lo.ceilz[c] = 1 + hi.ceilz[c];
+      hi.heights[c] = lo.heights[c] - 1;
+    }
+  });
+  for (const l of levels) if (l.up || l.down) { l.hasHeights = true; l.version = (l.version || 0) + 1; }
+  return n;
+}
+
 const KEY_DOORS = { int_door_red: 'red', int_door_blue: 'blue', int_door_yellow: 'yellow' };
 
 export function decodeGrid(grid, w, h, name = 'grid') {
@@ -92,6 +124,9 @@ export class Level {
     if (json.heights) decodeGrid(json.heights, w, h, 'heights').forEach((v, i) => { if (v != null) this.heights[i] = Number(v); });
     if (json.ceilHeights) decodeGrid(json.ceilHeights, w, h, 'ceilHeights').forEach((v, i) => { if (v != null) this.ceilz[i] = Number(v); });
     this.hasHeights = this.heights.some((v) => v !== 0) || this.ceilz.some((v) => v !== 1);
+    // Open storeys: this storey's height over the main storey's floor; joinStoreys links them.
+    this.z = typeof json.z === 'number' ? json.z : null;
+    this.up = this.down = this.upShaft = this.downShaft = null;
     this.light = new Uint8Array(w * h).fill(this.ambient);
     if (json.light) decodeGrid(json.light, w, h, 'light').forEach((v, i) => { if (v != null) this.light[i] = Number(v); });
     for (const { area, level } of json.lights || []) this.setLight(area, level);

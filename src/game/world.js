@@ -2,7 +2,7 @@
 // the trigger runner and the rules that connect them (damage, pickups, use).
 
 import { EYE, HEADROOM, PROJ, STEP_UP, USE_RANGE } from '../config.js';
-import { Level, storeysOf } from '../engine/level.js';
+import { Level, joinStoreys, storeysOf } from '../engine/level.js';
 import { castRay, heightClear, lineOfSight } from '../engine/raycast.js';
 import { Decals, faceOf } from '../engine/decals.js';
 import { PICKUPS, PROPS, WEAPONS, rollDamage } from './defs.js';
@@ -32,6 +32,7 @@ export class World {
     // Every storey is built up front; the active one's level, things, decals and triggers are
     // this.level, this.things, this.decals and this.triggers (see enterStorey).
     this.storeys = storeysOf(levelJson).map(({ id, name, json }) => this.buildStorey(id, name, json));
+    joinStoreys(this.storeys.map((st) => st.level));
     const first = this.storeys.find((s) => s.level.json.things?.some((t) => t.type === 'ed_player_start')) || this.storeys[0];
     this.storey = null;
     this.enterStorey(first);
@@ -126,6 +127,11 @@ export class World {
     if (this.transit) { this.updateTransit(dt); return; }
     if (p.dead || this.state !== 'playing') return;
     const cx = Math.floor(p.x), cy = Math.floor(p.y);
+    // Open storeys (ADR 0024): on stairs you can see, past halfway up the player is on the storey
+    // above, below halfway on the one below. They look the same there, so there's no fade.
+    const l = this.level, ci = l.inside(cx, cy) ? cy * l.w + cx : -1;
+    if (ci >= 0 && l.upShaft && l.upShaft[ci] && p.z >= 0.5) { this.crossStorey(l.up, 1); return; }
+    if (ci >= 0 && l.downShaft && l.downShaft[ci] && p.z < -0.5) { this.crossStorey(l.down, -1); return; }
     for (const s of this.storey.stairs) {
       const inside = Math.floor(s.x) === cx && Math.floor(s.y) === cy;
       if (inside && !s.inside) {
@@ -134,6 +140,29 @@ export class World {
       }
       s.inside = inside;
     }
+  }
+
+  /**
+   * Walk onto the storey above (dz 1) or below (-1) through a shaft. Awake enemies close behind
+   * follow, as through a stairwell, coming up (or down) the same stairs a moment later.
+   */
+  crossStorey(level, dz) {
+    const st = this.storeys.find((o) => o.level === level);
+    if (!st) return;
+    const p = this.player, old = this.storey;
+    const at = { x: p.x, y: p.y, angle: p.angle + Math.PI, kind: 'shaft' };
+    for (const e of this.things) {
+      if (!(e instanceof Enemy) || !e.alive || !e.awake || e.def.boss || e.def.static) continue;
+      if (e.target && e.target !== p) continue;
+      const d = Math.hypot(e.x - p.x, e.y - p.y);
+      if (d > 7 || !lineOfSight(this.level, e.x, e.y, p.x, p.y) && d > 3) continue;
+      this.arrivals.push({ e, from: old, to: st, stairs: at, at: this.time + 0.4 + d / Math.max(0.5, e.def.speed || 1) });
+    }
+    this.enterStorey(st);
+    p.z -= dz; p.viewZ -= dz;
+    const cx = Math.floor(p.x), cy = Math.floor(p.y);
+    for (const o of st.stairs) o.inside = Math.floor(o.x) === cx && Math.floor(o.y) === cy;
+    if (st.name) this.message(st.name, 2);
   }
 
   stairsById(id) {

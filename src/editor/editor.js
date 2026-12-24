@@ -294,7 +294,8 @@ function renderInspector() {
     box.append(field('name', input(st.name || '', (v) => { st.name = v || null; }, { placeholder: 'shown on arrival, e.g. Second floor' })));
     box.append(field('id', input(st.id, (v) => { if (v && !lvl.storeys.some((o) => o !== st && o.id === v)) st.id = v; })));
     box.append(field('ambient', input(st.extra.ambient ?? lvl.meta.ambient ?? 200, (v) => { st.extra.ambient = Math.max(0, Math.min(255, v)); }, { type: 'number', min: 0, max: 255 })));
-    box.append(el('p', { class: 'hint' }, 'Same size as the main storey. Join storeys with stairwell markers (ed_stairs): stepping onto one takes the player to the one it leads to. Triggers here act on this storey.'));
+    box.append(field('height', input(st.extra.z ?? '', (v) => { if (String(v).trim() === '' || Number.isNaN(Number(v))) delete st.extra.z; else st.extra.z = Number(v); }, { placeholder: 'blank, or 1 upstairs, -1 a basement' })));
+    box.append(el('p', { class: 'hint' }, 'Same size as the main storey. Join storeys with stairwell markers (ed_stairs): stepping onto one takes the player to the one it leads to. Triggers here act on this storey. Give it a height (wall heights over the main storey) to see between storeys: where the storey below has no ceiling and the one above no floor, you look through, and stairs built with Heights carry you up.'));
     const del = el('button', {}, 'Delete storey');
     del.onclick = () => { if (confirm(`Delete the storey "${st.name || st.id}" and everything on it?`)) edit(() => lvl.removeStorey(lvl.cur)); };
     box.append(el('div', { class: 'row' }, del));

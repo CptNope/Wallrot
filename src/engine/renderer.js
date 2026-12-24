@@ -92,15 +92,38 @@ export class Renderer {
   /** Index the level's flats once, so the per-pixel loop works on small integers. */
   prepare(level) {
     this.level = level;
-    this.levelVersion = level.version || 0;
-    const ids = [...new Set([...level.floors, ...level.ceilings].filter(Boolean))];
+    this.levelVersion = Renderer.versionOf(level);
+    // The level and the storeys you can see from it (ADR 0024): two up, two down.
+    const levels = [level];
+    for (let l = level.up, n = 0; l && n < 2; l = l.up, n++) levels.push(l);
+    for (let l = level.down, n = 0; l && n < 2; l = l.down, n++) levels.push(l);
+    const ids = [...new Set(levels.flatMap((l) => [...l.floors, ...l.ceilings]).filter(Boolean))];
     this.flatIds = ids;
     const index = new Map(ids.map((id, i) => [id, i]));
-    this.floorIdx = Int16Array.from(level.floors, (v) => (v ? index.get(v) : -1));
-    this.ceilIdx = Int16Array.from(level.ceilings, (v) => (v ? index.get(v) : -1));
-    this.wallIds = [...new Set(level.walls.filter(Boolean))]; // checked each frame for see-through art
+    this.ctxs = levels.map((l, gi) => ({
+      gi, level: l, z: l.z || 0, eye: 0, up: null, down: null,
+      floorIdx: Int16Array.from(l.floors, (v) => (v ? index.get(v) : -1)),
+      ceilIdx: Int16Array.from(l.ceilings, (v) => (v ? index.get(v) : -1)),
+    }));
+    for (const g of this.ctxs) { g.up = this.ctxs.find((o) => o.level === g.level.up) || null; g.down = this.ctxs.find((o) => o.level === g.level.down) || null; }
+    this.floorIdx = this.ctxs[0].floorIdx;
+    this.ceilIdx = this.ctxs[0].ceilIdx;
+    this.wallIds = [...new Set(levels.flatMap((l) => l.walls).filter(Boolean))]; // checked each frame for see-through art
     this.cellFrame = new Int8Array(level.w * level.h); // per-cell frame of flickering flats
     this.flickerCells = null;
+  }
+
+  /** The drawing context of a level prepared with the current one. */
+  ctxOf(level) {
+    return this.ctxs.find((g) => g.level === level) || this.ctxs[0];
+  }
+
+  /** A level's version, with those of the storeys seen from it (doors, flats, lights change). */
+  static versionOf(level) {
+    let v = level.version || 0;
+    for (let l = level.up, n = 0; l && n < 2; l = l.up, n++) v += (l.version || 0) * 7919;
+    for (let l = level.down, n = 0; l && n < 2; l = l.down, n++) v += (l.version || 0) * 104729;
+    return v;
   }
 
   /** 0..256 brightness for a surface at distance d in a cell with light level L (0..255). */
@@ -113,7 +136,7 @@ export class Renderer {
     const { level, assets, player, time } = world;
     const decals = world.decals || null;
     decalFrame++;
-    if (level !== this.level || (level.version || 0) !== this.levelVersion) this.prepare(level);
+    if (level !== this.level || Renderer.versionOf(level) !== this.levelVersion) this.prepare(level);
     detailFrame();
     this.buf.fill(0); // the HUD layer starts transparent
     const buf = this.view;
@@ -127,9 +150,22 @@ export class Renderer {
     const px = player.x, py = player.y;
     const horizon = Math.floor(VH / 2 + (player.pitch + player.viewBob) * S);
     // The eye's height: EYE over the floor the player stands on (0 on a flat level).
-    const eyeZ = EYE + (player.viewZ || 0);
+    let eyeZ = EYE + (player.viewZ || 0);
     const heights = level.hasHeights;
-    if (heights) this.renderHeights(world, { dirX: Math.cos(player.angle), dirY: Math.sin(player.angle), horizon, eyeZ });
+    if (heights) {
+      // Open storeys: the eye may have risen into the storey above (or sunk into the one below)
+      // in a shaft before the player has: draw from the storey it is in. Kept a little off the
+      // boundary, where a storey's floor or ceiling would shrink to a line at the horizon.
+      let root = this.ctxs[0], rootEye = eyeZ;
+      const ci = level.inside(Math.floor(px), Math.floor(py)) ? Math.floor(py) * level.w + Math.floor(px) : -1;
+      if (ci >= 0 && root.up && level.upShaft[ci] && rootEye >= 1) { root = root.up; rootEye -= 1; }
+      else if (ci >= 0 && root.down && level.downShaft[ci] && rootEye < 0) { root = root.down; rootEye += 1; }
+      if (root.down && root.level.downShaft[ci]) rootEye = Math.max(rootEye, 0.02);
+      if (root.up && root.level.upShaft[ci]) rootEye = Math.min(rootEye, 0.98);
+      this.renderHeights(world, { dirX: Math.cos(player.angle), dirY: Math.sin(player.angle), horizon, eyeZ: rootEye, root });
+      // Sprites are this storey's, placed from its own eye height.
+      eyeZ = rootEye + root.z - this.ctxs[0].z;
+    }
 
     // Walls are drawn first, onto the glow layer cleared above, so they only write glow for
     // texels that glow. The order below is walls, then floors and ceilings only where no wall was drawn
@@ -407,35 +443,42 @@ export class Renderer {
    * Each cell's floor and ceiling fill the rows between their near and far edges, and the wall
    * the ray ends on fills what's left (sky above a wall where the ceiling is open). After each
    * step the free rows are kept (cpD/cpTop/cpBot) so sprites behind a step are cut by it.
+   *
+   * Open storeys (ADR 0024): in a shaft, the rows whose ray crosses into the storey above (or
+   * below) inside that cell are handed to the same walk on that storey's grid, from that cell on,
+   * with the eye one wall height lower (or higher). `root` is the storey the eye is in.
    */
-  renderHeights(world, { dirX, dirY, horizon, eyeZ }) {
-    const { level, assets, time, player } = world;
+  renderHeights(world, { dirX, dirY, horizon, eyeZ, root }) {
+    const { assets, time, player } = world;
     const decals = world.decals || null;
     const buf = this.view, glow = this.glow;
     const S = this.scale, VW = this.vw, VH = this.vh, PJ = this.proj;
     const planeX = -dirY * PLANE, planeY = dirX * PLANE;
     const px = player.x, py = player.y;
-    const W = level.w, LH = level.h;
-    const reach = Math.max(64, Math.hypot(level.w, level.h) + 1);
+    const g0 = root || this.ctxOf(world.level);
+    const W = g0.level.w, LH = g0.level.h, N = W * LH;
+    const reach = Math.max(64, Math.hypot(W, LH) + 1);
     const minShade = this.minShade;
-    const floorH = level.heights, ceilH = level.ceilz, light = level.light;
-    const floorIdx = this.floorIdx, ceilIdx = this.ceilIdx;
     const flatTex = this.flatIds.map((id) => assets.animated(id, time, 4));
-    const sky0 = assets.frame(level.sky);
+    // Each storey's eye height, for its flats (the root's is eyeZ).
+    for (const g of this.ctxs) g.eye = eyeZ + g0.z - g.z;
+    const sky0 = assets.frame(g0.level.sky);
     const sky = sky0.detail ? pickDetail(sky0, 1.5 * S) : sky0;
     const skyF = sky === sky0 ? 1 : sky.w / sky0.w, skyWf = SKY_W * skyF, skyHf = SKY_H * skyF;
     const skyData = sky.data, skyW = sky.w;
     this.maskN.fill(0);
     buf.fill(0xff0b0a0c);
     // See-through walls (a chain-link fence): the ray goes on through them, and each is kept as
-    // a mask drawn over what's behind it once the flats are in, as on a flat level.
+    // a mask drawn over what's behind it once the flats are in, as on a flat level. (Only in the
+    // storey the eye is in; seen into another storey, a fence's gaps stay dark.)
     const clear = new Set(this.wallIds.filter((id) => assets.frame(id).hasAlpha));
     const through = clear.size ? (this.throughH || (this.throughH = { layers: [], max: MAX_LAYERS, see: null })) : null;
     if (through) through.see = (id) => clear.has(id);
     const masks = this.masks, maskN = this.maskN;
     let anyMask = false;
 
-    // Which flat each pixel shows ((cell << 1) | floor), -1 for none: filled by the columns.
+    // Which flat each pixel shows ((storey * cells + cell) << 1 | floor), -1 for none: filled by
+    // the columns.
     const flatCode = this.flatCode && this.flatCode.length === VW * VH ? this.flatCode : (this.flatCode = new Int32Array(VW * VH));
     flatCode.fill(-1);
     const colRdx = this.colRdx && this.colRdx.length === VW ? this.colRdx : (this.colRdx = new Float32Array(VW));
@@ -445,30 +488,31 @@ export class Renderer {
     const invRow = this.invRow && this.invRow.length === VH ? this.invRow : (this.invRow = new Float32Array(VH));
     for (let y = 0; y < VH; y++) invRow[y] = PJ / Math.max(0.5, Math.abs(y - horizon + 0.5));
 
-    // A flat (floor or ceiling) of cell ci between rows y0 and y1, at height z.
-    const flat = (x, y0, y1, ci, z, floor, rdx, rdy, skyU) => {
-      const ti = floor ? floorIdx[ci] : ceilIdx[ci];
-      const dz = floor ? eyeZ - z : z - eyeZ;
+    const skyCol = (x, y0, y1, skyU) => {
+      for (let y = y0, k = y0 * VW + x; y < y1; y++, k += VW) {
+        const skyRow = Math.max(0, Math.min(skyHf - 1, skyHf - 1 - Math.floor(((horizon - y) * skyF) / (1.5 * S)))) * skyW;
+        buf[k] = (skyData[skyRow + skyU] | 0xff000000) >>> 0;
+      }
+    };
+
+    // A flat (floor or ceiling) of storey g's cell ci between rows y0 and y1.
+    const flat = (g, x, y0, y1, ci, floor, skyU) => {
+      const ti = floor ? g.floorIdx[ci] : g.ceilIdx[ci];
       if (ti < 0) {
         // No ceiling: the sky (no floor: the void, already black).
-        if (!floor) {
-          for (let y = y0, k = y0 * VW + x; y < y1; y++, k += VW) {
-            const skyRow = Math.max(0, Math.min(skyHf - 1, skyHf - 1 - Math.floor(((horizon - y) * skyF) / (1.5 * S)))) * skyW;
-            buf[k] = (skyData[skyRow + skyU] | 0xff000000) >>> 0;
-          }
-        }
+        if (!floor) skyCol(x, y0, y1, skyU);
         return;
       }
       // Textured: note which cell's floor or ceiling each pixel shows, and shade them all by
       // rows afterwards (rows are kind to memory; this loop runs down a column).
-      const code = (ci << 1) | (floor ? 1 : 0);
+      const code = ((g.gi * N + ci) << 1) | (floor ? 1 : 0);
       for (let y = y0, k = y0 * VW + x; y < y1; y++, k += VW) flatCode[k] = code;
     };
 
     // A vertical surface at distance d between rows y0 and y1: texture t, column u, its top at
-    // height zTop (texture rows repeat every wall height below that), lit s.
+    // height zTop (texture rows repeat every wall height below that), lit s, seen from eye height eye.
     const colShade = this.colShade, colBright = this.colBright;
-    const face = (x, y0, y1, d, t0, u, zTop, s) => {
+    const face = (x, y0, y1, d, t0, u, zTop, s, eye) => {
       const lineH = PJ / d;
       const t = t0.detail ? pickDetail(t0, lineH / t0.h) : t0;
       const tw = t.w, th = t.h, data = t.data, bright = t.bright;
@@ -476,7 +520,7 @@ export class Renderer {
       // Texture row at y0, in texels, wrapped into [0, th): rows repeat every wall height
       // below zTop. Then step down the column (as the flat renderer samples walls).
       const step = th / lineH;
-      let v = ((zTop - eyeZ) * lineH + (y0 - horizon)) * step;
+      let v = ((zTop - eye) * lineH + (y0 - horizon)) * step;
       v -= Math.floor(v / th) * th;
       if (y1 - y0 > th && th <= colShade.length) {
         // Taller than the texture: shade each texel of this column once (2 = see-through).
@@ -505,43 +549,62 @@ export class Renderer {
       }
     };
 
-    for (let x = 0; x < VW; x++) {
-      const camX = (2 * x) / VW - 1;
-      const rdx = dirX + planeX * camX, rdy = dirY + planeY * camX;
-      colRdx[x] = rdx; colRdy[x] = rdy;
-      const ang = player.angle + Math.atan(camX * PLANE);
-      const skyU = (((Math.floor((ang / TAU) * skyWf) % skyWf) + skyWf) % skyWf);
-      if (through) through.layers.length = 0;
-      const hit = castRay(level, px, py, rdx, rdy, reach, through);
-      let layer = 0;
-      const wallD = hit ? Math.max(hit.dist, 1e-4) : 1e9;
-      this.zbuf[x] = wallD;
-      let top = 0, bot = VH, ncp = 0;
-      const cpBase = x * MAX_CP;
-
-      // Walk the cells along the ray (the same DDA as castRay).
-      let mapX = Math.floor(px), mapY = Math.floor(py);
+    /**
+     * Walk storey g's cells along column x's ray from (mapX, mapY), entered at distance dEnter,
+     * filling rows [top, bot) seen from eye height eye. depth 0 is the root storey (it keeps the
+     * sprite clip, the z-buffer, see-through walls and decals); `way` +1 came up from below
+     * (don't look back down), -1 came down from above, 0 either.
+     */
+    const march = (g, x, rdx, rdy, skyU, mapX, mapY, sideX, sideY, dEnter, top, bot, eye, depth, way) => {
+      const level = g.level, floorH = level.heights, ceilH = level.ceilz, light = level.light;
+      const floorIdx = g.floorIdx, ceilIdx = g.ceilIdx;
+      const upS = depth < 2 && way >= 0 && g.up ? level.upShaft : null;
+      const downS = depth < 2 && way <= 0 && g.down ? level.downShaft : null;
       const deltaX = rdx === 0 ? 1e30 : Math.abs(1 / rdx), deltaY = rdy === 0 ? 1e30 : Math.abs(1 / rdy);
       const stepX = rdx < 0 ? -1 : 1, stepY = rdy < 0 ? -1 : 1;
-      let sideX = rdx < 0 ? (px - mapX) * deltaX : (mapX + 1 - px) * deltaX;
-      let sideY = rdy < 0 ? (py - mapY) * deltaY : (mapY + 1 - py) * deltaY;
+      let hit;
+      if (depth === 0) {
+        if (through) through.layers.length = 0;
+        hit = castRay(level, px, py, rdx, rdy, reach, through);
+      } else {
+        // From where the ray enters this cell, kept inside it.
+        const sx = Math.min(mapX + 0.9999, Math.max(mapX + 1e-4, px + rdx * dEnter));
+        const sy = Math.min(mapY + 0.9999, Math.max(mapY + 1e-4, py + rdy * dEnter));
+        hit = castRay(level, sx, sy, rdx, rdy, reach, null);
+        if (hit) hit = { ...hit, dist: hit.dist + dEnter };
+      }
+      let layer = 0;
+      const wallD = hit ? Math.max(hit.dist, 1e-4) : 1e9;
+      if (depth === 0) this.zbuf[x] = wallD;
+      let ncp = 0;
+      const cpBase = x * MAX_CP;
       let ci = level.inside(mapX, mapY) ? mapY * W + mapX : -1;
-      let fz = ci >= 0 ? floorH[ci] : 0, cz = ci >= 0 ? ceilH[ci] : 1;
-      let dEnter = 1e-4;
+      // In a shaft the boundary between the storeys stands in for the floor or ceiling.
+      const fzOf = (c) => (downS && downS[c] ? 0 : floorH[c]);
+      const czOf = (c) => (upS && upS[c] ? 1 : ceilH[c]);
+      let fz = ci >= 0 ? fzOf(ci) : 0, cz = ci >= 0 ? czOf(ci) : 1;
       for (let guard = 0; guard < 1024 && top < bot && ci >= 0; guard++) {
         const side = sideX < sideY ? 0 : 1;
         const dExit = Math.min(side === 0 ? sideX : sideY, wallD);
         // This cell's floor (below the eye) and ceiling (above it), near edge to far edge.
-        if (fz < eyeZ) {
-          const yNear = horizon + ((eyeZ - fz) * PJ) / dEnter, yFar = horizon + ((eyeZ - fz) * PJ) / dExit;
+        if (fz < eye) {
+          const yNear = horizon + ((eye - fz) * PJ) / dEnter, yFar = horizon + ((eye - fz) * PJ) / dExit;
           const y0 = Math.max(top, Math.ceil(yFar)), y1 = Math.min(bot, Math.ceil(yNear));
-          if (y1 > y0) flat(x, y0, y1, ci, fz, true, rdx, rdy, skyU);
+          if (y1 > y0) {
+            // A shaft down: the storey below shows through.
+            if (downS && downS[ci]) march(g.down, x, rdx, rdy, skyU, mapX, mapY, sideX, sideY, dEnter, y0, y1, eye + 1, depth + 1, -1);
+            else flat(g, x, y0, y1, ci, true, skyU);
+          }
           bot = Math.min(bot, Math.max(top, y0));
         }
-        if (cz > eyeZ) {
-          const yNear = horizon - ((cz - eyeZ) * PJ) / dEnter, yFar = horizon - ((cz - eyeZ) * PJ) / dExit;
+        if (cz > eye) {
+          const yNear = horizon - ((cz - eye) * PJ) / dEnter, yFar = horizon - ((cz - eye) * PJ) / dExit;
           const y0 = Math.max(top, Math.ceil(yNear)), y1 = Math.min(bot, Math.ceil(yFar));
-          if (y1 > y0) flat(x, y0, y1, ci, cz, false, rdx, rdy, skyU);
+          if (y1 > y0) {
+            // A shaft up: the storey above shows through.
+            if (upS && upS[ci]) march(g.up, x, rdx, rdy, skyU, mapX, mapY, sideX, sideY, dEnter, y0, y1, eye - 1, depth + 1, 1);
+            else flat(g, x, y0, y1, ci, false, skyU);
+          }
           top = Math.max(top, Math.min(bot, y1));
         }
         if (dExit >= wallD || top >= bot) break;
@@ -549,16 +612,16 @@ export class Renderer {
         if (side === 0) { sideX += deltaX; mapX += stepX; } else { sideY += deltaY; mapY += stepY; }
         dEnter = dExit;
         const ni = mapY * W + mapX;
-        if (!level.inside(mapX, mapY)) break;
+        if (!level.inside(mapX, mapY)) { ci = -1; break; }
         if (level.walls[ni] !== null) {
           // A see-through wall the ray went through: a mask over this cell's front, then on
           // across the cell as if it were open (its floor and ceiling show through the gaps).
-          const lh = through && layer < through.layers.length ? through.layers[layer] : null;
+          const lh = depth === 0 && through && layer < through.layers.length ? through.layers[layer] : null;
           if (!lh || lh.cellX !== mapX || lh.cellY !== mapY) break; // the wall itself is drawn below
           layer++;
           const lineH = PJ / dEnter;
           const lz = floorH[ni];
-          const mTop = horizon - (lz + 1 - eyeZ) * lineH, mBot = horizon + (eyeZ - lz) * lineH;
+          const mTop = horizon - (lz + 1 - eye) * lineH, mBot = horizon + (eye - lz) * lineH;
           const y0 = Math.max(top, Math.ceil(mTop)), y1 = Math.min(bot, Math.ceil(mBot));
           if (y1 > y0 && maskN[x] < MAX_LAYERS) {
             const fixed = level.wallFrame[ni];
@@ -571,49 +634,46 @@ export class Renderer {
             anyMask = true;
           }
         }
-        const nfz = floorH[ni], ncz = ceilH[ni];
+        const nfz = fzOf(ni), ncz = czOf(ni);
         const u0 = side === 0 ? py + dEnter * rdy : px + dEnter * rdx;
         const u = u0 - Math.floor(u0);
         const sideShade = side === 1 ? SIDE_SHADE : 1;
         let changed = false;
         if (nfz > fz) {
           // A step up: its face, from the lower floor to the higher, textured with the higher floor.
-          const yTop = horizon + ((eyeZ - nfz) * PJ) / dEnter, yBot = horizon + ((eyeZ - fz) * PJ) / dEnter;
+          const yTop = horizon + ((eye - nfz) * PJ) / dEnter, yBot = horizon + ((eye - fz) * PJ) / dEnter;
           const y0 = Math.max(top, Math.ceil(yTop)), y1 = Math.min(bot, Math.ceil(yBot));
           const ti = floorIdx[ni];
-          if (y1 > y0 && ti >= 0) face(x, y0, y1, dEnter, flatTex[ti], u, nfz, Math.round(this.light(dEnter, light[ci]) * sideShade * STEP_SHADE));
+          if (y1 > y0 && ti >= 0) face(x, y0, y1, dEnter, flatTex[ti], u, nfz, Math.round(this.light(dEnter, light[ci]) * sideShade * STEP_SHADE), eye);
           if (y1 > y0) bot = Math.min(bot, y0);
           changed = true;
         }
         if (ncz < cz) {
           // The ceiling drops: a lintel or soffit, textured with the lower ceiling.
-          const yTop = horizon - ((cz - eyeZ) * PJ) / dEnter, yBot = horizon - ((ncz - eyeZ) * PJ) / dEnter;
+          const yTop = horizon - ((cz - eye) * PJ) / dEnter, yBot = horizon - ((ncz - eye) * PJ) / dEnter;
           const y0 = Math.max(top, Math.ceil(yTop)), y1 = Math.min(bot, Math.ceil(yBot));
           const ti = ceilIdx[ni] >= 0 ? ceilIdx[ni] : ceilIdx[ci];
-          if (y1 > y0 && ti >= 0) face(x, y0, y1, dEnter, flatTex[ti], u, cz, Math.round(this.light(dEnter, light[ci]) * sideShade * STEP_SHADE));
+          if (y1 > y0 && ti >= 0) face(x, y0, y1, dEnter, flatTex[ti], u, cz, Math.round(this.light(dEnter, light[ci]) * sideShade * STEP_SHADE), eye);
           if (y1 > y0) top = Math.max(top, y1);
           changed = true;
         }
-        if (changed && ncp < MAX_CP) {
+        if (depth === 0 && changed && ncp < MAX_CP) {
           this.cpD[cpBase + ncp] = dEnter; this.cpTop[cpBase + ncp] = top; this.cpBot[cpBase + ncp] = bot; ncp++;
         }
         ci = ni; fz = nfz; cz = ncz;
       }
-      this.cpN[x] = ncp;
+      if (depth === 0) this.cpN[x] = ncp;
 
       // The wall the ray ends on fills the rows left, up to the ceiling it meets (sky above,
       // where the last cell is open to the sky). Its texture is aligned to that cell's floor.
       if (hit && top < bot) {
         const lineH = PJ / wallD;
-        const open = ci >= 0 && ceilIdx[ci] < 0;
+        const open = ci >= 0 && ceilIdx[ci] < 0 && !(upS && upS[ci]);
         const wallTopZ = open ? Math.max(1, fz + 1) : cz;
-        const yTop = horizon - (wallTopZ - eyeZ) * lineH;
+        const yTop = horizon - (wallTopZ - eye) * lineH;
         if (open) {
           const sy1 = Math.min(bot, Math.ceil(yTop));
-          for (let y = top, k = top * VW + x; y < sy1; y++, k += VW) {
-            const skyRow = Math.max(0, Math.min(skyHf - 1, skyHf - 1 - Math.floor(((horizon - y) * skyF) / (1.5 * S)))) * skyW;
-            buf[k] = (skyData[skyRow + skyU] | 0xff000000) >>> 0;
-          }
+          if (sy1 > top) skyCol(x, top, sy1, skyU);
           top = Math.max(top, sy1);
         }
         const id = hit.jamb ? 'int_door_jamb' : hit.id;
@@ -623,12 +683,12 @@ export class Renderer {
         const L = ci >= 0 ? light[ci] : level.ambient;
         const s = Math.round(this.light(wallD, L) * (hit.side === 1 ? SIDE_SHADE : 1));
         if (bot > top) {
-          face(x, top, bot, wallD, t0, hit.u, fz + 1, s);
+          face(x, top, bot, wallD, t0, hit.u, fz + 1, s, eye);
           // Decals on this face of the wall (bullet holes, blood), placed on its lowest wall
           // height, over the floor in front of it, as on a flat level.
-          const wallDecals = decals && wi >= 0 && !hit.door && !hit.jamb ? decals.wallAt(wi, faceOf(hit.side, rdx, rdy)) : undefined;
+          const wallDecals = depth === 0 && decals && wi >= 0 && !hit.door && !hit.jamb ? decals.wallAt(wi, faceOf(hit.side, rdx, rdy)) : undefined;
           if (wallDecals) {
-            const wTop = horizon - (fz + 1 - eyeZ) * lineH;
+            const wTop = horizon - (fz + 1 - eye) * lineH;
             for (const dc of wallDecals) {
               const du = (hit.u - dc.u) / dc.size + 0.5;
               if (du < 0 || du >= 1) continue;
@@ -649,11 +709,21 @@ export class Renderer {
         }
       } else if (!hit && top < bot) {
         // Nothing at all: sky above the horizon, the void below.
-        for (let y = top, k = top * VW + x; y < Math.min(bot, horizon); y++, k += VW) {
-          const skyRow = Math.max(0, Math.min(skyHf - 1, skyHf - 1 - Math.floor(((horizon - y) * skyF) / (1.5 * S)))) * skyW;
-          buf[k] = (skyData[skyRow + skyU] | 0xff000000) >>> 0;
-        }
+        skyCol(x, top, Math.min(bot, horizon), skyU);
       }
+    };
+
+    for (let x = 0; x < VW; x++) {
+      const camX = (2 * x) / VW - 1;
+      const rdx = dirX + planeX * camX, rdy = dirY + planeY * camX;
+      colRdx[x] = rdx; colRdy[x] = rdy;
+      const ang = player.angle + Math.atan(camX * PLANE);
+      const skyU = (((Math.floor((ang / TAU) * skyWf) % skyWf) + skyWf) % skyWf);
+      const mapX = Math.floor(px), mapY = Math.floor(py);
+      const deltaX = rdx === 0 ? 1e30 : Math.abs(1 / rdx), deltaY = rdy === 0 ? 1e30 : Math.abs(1 / rdy);
+      const sideX = rdx < 0 ? (px - mapX) * deltaX : (mapX + 1 - px) * deltaX;
+      const sideY = rdy < 0 ? (py - mapY) * deltaY : (mapY + 1 - py) * deltaY;
+      march(g0, x, rdx, rdy, skyU, mapX, mapY, sideX, sideY, 1e-4, 0, VH, eyeZ, 0, 0);
     }
 
     // ---------------------------------------------------------------- flats, by rows
@@ -673,15 +743,16 @@ export class Renderer {
         if (code !== last || x !== lastX + 1) {
           if (code !== last) {
             last = code;
-            const ci = code >> 1, floor = code & 1;
-            const t0 = flatTex[floor ? floorIdx[ci] : ceilIdx[ci]];
-            const dz = floor ? eyeZ - floorH[ci] : ceilH[ci] - eyeZ;
+            const gc = code >> 1, gi = (gc / N) | 0, ci = gc - gi * N, floor = code & 1;
+            const g = this.ctxs[gi], lv = g.level;
+            const t0 = flatTex[floor ? g.floorIdx[ci] : g.ceilIdx[ci]];
+            const dz = floor ? g.eye - lv.heights[ci] : lv.ceilz[ci] - g.eye;
             dist = dz * inv;
             const t = t0.detail ? pickDetail(t0, PJ / dist / t0.w) : t0; // screen pixels per texel, as the flat renderer
             tw = t.w; th = t.h; mw = tw - 1; mh = th - 1; data = t.data; bright = t.bright;
             const f = 1 - dist / MAX_DIST;
-            sh = Math.min(256, Math.round((f > minShade ? f : minShade) * light[ci]));
-            fl = floor && decals ? decals.floorAt(ci) : undefined;
+            sh = Math.min(256, Math.round((f > minShade ? f : minShade) * lv.light[ci]));
+            fl = floor && decals && g === g0 && lv === world.level ? decals.floorAt(ci) : undefined;
             sx = dist * drx; sy = dist * dry;
           }
           fx = px + dist * colRdx[x]; fy = py + dist * colRdy[x];

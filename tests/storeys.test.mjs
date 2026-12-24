@@ -108,7 +108,7 @@ test('level checks follow stairwells: a good building passes, broken links and l
   const cut = building({ upstairs: [{ type: 'pkp_medkit', x: 2.5, y: 2.5 }] });
   cut.things.splice(1, 1); // no way up
   const e = errors(cut);
-  assert.ok(e.some((m) => /Second floor: No stairwell leads to this storey/.test(m)), e.join('\n'));
+  assert.ok(e.some((m) => /Second floor: No stairwell or stairs lead to this storey/.test(m)), e.join('\n'));
 
   const twoStarts = building({ upstairs: [{ type: 'ed_player_start', x: 2.5, y: 2.5 }] });
   assert.ok(errors(twoStarts).some((m) => /More than one storey has a player start/.test(m)));

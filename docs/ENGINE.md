@@ -176,7 +176,9 @@ A level can give each cell a floor and a ceiling height ([ADR 0023](adr/0023-flo
 
 Columns only note which cell's floor or ceiling each pixel shows; the flats are then shaded by rows, where each run of one flat shares its distance and light. Walls step down their texture column like the flat renderer's. The Underline, with its sunken tracks, benches at 5.4 ms a frame at 2× against 5.1 before it had heights (`npm run bench`).
 
-See-through walls (fences) and wall decals are drawn as on a flat level: the ray carries on through a fence, which is drawn over what's behind it once the flats are in. You can't see one storey from another.
+See-through walls (fences) and wall decals are drawn as on a flat level: the ray carries on through a fence, which is drawn over what's behind it once the flats are in.
+
+**Open storeys** ([ADR 0024](adr/0024-open-storeys.md)): the column walk is a function of the storey it walks (`march` in `renderHeights`). Where a cell is a shaft (no ceiling below, no floor above), the rows whose ray crosses into the other storey inside that cell go to a walk of that storey's grid from the same cell, with the eye a wall height lower or higher, up to two storeys each way. Each pixel's flat code carries its storey, so the one row pass shades every storey's floors and ceilings. The root storey is the one the eye is in; only it keeps the sprite clip, the z-buffer, fences and decals.
 
 ## See-through walls
 

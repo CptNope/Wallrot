@@ -107,12 +107,12 @@ A level can have more than one storey: an upstairs, a basement, a roof ([ADR 002
 
 ```json
 "things": [
-  { "id": "stairs_morgue_up", "type": "ed_stairs", "x": 44.5, "y": 24.5, "angle": 270, "to": "stairs_morgue_down" }
+  { "id": "lift_morgue_up", "type": "ed_stairs", "kind": "elevator", "x": 46.5, "y": 23.5, "angle": 180, "to": "lift_morgue_down" }
 ],
 "storeys": [
-  { "id": "morgue", "name": "Basement: the morgue", "ambient": 70,
-    "walls": { … }, "floors": { … }, "ceilings": { … },
-    "things": [{ "id": "stairs_morgue_down", "type": "ed_stairs", "x": 44.5, "y": 22.5, "angle": 90, "to": "stairs_morgue_up" }, …],
+  { "id": "morgue", "name": "Basement: the morgue", "ambient": 70, "z": -1,
+    "walls": { … }, "floors": { … }, "ceilings": { … }, "heights": { … },
+    "things": [{ "id": "lift_morgue_down", "type": "ed_stairs", "kind": "elevator", "x": 52.5, "y": 20.5, "angle": 90, "to": "lift_morgue_up" }, …],
     "triggers": [ … ] }
 ]
 ```
@@ -124,9 +124,19 @@ A level can have more than one storey: an upstairs, a basement, a roof ([ADR 002
   - Put the matching wall on the cell the marker backs onto: `tex_z0_stairwell` (a doorway onto stairs), `tex_z0_lift` (steel lift doors) or `tex_z0_ladder` (a rung ladder). A lift is usually a one-cell alcove ending in `tex_z0_lift`.
 - **Only the storey you're on runs.** Enemies on other storeys wait. Awake enemies chasing you within about 7 cells of a stairwell follow you through it a moment later.
 - **Triggers act on their own storey**, even when another storey fires them (a lever downstairs can open a door upstairs with a `trigger` action). Trigger ids, `requires.fired` and enemy `onDeath` / `onHalf` work across storeys. `open`, `spawn` and the other actions refer to doors and markers on the trigger's own storey.
-- **One player start**, on any storey. Kill and secret totals count every storey, and the level checks follow stairwells: a storey no stairwell reaches is an error.
+- **One player start**, on any storey. Kill and secret totals count every storey, and the level checks follow stairwells and open stairs: a storey neither reaches is an error.
 
-St. Agnes Hospital has a morgue in its basement, down a stairwell off the east corridor. A service lift in an alcove beside the stairs comes up from the far end of the morgue, so you don't have to walk back through it.
+### Open storeys
+
+Give storeys a `z`, their floor's height in wall heights over the main storey (1 upstairs, -1 a basement; the main storey is 0), and you can see between storeys one apart and walk between them on real stairs ([ADR 0024](adr/0024-open-storeys.md)). In the editor it's the storey's **height**.
+
+- **A shaft** is a cell where the lower storey has no ceiling and the upper storey no floor (`.` in both grids), and neither has a wall. Through it you look up into the storey above or down into the one below: a stairwell, an atrium, a hole in the floor, a balcony over a hall.
+- **Stairs**: build them with [Heights](#heights) on the lower storey, inside the shaft, rising in quarter steps (0.25, 0.5, 0.75); the top step meets a landing on the upper storey. In a shaft each storey takes the other's height, so the stairs are solid from both. Past halfway up (a floor of 0.5) you are on the upper storey; below it, the lower. There's no fade: the two look the same there. Enemies chasing close behind follow, as through a stairwell.
+- Falling into a shaft from upstairs drops you to the storey below, like any ledge.
+- **The checks** catch a cell with no floor upstairs over a wall or ceiling below (a hole into nothing) and a shaft with no floor at the bottom, and warn about a ceiling left open under an upstairs floor (it shows the sky).
+- Not yet: things on the other storey aren't drawn (it waits while you're away from it anyway), and a see-through wall seen into another storey shows dark gaps.
+
+St. Agnes Hospital has a morgue in its basement. A door off the east corridor opens onto a stairwell you can see down, its stairs going down to the morgue door. A service lift in an alcove beside it comes up from the far end of the morgue, so you don't have to walk back through it.
 
 **Floors** can do something to the player: `flr_water` slows you to 70% and splashes, `flr_mud` and `flr_flesh` slow you a little, and `flr_acid` slows you and burns 6 health every half second. The numbers are in `FLOORS` in `src/game/defs.js`.
 
@@ -170,7 +180,7 @@ A trigger fires from `rect: [x, y, w, h]` (the player walks in) or `use: [x, y]`
 | Heights (7) | Paint floor heights | Reset to 0 | Colour shows height: warm up, blue down |
 | Ceil. heights (8) | Paint ceiling heights | Reset to 1 | Red marks a ceiling lower than 1 |
 
-- **Storeys:** the tabs next to the layers switch storeys (Page Up / Page Down); **+ Storey** adds one, walled in, with the main storey's floor and ceiling. With nothing selected, the inspector edits the storey's name, id and light. Place an `ed_stairs` on each of two storeys and they pair up; the inspector's *leads to* changes the pairing. Problems on another storey say which, and clicking one switches to it. P playtests from the cursor on the storey you're on.
+- **Storeys:** the tabs next to the layers switch storeys (Page Up / Page Down); **+ Storey** adds one, walled in, with the main storey's floor and ceiling. With nothing selected, the inspector edits the storey's name, id, light and height (for [open storeys](#open-storeys)). Place an `ed_stairs` on each of two storeys and they pair up; the inspector's *leads to* changes the pairing. Problems on another storey say which, and clicking one switches to it. P playtests from the cursor on the storey you're on.
 - **Tools** for the grid layers: Brush (B), Rect (R), Fill (F, flood fill), Pick (I, or Alt+click) to copy a cell's ID into the brush.
 - **Navigation:** mouse wheel zooms around the cursor; middle-drag or Space+drag pans.
 - **Undo and redo:** Ctrl+Z, Ctrl+Shift+Z (or Ctrl+Y). A whole drag is one step.

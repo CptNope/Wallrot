@@ -4,7 +4,7 @@
 
 import { SOUND_ALIASES, SOUNDS } from '../audio/synth.js';
 import { ACTIONS } from '../game/triggers.js';
-import { Level, MARKERS, storeysOf } from './level.js';
+import { joinStoreys, Level, MARKERS, storeysOf } from './level.js';
 
 /**
  * @param {object} json      a level file
@@ -26,6 +26,24 @@ export function validateLevel(json, ids) {
   st0 = storeys[0].id;
   const err = problem('error', storeys[0]);
   const warn = problem('warning', storeys[0]);
+  joinStoreys(storeys.map((s) => s.l));
+
+  // Open storeys (ADR 0024): cells open between them must be open in both, with a floor at the bottom.
+  for (const lo of storeys) {
+    const up = storeys.find((s) => s.l === lo.l.up);
+    if (!up) continue;
+    const { l } = lo, u = up.l;
+    const holes = [], noBottom = [], skies = [];
+    for (let c = 0; c < l.w * l.h; c++) {
+      const at = [c % l.w + 0.5, Math.floor(c / l.w) + 0.5];
+      if (l.upShaft[c]) { if (!l.floors[c]) noBottom.push(at); continue; }
+      if (u.walls[c] === null && !u.floors[c]) holes.push(at);
+      else if (l.walls[c] === null && !l.ceilings[c] && u.walls[c] === null) skies.push(at);
+    }
+    if (holes.length) problem('error', up)(`${holes.length} cell(s) with no floor over ${lo.name || lo.id}'s walls or ceilings: holes into nothing`, holes[0]);
+    if (noBottom.length) problem('error', lo)(`${noBottom.length} cell(s) open to ${up.name || up.id} have no floor at the bottom`, noBottom[0]);
+    if (skies.length) problem('warning', lo)(`${skies.length} cell(s) with no ceiling under ${up.name || up.id}'s floor show the sky`, skies[0]);
+  }
 
   // Things that link across storeys: trigger ids (chains, requires.fired, onDeath) and stairs.
   const allTriggers = storeys.flatMap((s) => s.l.triggers);
@@ -57,7 +75,7 @@ export function validateLevel(json, ids) {
     for (let y = 0; y < l.h; y++) {
       for (let x = 0; x < l.w; x++) {
         const open = l.walls[y * l.w + x] === null;
-        if (open && !l.floors[y * l.w + x]) err(`No floor under an open cell`, [x, y]);
+        if (open && !l.floors[y * l.w + x] && !(l.downShaft && l.downShaft[y * l.w + x])) err(`No floor under an open cell`, [x, y]);
         if (open && (x === 0 || y === 0 || x === l.w - 1 || y === l.h - 1)) err('Open cell on the map edge: the player could walk off the map', [x, y]);
       }
     }
@@ -159,6 +177,11 @@ export function validateLevel(json, ids) {
       queue.push([ts, nx, ny]);
     };
     for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) step(s, nx, ny);
+    // Stairs you can see: a shaft is the same cell on the storey above or below.
+    const ci = y * l.w + x;
+    for (const [shaft, other] of [[l.upShaft, l.up], [l.downShaft, l.down]]) {
+      if (shaft && shaft[ci]) { const os = storeys.find((o) => o.l === other); if (os) step(os, x, y); }
+    }
     for (const t of stairs) {
       if (t.st !== s || Math.floor(t.x) !== x || Math.floor(t.y) !== y) continue;
       const to = stairs.find((o) => o.id === t.to);
@@ -170,7 +193,7 @@ export function validateLevel(json, ids) {
     const { l } = s;
     const reachable = (x, y) => seen.get(s).has(Math.floor(y) * l.w + Math.floor(x));
     const e = problem('error', s), w = problem('warning', s);
-    if (s !== home && !seen.get(s).size) { e('No stairwell leads to this storey from the start'); continue; }
+    if (s !== home && !seen.get(s).size) { e('No stairwell or stairs lead to this storey from the start'); continue; }
     for (const t of l.things) {
       if (!/^(pkp|wpk|enm|bos)_/.test(t.type) || reachable(t.x, t.y)) continue;
       (collapses ? w : e)(`${t.type} can't be reached from the start`, [t.x, t.y]);

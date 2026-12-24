@@ -1,0 +1,133 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { joinStoreys, Level } from '../src/engine/level.js';
+import { Renderer } from '../src/engine/renderer.js';
+import { Enemy } from '../src/game/entities.js';
+import { World } from '../src/game/world.js';
+import { validateLevel } from '../src/engine/validate.js';
+import { manifest, miniLevel, NO_INPUT, placeholderAssets } from './helpers.mjs';
+
+// A ground floor whose three steps (x 8 to 10) rise east under an open ceiling, and an upstairs
+// whose floor is open over the stairwell (x 7 to 10) with a landing at the top (x 11).
+const GROUND = [
+  '##############',
+  '#..........###',
+  '#..........###',
+  '#..........###',
+  '##############',
+];
+const UP = [
+  '##############',
+  '#######.....##',
+  '#######.....##',
+  '#######.....##',
+  '##############',
+];
+const SHAFT = (r) => r.replace(/^(.{7})..../, '$1oooo'); // x 7 to 10 open
+const STEPS = (r) => r.replace(/^(.{8}).../, '$1abc');
+
+const house = ({ z = 1, ground = [], upstairs = [] } = {}) => {
+  const up = miniLevel(UP);
+  return miniLevel(GROUND, {
+    ceilings: { legend: { '.': 'cel_conc', '#': 'cel_conc' }, rows: GROUND.map((r, y) => (y >= 1 && y <= 3 ? SHAFT(r) : r)) },
+    heights: { legend: { a: 0.25, b: 0.5, c: 0.75 }, rows: GROUND.map((r, y) => (y >= 1 && y <= 3 ? STEPS(r) : r)) },
+    things: [{ type: 'ed_player_start', x: 2.5, y: 2.5, angle: 0 }, ...ground],
+    storeys: [{
+      id: 'upstairs', name: 'Landing', z,
+      walls: { ...up.walls, legend: { ...up.walls.legend, '#': 'tex_z3_tile' } },
+      floors: { legend: { '.': 'flr_lino', '#': 'flr_lino' }, rows: UP.map((r, y) => (y >= 1 && y <= 3 ? SHAFT(r) : r)) },
+      ceilings: up.ceilings,
+      things: upstairs,
+    }],
+  });
+};
+const walk = (w, seconds, input = { forward: 1 }) => { for (let i = 0; i < seconds * 60; i++) w.update(1 / 60, { ...NO_INPUT, ...input }); };
+
+test('storeys one wall height apart are joined through cells open in both', () => {
+  const w = new World(placeholderAssets(), house());
+  const [g, u] = w.storeys.map((st) => st.level);
+  assert.equal(g.up, u);
+  assert.equal(u.down, g);
+  assert.equal(g.upShaft.reduce((a, b) => a + b, 0), 12);
+  // Each borrows the other's height in the shaft: the stairs' ceiling is upstairs' plus one,
+  // upstairs' floor there is the step under it less one.
+  assert.equal(g.ceilZ(9.5, 2.5), 2);
+  assert.equal(u.floorZ(9.5, 2.5), -0.5);
+  assert.equal(u.floorZ(11.5, 2.5), 0);
+  assert.equal(g.ceilZ(3.5, 2.5), 1, 'outside the shaft nothing changes');
+  // Without a z (or two apart) nothing is joined.
+  assert.equal(new World(placeholderAssets(), house({ z: null })).level.up, null);
+  const apart = [new Level(house()), new Level({ ...house().storeys[0], size: house().size, z: 2 })];
+  assert.equal(joinStoreys(apart), 0);
+});
+
+test('the player walks up the stairs onto the storey above with no fade, and back down', () => {
+  const w = new World(placeholderAssets(), house());
+  walk(w, 3);
+  assert.equal(w.storey.id, 'upstairs', `on the landing (x = ${w.player.x.toFixed(2)}, z = ${w.player.z})`);
+  assert.ok(w.player.x > 11, 'climbed to the top');
+  assert.equal(w.player.z, 0);
+  assert.equal(w.fade, 0, 'no fade');
+  w.player.angle = Math.PI;
+  walk(w, 3);
+  assert.equal(w.storey.id, 'main', 'and back down the same stairs');
+  assert.ok(w.player.x < 7);
+  assert.equal(w.player.z, 0);
+});
+
+test('enemies chasing close behind follow up the stairs', () => {
+  const w = new World(placeholderAssets(), house({ ground: [{ type: 'enm_shambler', x: 4.5, y: 2.5, angle: 0 }] }));
+  const e = w.things.find((t) => t instanceof Enemy);
+  e.awake = true; e.target = w.player;
+  w.player.x = 9.5; w.player.z = w.player.viewZ = 0.5;
+  w.update(1 / 60, NO_INPUT);
+  assert.equal(w.storey.id, 'upstairs');
+  for (let i = 0; i < 400 && !w.things.includes(e); i++) w.update(1 / 60, NO_INPUT);
+  assert.ok(w.things.includes(e), 'the shambler came up after the player');
+});
+
+test('looking up the stairwell shows upstairs, and looking down it shows the stairs', () => {
+  const draw = (json, x, y, angle, pitch = 0) => {
+    const w = new World(placeholderAssets(), json);
+    const st = w.storeys.find((o) => o.level.floorZ(x, y) <= 0.5 && !o.level.blocks(Math.floor(x), Math.floor(y)) && (o.id === 'main' ? x < 11 : x >= 7));
+    if (st !== w.storey) w.enterStorey(st);
+    Object.assign(w.player, { x, y, angle, pitch, z: w.level.floorZ(x, y), viewZ: w.level.floorZ(x, y) });
+    const r = new Renderer(1);
+    r.render(w);
+    return { r, px: r.view };
+  };
+  const dark = (px, y0, y1, r) => {
+    let n = 0, all = 0;
+    for (let y = y0; y < y1; y++) for (let x = 0; x < r.vw; x++) { all++; if ((px[y * r.vw + x] & 0xffffff) === 0x0c0a0b) n++; }
+    return n / all;
+  };
+  // From the foot of the stairs, looking up at them: with the storeys joined, upstairs' walls
+  // fill the shaft; without, it's open sky.
+  const joined = draw(house(), 5.5, 2.5, 0, 40), apart = draw(house({ z: null }), 5.5, 2.5, 0, 40);
+  let diff = 0;
+  for (let i = 0; i < joined.px.length; i++) if (joined.px[i] !== apart.px[i]) diff++;
+  assert.ok(diff > joined.px.length * 0.05, `upstairs shows through the shaft (${diff} pixels differ)`);
+  // From the landing, looking down the stairs: no void below the horizon.
+  const down = draw(house(), 11.5, 2.5, Math.PI, -40);
+  const h = Math.floor(down.r.vh / 2 - 40 * down.r.scale);
+  assert.ok(dark(down.px, h + 4, down.r.vh, down.r) < 0.02, 'the stairs below are drawn, not the void');
+  const noJoin = draw(house({ z: null }), 11.5, 2.5, Math.PI, -40);
+  let below = 0;
+  for (let i = (h + 4) * down.r.vw; i < down.px.length; i++) if (down.px[i] !== noJoin.px[i]) below++;
+  assert.ok(below > (down.r.vh - h - 4) * down.r.vw * 0.3, `unjoined, the open floor shows something else (${below} pixels differ)`);
+});
+
+test('the level checks follow stairs you can see, and catch holes into nothing', () => {
+  const IDS = new Set(manifest.assets.map((a) => a.id));
+  const errors = (json) => validateLevel(json, IDS).filter((p) => p.severity === 'error').map((p) => p.message);
+  assert.deepEqual(errors(house()), [], 'the house is fine: upstairs is reached by its stairs');
+  // A hole upstairs over a ground-floor wall.
+  const holey = house();
+  holey.storeys[0].floors.rows[1] = holey.storeys[0].floors.rows[1].replace(/^(.{11})./, '$1o');
+  holey.walls.rows[1] = holey.walls.rows[1].replace(/^(.{11})./, '$1#');
+  assert.ok(errors(holey).some((m) => /Landing: 1 cell\(s\) with no floor over main's walls or ceilings/.test(m)), errors(holey).join('\n'));
+  // A shaft with no floor at the bottom.
+  const bottomless = house();
+  bottomless.floors = { legend: { '.': 'flr_conc', '#': 'flr_conc' }, rows: GROUND.map((r, y) => (y === 2 ? r.replace(/^(.{7})./, '$1o') : r)) };
+  assert.ok(errors(bottomless).some((m) => /1 cell\(s\) open to Landing have no floor at the bottom/.test(m)), errors(bottomless).join('\n'));
+});
