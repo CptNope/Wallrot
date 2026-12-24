@@ -11550,6 +11550,1110 @@
   "score": 0.223,
   "status": "ok"
  },
+ "assets/sprites/enemies/enm_screamer_angles_idle_a2_f1.png": {
+  "raw": "art-source/enm_screamer_angles/idle_a2_f1-cut.png",
+  "box": [
+   15.0,
+   15.0,
+   240.5,
+   887.0
+  ],
+  "at": [
+   25,
+   6,
+   15,
+   58
+  ],
+  "status": "ok",
+  "locked": true,
+  "source": "redraw",
+  "normalPalette": [
+   0,
+   1,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29
+  ],
+  "glowPalette": [
+   38
+  ]
+ },
+ "assets/sprites/enemies/enm_screamer_angles_idle_a2_f2.png": {
+  "raw": "art-source/enm_screamer_angles/idle_a2_f2-cut.png",
+  "box": [
+   15.1,
+   15.1,
+   241.1,
+   889.0
+  ],
+  "at": [
+   26,
+   6,
+   15,
+   58
+  ],
+  "status": "ok",
+  "locked": true,
+  "source": "redraw",
+  "normalPalette": [
+   0,
+   1,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29
+  ],
+  "glowPalette": [
+   38
+  ]
+ },
+ "assets/sprites/enemies/enm_screamer_angles_idle_a3_f1.png": {
+  "raw": "art-source/enm_screamer_angles/idle_a3_f1-cut.png",
+  "box": [
+   14.8,
+   14.8,
+   163.3,
+   876.0
+  ],
+  "at": [
+   26,
+   6,
+   10,
+   58
+  ],
+  "status": "ok",
+  "locked": true,
+  "source": "redraw",
+  "normalPalette": [
+   0,
+   1,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29
+  ],
+  "glowPalette": [
+   38
+  ]
+ },
+ "assets/sprites/enemies/enm_screamer_angles_idle_a3_f2.png": {
+  "raw": "art-source/enm_screamer_angles/idle_a3_f2-cut.png",
+  "box": [
+   14.8,
+   14.8,
+   162.8,
+   873.0
+  ],
+  "at": [
+   26,
+   6,
+   10,
+   58
+  ],
+  "status": "ok",
+  "locked": true,
+  "source": "redraw",
+  "normalPalette": [
+   0,
+   1,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29
+  ],
+  "glowPalette": [
+   38
+  ]
+ },
+ "assets/sprites/enemies/enm_screamer_angles_idle_a4_f1.png": {
+  "raw": "art-source/enm_screamer_angles/idle_a4_f1-cut.png",
+  "box": [
+   15.0,
+   15.0,
+   239.5,
+   883.0
+  ],
+  "at": [
+   23,
+   6,
+   15,
+   58
+  ],
+  "status": "ok",
+  "locked": true,
+  "source": "redraw",
+  "normalPalette": [
+   0,
+   1,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29
+  ],
+  "glowPalette": [
+   38
+  ]
+ },
+ "assets/sprites/enemies/enm_screamer_angles_idle_a4_f2.png": {
+  "raw": "art-source/enm_screamer_angles/idle_a4_f2-cut.png",
+  "box": [
+   14.9,
+   14.9,
+   253.3,
+   879.0
+  ],
+  "at": [
+   23,
+   6,
+   16,
+   58
+  ],
+  "status": "ok",
+  "locked": true,
+  "source": "redraw",
+  "normalPalette": [
+   0,
+   1,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29
+  ],
+  "glowPalette": [
+   38
+  ]
+ },
+ "assets/sprites/enemies/enm_screamer_angles_idle_a5_f1.png": {
+  "raw": "art-source/enm_screamer_angles/idle_a5_f1-cut.png",
+  "box": [
+   14.9,
+   14.9,
+   298.0,
+   879.0
+  ],
+  "at": [
+   23,
+   6,
+   19,
+   58
+  ],
+  "status": "ok",
+  "locked": true,
+  "source": "redraw",
+  "normalPalette": [
+   0,
+   1,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29
+  ],
+  "glowPalette": [
+   38
+  ]
+ },
+ "assets/sprites/enemies/enm_screamer_angles_idle_a5_f2.png": {
+  "raw": "art-source/enm_screamer_angles/idle_a5_f2-cut.png",
+  "box": [
+   14.8,
+   14.8,
+   311.1,
+   874.0
+  ],
+  "at": [
+   22,
+   6,
+   20,
+   58
+  ],
+  "status": "ok",
+  "locked": true,
+  "source": "redraw",
+  "normalPalette": [
+   0,
+   1,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29
+  ],
+  "glowPalette": [
+   38
+  ]
+ },
+ "assets/sprites/enemies/enm_screamer_angles_walk_a2_f1.png": {
+  "raw": "art-source/enm_screamer_angles/walk_a2_f1-cut.png",
+  "box": [
+   15.4,
+   15.4,
+   276.4,
+   906.0
+  ],
+  "at": [
+   24,
+   6,
+   17,
+   58
+  ],
+  "status": "ok",
+  "locked": true,
+  "source": "redraw",
+  "normalPalette": [
+   0,
+   1,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29
+  ],
+  "glowPalette": [
+   38
+  ]
+ },
+ "assets/sprites/enemies/enm_screamer_angles_walk_a2_f2.png": {
+  "raw": "art-source/enm_screamer_angles/walk_a2_f2-cut.png",
+  "box": [
+   15.2,
+   15.2,
+   273.7,
+   897.0
+  ],
+  "at": [
+   25,
+   6,
+   17,
+   58
+  ],
+  "status": "ok",
+  "locked": true,
+  "source": "redraw",
+  "normalPalette": [
+   0,
+   1,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29
+  ],
+  "glowPalette": [
+   38
+  ]
+ },
+ "assets/sprites/enemies/enm_screamer_angles_walk_a2_f3.png": {
+  "raw": "art-source/enm_screamer_angles/walk_a2_f3-cut.png",
+  "box": [
+   15.2,
+   15.2,
+   257.9,
+   895.0
+  ],
+  "at": [
+   26,
+   6,
+   16,
+   58
+  ],
+  "status": "ok",
+  "locked": true,
+  "source": "redraw",
+  "normalPalette": [
+   0,
+   1,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29
+  ],
+  "glowPalette": [
+   38
+  ]
+ },
+ "assets/sprites/enemies/enm_screamer_angles_walk_a2_f4.png": {
+  "raw": "art-source/enm_screamer_angles/walk_a2_f4-cut.png",
+  "box": [
+   15.4,
+   15.4,
+   246.5,
+   909.0
+  ],
+  "at": [
+   25,
+   6,
+   15,
+   58
+  ],
+  "status": "ok",
+  "locked": true,
+  "source": "redraw",
+  "normalPalette": [
+   0,
+   1,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29
+  ],
+  "glowPalette": [
+   38
+  ]
+ },
+ "assets/sprites/enemies/enm_screamer_angles_walk_a3_f1.png": {
+  "raw": "art-source/enm_screamer_angles/walk_a3_f1-cut.png",
+  "box": [
+   15.1,
+   15.1,
+   151.2,
+   892.0
+  ],
+  "at": [
+   27,
+   6,
+   9,
+   58
+  ],
+  "status": "ok",
+  "locked": true,
+  "source": "redraw",
+  "normalPalette": [
+   0,
+   1,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29
+  ],
+  "glowPalette": [
+   38
+  ]
+ },
+ "assets/sprites/enemies/enm_screamer_angles_walk_a3_f2.png": {
+  "raw": "art-source/enm_screamer_angles/walk_a3_f2-cut.png",
+  "box": [
+   14.9,
+   14.9,
+   163.9,
+   879.0
+  ],
+  "at": [
+   28,
+   6,
+   10,
+   58
+  ],
+  "status": "ok",
+  "locked": true,
+  "source": "redraw",
+  "normalPalette": [
+   0,
+   1,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29
+  ],
+  "glowPalette": [
+   38
+  ]
+ },
+ "assets/sprites/enemies/enm_screamer_angles_walk_a3_f3.png": {
+  "raw": "art-source/enm_screamer_angles/walk_a3_f3-cut.png",
+  "box": [
+   14.9,
+   14.9,
+   163.9,
+   879.0
+  ],
+  "at": [
+   27,
+   6,
+   10,
+   58
+  ],
+  "status": "ok",
+  "locked": true,
+  "source": "redraw",
+  "normalPalette": [
+   0,
+   1,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29
+  ],
+  "glowPalette": [
+   38
+  ]
+ },
+ "assets/sprites/enemies/enm_screamer_angles_walk_a3_f4.png": {
+  "raw": "art-source/enm_screamer_angles/walk_a3_f4-cut.png",
+  "box": [
+   15.1,
+   15.1,
+   165.6,
+   888.0
+  ],
+  "at": [
+   26,
+   6,
+   10,
+   58
+  ],
+  "status": "ok",
+  "locked": true,
+  "source": "redraw",
+  "normalPalette": [
+   0,
+   1,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29
+  ],
+  "glowPalette": [
+   38
+  ]
+ },
+ "assets/sprites/enemies/enm_screamer_angles_walk_a4_f1.png": {
+  "raw": "art-source/enm_screamer_angles/walk_a4_f1-cut.png",
+  "box": [
+   14.9,
+   14.9,
+   239.2,
+   882.0
+  ],
+  "at": [
+   23,
+   6,
+   15,
+   58
+  ],
+  "status": "ok",
+  "locked": true,
+  "source": "redraw",
+  "normalPalette": [
+   0,
+   1,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29
+  ],
+  "glowPalette": [
+   38
+  ]
+ },
+ "assets/sprites/enemies/enm_screamer_angles_walk_a4_f2.png": {
+  "raw": "art-source/enm_screamer_angles/walk_a4_f2-cut.png",
+  "box": [
+   14.9,
+   14.9,
+   268.5,
+   880.0
+  ],
+  "at": [
+   21,
+   6,
+   17,
+   58
+  ],
+  "status": "ok",
+  "locked": true,
+  "source": "redraw",
+  "normalPalette": [
+   0,
+   1,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29
+  ],
+  "glowPalette": [
+   38
+  ]
+ },
+ "assets/sprites/enemies/enm_screamer_angles_walk_a4_f3.png": {
+  "raw": "art-source/enm_screamer_angles/walk_a4_f3-cut.png",
+  "box": [
+   14.9,
+   14.9,
+   253.3,
+   879.0
+  ],
+  "at": [
+   23,
+   6,
+   16,
+   58
+  ],
+  "status": "ok",
+  "locked": true,
+  "source": "redraw",
+  "normalPalette": [
+   0,
+   1,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29
+  ],
+  "glowPalette": [
+   38
+  ]
+ },
+ "assets/sprites/enemies/enm_screamer_angles_walk_a4_f4.png": {
+  "raw": "art-source/enm_screamer_angles/walk_a4_f4-cut.png",
+  "box": [
+   15.0,
+   15.0,
+   270.6,
+   887.0
+  ],
+  "at": [
+   22,
+   6,
+   17,
+   58
+  ],
+  "status": "ok",
+  "locked": true,
+  "source": "redraw",
+  "normalPalette": [
+   0,
+   1,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29
+  ],
+  "glowPalette": [
+   38
+  ]
+ },
+ "assets/sprites/enemies/enm_screamer_angles_walk_a5_f1.png": {
+  "raw": "art-source/enm_screamer_angles/walk_a5_f1-cut.png",
+  "box": [
+   15.1,
+   15.1,
+   317.8,
+   893.0
+  ],
+  "at": [
+   22,
+   6,
+   20,
+   58
+  ],
+  "status": "ok",
+  "locked": true,
+  "source": "redraw",
+  "normalPalette": [
+   0,
+   1,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29
+  ],
+  "glowPalette": [
+   38
+  ]
+ },
+ "assets/sprites/enemies/enm_screamer_angles_walk_a5_f2.png": {
+  "raw": "art-source/enm_screamer_angles/walk_a5_f2-cut.png",
+  "box": [
+   14.8,
+   14.8,
+   311.4,
+   875.0
+  ],
+  "at": [
+   22,
+   6,
+   20,
+   58
+  ],
+  "status": "ok",
+  "locked": true,
+  "source": "redraw",
+  "normalPalette": [
+   0,
+   1,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29
+  ],
+  "glowPalette": [
+   38
+  ]
+ },
+ "assets/sprites/enemies/enm_screamer_angles_walk_a5_f3.png": {
+  "raw": "art-source/enm_screamer_angles/walk_a5_f3-cut.png",
+  "box": [
+   14.9,
+   14.9,
+   313.2,
+   880.0
+  ],
+  "at": [
+   24,
+   6,
+   20,
+   58
+  ],
+  "status": "ok",
+  "locked": true,
+  "source": "redraw",
+  "normalPalette": [
+   0,
+   1,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29
+  ],
+  "glowPalette": [
+   38
+  ]
+ },
+ "assets/sprites/enemies/enm_screamer_angles_walk_a5_f4.png": {
+  "raw": "art-source/enm_screamer_angles/walk_a5_f4-cut.png",
+  "box": [
+   15.0,
+   15.0,
+   299.7,
+   884.0
+  ],
+  "at": [
+   23,
+   6,
+   19,
+   58
+  ],
+  "status": "ok",
+  "locked": true,
+  "source": "redraw",
+  "normalPalette": [
+   0,
+   1,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29
+  ],
+  "glowPalette": [
+   38
+  ]
+ },
  "assets/sprites/enemies/enm_screamer_die_a1_f1.png": {
   "raw": "art-source/enm_screamer/die-raw.png",
   "box": [

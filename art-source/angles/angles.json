@@ -30,7 +30,13 @@
   "enm_spitter": {
    "glow": "loose"
   },
-  "enm_screamer": {},
+  "enm_screamer": {
+   "flip": [
+    "walk_a4_f1",
+    "walk_a4_f2",
+    "walk_a4_f3"
+   ]
+  },
   "enm_brute": {},
   "enm_hazmat": {},
   "enm_dog": {}
