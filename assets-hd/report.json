@@ -1,5 +1,5 @@
 {
- "built": 912,
+ "built": 915,
  "recoloured": 34,
  "kept": [
   "assets/weapons/wpn_dbl_flash_f1.png",
@@ -413,7 +413,7 @@
    4
   ]
  ],
- "bytes": 9718624,
+ "bytes": 9765707,
  "variants": [
   [
    "assets/textures/flats/cel_drop_light_f2.png",

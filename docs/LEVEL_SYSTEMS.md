@@ -121,7 +121,7 @@ A level can have more than one storey: an upstairs, a basement, a roof ([ADR 002
 - **Lifts and ladders** are stairwells with a `kind` (the same on both ends; the editor sets both):
   - `"kind": "elevator"`: the screen darkens as the doors close, the car rides for a moment in the dark with a hum, then dings, and the first plain door within two cells in front of the arrival marker opens. Nobody follows you into a lift. You can't move during the ride.
   - `"kind": "ladder"`, with `"dir": "up"` or `"down"` for which way that end climbs: the view tips up (or down) the rungs and bobs, the weapon lowered, for 0.7 s before you arrive. Enemies follow as on stairs, except dogs, crawlers, bloaters and brutes, which can't climb.
-  - There's no lift or ladder art yet: a lift is a one-cell alcove or a small room behind a door; a ladder needs a ladder decal on its wall.
+  - Put the matching wall on the cell the marker backs onto: `tex_z0_stairwell` (a doorway onto stairs), `tex_z0_lift` (steel lift doors) or `tex_z0_ladder` (a rung ladder). A lift is usually a one-cell alcove ending in `tex_z0_lift`.
 - **Only the storey you're on runs.** Enemies on other storeys wait. Awake enemies chasing you within about 7 cells of a stairwell follow you through it a moment later.
 - **Triggers act on their own storey**, even when another storey fires them (a lever downstairs can open a door upstairs with a `trigger` action). Trigger ids, `requires.fired` and enemy `onDeath` / `onHalf` work across storeys. `open`, `spawn` and the other actions refer to doors and markers on the trigger's own storey.
 - **One player start**, on any storey. Kill and secret totals count every storey, and the level checks follow stairwells: a storey no stairwell reaches is an error.

@@ -3362,6 +3362,14 @@
    256,
    256
   ],
+  "assets/textures/walls/tex_z0_ladder.png": [
+   256,
+   256
+  ],
+  "assets/textures/walls/tex_z0_lift.png": [
+   256,
+   256
+  ],
   "assets/textures/walls/tex_z0_metal_corr.png": [
    256,
    256
@@ -3375,6 +3383,10 @@
    256
   ],
   "assets/textures/walls/tex_z0_sign_blank.png": [
+   256,
+   256
+  ],
+  "assets/textures/walls/tex_z0_stairwell.png": [
    256,
    256
   ],

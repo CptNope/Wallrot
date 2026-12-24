@@ -2,7 +2,7 @@
 
 The rules every sprite and texture follows. The full asset list is in [ASSETS.md](ASSETS.md), every ready-to-paste prompt is in [PROMPTS.md](PROMPTS.md), and both are generated from [`tools/asset-source.mjs`](../tools/asset-source.mjs).
 
-**At a glance:** 863 images, 151 of them in the tier 1 vertical slice. One 40-colour palette. 64 × 64 textures. Billboard sprites anchored bottom-centre. Front-facing enemies in version 1; the Shambler, its recolours and both raiders also have side and back views (ADR 0004, version 2). Every image starts as an AI generation and is finished by hand, except the turning views of boxy props, which are rendered from a 3D model of the prop (see `art-source/views/`), and enemy angle views, redrawn from the enemy's own front frames (see `art-source/angles/`).
+**At a glance:** 1,058 images, 151 of them in the tier 1 vertical slice. One 40-colour palette. 64 × 64 textures. Billboard sprites anchored bottom-centre. Enemies face front in version 1; since version 2 every enemy also has side and back views for idle and its move (ADR 0004). Every image starts as an AI generation and is finished by hand, except the turning views of boxy props, which are rendered from a 3D model of the prop (see `art-source/views/`), and enemy angle views, redrawn from the enemy's own front frames (see `art-source/angles/`).
 
 - [Art direction](#art-direction)
 - [Palette](#palette)

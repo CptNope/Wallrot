@@ -8,7 +8,7 @@
   "ambient": 110,
   "startKit": { "weapons": ["wpn_axe", "wpn_pistol", "wpn_shotgun", "wpn_dbl", "wpn_rifle", "wpn_pipebomb"], "ammo": { "9mm": 80, "shells": 24, "rifle": 60, "bombs": 2 }, "health": 100, "armor": 25 },
   "walls": {
-    "legend": { "X": "tex_z0_conc_b", "C": "tex_z0_conc_a", "T": "tex_z3_tile", "t": "tex_z3_tile_c", "B": "tex_z3_tile_blood", "P": "tex_z3_tarp", "W": "tex_z3_window", "K": "tex_z3_cabinet", "M": "tex_z3_monitor", "Q": "int_terminal", "S": "int_switch_button", "A": "int_alarm", "E": "int_door_exit" },
+    "legend": { "X": "tex_z0_conc_b", "C": "tex_z0_conc_a", "T": "tex_z3_tile", "t": "tex_z3_tile_c", "B": "tex_z3_tile_blood", "P": "tex_z3_tarp", "W": "tex_z3_window", "K": "tex_z3_cabinet", "M": "tex_z3_monitor", "Q": "int_terminal", "S": "int_switch_button", "A": "int_alarm", "E": "int_door_exit", "U": "tex_z0_stairwell", "V": "tex_z0_lift" },
     "rows": [
       "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
       "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
@@ -33,9 +33,9 @@
       "XTT............................................T..........TX",
       "XXT..............tTATtTTTtTTTt.TTtATTtTTTtTT.tTT..........MX",
       "XXt..............TXT.....P...............TX...XT..........tX",
-      "XXXtTT.tTTTtTTTtTXXt.....P...............TX....t...K..K...TX",
+      "XXXtTT.tTTTtTTTtTXXt.....P...............TX....V...K..K...TX",
       "XXXXt...tXXXXXXXXXXT.....................AX...XT..........EX",
-      "XXXXT...TXXXXXXXXXXT.....P...............tXXXXXT..........TX",
+      "XXXXT...TXXXXXXXXXXT.....P...............tXXUXXT..........TX",
       "XXCCCC.CCCCCCCCCCXXXPP.PPPPPPPPP.PPTTTTTTXXXXXXT..........tX",
       "XC...............CXB.......P.......T.....TXXXXXXTTTtTTTtTTXX",
       "XC...............CXB.......P.......T.....TXXXXXXXXXXXXXXXXXX",
@@ -328,7 +328,7 @@
       "name": "Basement: the morgue",
       "ambient": 70,
       "walls": {
-        "legend": { "X": "tex_z0_conc_b", "C": "tex_z0_conc_a", "T": "tex_z3_tile", "t": "tex_z3_tile_c", "B": "tex_z3_tile_blood", "K": "tex_z3_cabinet" },
+        "legend": { "X": "tex_z0_conc_b", "C": "tex_z0_conc_a", "T": "tex_z3_tile", "t": "tex_z3_tile_c", "B": "tex_z3_tile_blood", "K": "tex_z3_cabinet", "U": "tex_z0_stairwell", "V": "tex_z0_lift" },
         "rows": [
           "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
           "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
@@ -349,9 +349,9 @@
           "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
           "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXCCCCCXXXXXXXXXXXXXXXXXXXXXXXXX",
           "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXC...CXXXXXXXXXXXXXXXXXXXXXXXXX",
-          "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXC...CXXXXXXXXXXXXXXXXXXXXXXXXX",
+          "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXC...CXXXXXXXXXXXXXXXXXVXXXXXXX",
           "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXCC.CCCCCCCCXXXXXXXCCCC.CCCCXXX",
-          "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXC.........CXCCCCCXC.......CXXX",
+          "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXC.........CXCCUCCXC.......CXXX",
           "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXC.........CXC...CXC.......CXXX",
           "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXC.........CXC...CXC.......CXXX",
           "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXC.........CXC...CXC.......CXXX",
