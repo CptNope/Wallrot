@@ -113,7 +113,7 @@ export function heightClear(level, x, y, dx, dy, z, slope, maxDist) {
     const cx = Math.floor(x + dx * t), cy = Math.floor(y + dy * t);
     if (!level.inside(cx, cy)) return t;
     const i = cy * W + cx, h = z + slope * t;
-    if (H[i] > h || C[i] < h) return t;
+    if (H[i] > h || (C[i] < h && level.ceilings[i])) return t; // no ceiling texture is open sky: nothing to hit
   }
   return maxDist;
 }

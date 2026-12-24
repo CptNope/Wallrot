@@ -106,11 +106,41 @@ export class Renderer {
       ceilIdx: Int16Array.from(l.ceilings, (v) => (v ? index.get(v) : -1)),
     }));
     for (const g of this.ctxs) { g.up = this.ctxs.find((o) => o.level === g.level.up) || null; g.down = this.ctxs.find((o) => o.level === g.level.down) || null; }
+    // Cells that need the height renderer (see seesHeights).
+    this.bumpy = Uint8Array.from(level.heights, (z, i) => (level.walls[i] === null && (z !== 0 || level.ceilz[i] !== 1) ? 1 : 0));
     this.floorIdx = this.ctxs[0].floorIdx;
     this.ceilIdx = this.ctxs[0].ceilIdx;
     this.wallIds = [...new Set(levels.flatMap((l) => l.walls).filter(Boolean))]; // checked each frame for see-through art
     this.cellFrame = new Int8Array(level.w * level.h); // per-cell frame of flickering flats
     this.flickerCells = null;
+  }
+
+  /**
+   * Does the view take in any cell that isn't flat (floor 0, ceiling 1)? If not, the flat renderer
+   * draws the same picture faster, so a level pays for heights only where they can be seen.
+   */
+  seesHeights(level, assets, px, py, dirX, dirY, planeX, planeY, viewZ) {
+    if (viewZ !== 0) return true;
+    const W = level.w, VW = this.vw, bumpy = this.bumpy;
+    const reach = Math.max(64, Math.hypot(level.w, level.h) + 1);
+    const clear = new Set(this.wallIds.filter((id) => assets.frame(id).hasAlpha));
+    const thr = clear.size ? { layers: [], max: MAX_LAYERS, see: (id) => clear.has(id) } : null;
+    // Every column, but spread out first: a view with heights in it is found out in a few rays.
+    for (let s = 0; s < 16; s++) for (let x = s; x < VW; x += 16) {
+      const camX = (2 * x) / VW - 1, rdx = dirX + planeX * camX, rdy = dirY + planeY * camX;
+      if (thr) thr.layers.length = 0;
+      const hit = castRay(level, px, py, rdx, rdy, reach, thr);
+      const end = hit ? hit.dist : reach;
+      const deltaX = rdx === 0 ? 1e30 : Math.abs(1 / rdx), deltaY = rdy === 0 ? 1e30 : Math.abs(1 / rdy);
+      const stepX = rdx < 0 ? -1 : 1, stepY = rdy < 0 ? -1 : 1;
+      let mx = Math.floor(px), my = Math.floor(py);
+      let sideX = rdx < 0 ? (px - mx) * deltaX : (mx + 1 - px) * deltaX, sideY = rdy < 0 ? (py - my) * deltaY : (my + 1 - py) * deltaY;
+      for (let d = 0; d < end && level.inside(mx, my);) {
+        if (bumpy[my * W + mx]) return true;
+        if (sideX < sideY) { d = sideX; sideX += deltaX; mx += stepX; } else { d = sideY; sideY += deltaY; my += stepY; }
+      }
+    }
+    return false;
   }
 
   /** The drawing context of a level prepared with the current one. */
@@ -151,7 +181,7 @@ export class Renderer {
     const horizon = Math.floor(VH / 2 + (player.pitch + player.viewBob) * S);
     // The eye's height: EYE over the floor the player stands on (0 on a flat level).
     let eyeZ = EYE + (player.viewZ || 0);
-    const heights = level.hasHeights;
+    const heights = level.hasHeights && this.seesHeights(level, assets, px, py, dirX, dirY, planeX, planeY, player.viewZ || 0);
     if (heights) {
       // Open storeys: the eye may have risen into the storey above (or sunk into the one below)
       // in a shaft before the player has: draw from the storey it is in. Kept a little off the
@@ -513,11 +543,11 @@ export class Renderer {
     const invRow = this.invRow && this.invRow.length === VH ? this.invRow : (this.invRow = new Float32Array(VH));
     for (let y = 0; y < VH; y++) invRow[y] = PJ / Math.max(0.5, Math.abs(y - horizon + 0.5));
 
+    // The sky's row for each screen row, once a frame.
+    const skyRows = this.skyRows && this.skyRows.length === VH ? this.skyRows : (this.skyRows = new Int32Array(VH));
+    for (let y = 0; y < VH; y++) skyRows[y] = Math.max(0, Math.min(skyHf - 1, skyHf - 1 - Math.floor(((horizon - y) * skyF) / (1.5 * S)))) * skyW;
     const skyCol = (x, y0, y1, skyU) => {
-      for (let y = y0, k = y0 * VW + x; y < y1; y++, k += VW) {
-        const skyRow = Math.max(0, Math.min(skyHf - 1, skyHf - 1 - Math.floor(((horizon - y) * skyF) / (1.5 * S)))) * skyW;
-        buf[k] = (skyData[skyRow + skyU] | 0xff000000) >>> 0;
-      }
+      for (let y = y0, k = y0 * VW + x; y < y1; y++, k += VW) buf[k] = skyData[skyRows[y] + skyU] | 0xff000000;
     };
 
     // A flat (floor or ceiling) of storey g's cell ci between rows y0 and y1.

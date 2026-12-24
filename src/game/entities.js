@@ -230,7 +230,8 @@ export class Enemy extends Thing {
     const foe = this.victim(world);
     if (foe === player && player.dead) {
       // Hunting the player on another storey (ADR 0024): make for the stairs up or down to them.
-      const lure = this.hunting && world.lure, step = lure && !this.def.still && this.def.speed > 0 ? world.flowStep(this.x, this.y, world.flowTo(lure.x, lure.y)) : null;
+      // Or following a noise, or a shot from there, that it heard.
+      const h = this.heard, lure = (this.hunting && world.lure) || (h && world.time < h.until ? h : null), step = lure && !this.def.still && this.def.speed > 0 ? world.flowStep(this.x, this.y, world.flowTo(lure.x, lure.y)) : null;
       if (!step && !(lure && Math.hypot(lure.x - this.x, lure.y - this.y) < 1.5)) { this.play(this.idleState(assets), 4, true); return; }
       if (this.anim.state !== this.moveState()) this.play(this.moveState(), 8, true);
       const tx = (step ? step.x : lure.x) - this.x, ty = (step ? step.y : lure.y) - this.y, len = Math.hypot(tx, ty) || 1;
@@ -260,6 +261,7 @@ export class Enemy extends Thing {
       if (this.cooldown <= 0 && fdist <= atk.range && sees) {
         this.mode = 'attack';
         this.current = atk;
+        this.crossShot = null; // one interrupted by pain is forgotten
         this.attackDone = false;
         this.cooldown = atk.cooldown * this.cooldownMul * (0.8 + Math.random() * 0.4);
         this.play(atk.state, 10, false);
@@ -271,15 +273,18 @@ export class Enemy extends Thing {
     // Steering: straight at what it is after when visible; otherwise toward the last noise it
     // heard (along that noise's own path), or along the flow field to the player.
     let tx = fx, ty = fy;
-    if (!sees) {
+    // Shot from the storey above or below (World.crossHit): off to the stairs, unless something is close.
+    const climb = this.heard?.near && world.time < this.heard.until && fdist > 3;
+    if (!sees || climb) {
       const h = this.heard;
-      const fresh = h && world.time < h.until && Math.hypot(h.x - this.x, h.y - this.y) > 0.8;
+      const fresh = h && world.time < h.until && Math.hypot(h.x - this.x, h.y - this.y) > (h.near ?? 0.8); // stairs: right onto the step
       const step = fresh && h.flow ? world.flowStep(this.x, this.y, h.flow) : world.flowStep(this.x, this.y);
-      if (fresh && bodyClear(level, this, h, this.radius * 0.9)) { tx = h.x - this.x; ty = h.y - this.y; }
+      // With heights, the path knows the stairs and a straight line doesn't.
+      if (fresh && !(level.hasHeights && step) && bodyClear(level, this, h, this.radius * 0.9) && world.walkable(this.x, this.y, h.x, h.y)) { tx = h.x - this.x; ty = h.y - this.y; }
       else if (step) { tx = step.x - this.x; ty = step.y - this.y; }
-    } else if (level.hasHeights && foe === player && !world.walkable(this.x, this.y, foe.x, foe.y)) {
+    } else if (level.hasHeights && !world.walkable(this.x, this.y, foe.x, foe.y)) {
       // In sight but up a ledge it can't climb: go round by the stairs, along the flow field.
-      const step = world.flowStep(this.x, this.y);
+      const step = world.flowStep(this.x, this.y, foe === player ? world.flow : world.flowTo(foe.x, foe.y));
       if (step) { tx = step.x - this.x; ty = step.y - this.y; }
     } else if (!bodyClear(level, this, foe, this.radius * 0.9)) {
       // In sight but not straight through for a body this wide (a doorway seen at an angle):

@@ -178,6 +178,8 @@ Columns only note which cell's floor or ceiling each pixel shows; the flats are 
 
 See-through walls (fences) and wall decals are drawn as on a flat level: the ray carries on through a fence, which is drawn over what's behind it once the flats are in.
 
+**Only where they show.** `seesHeights` walks each column's ray first; if no cell in view has a raised floor, a different ceiling or a shaft, the flat renderer draws the frame. So one catwalk doesn't slow a whole level. Views that do take in a second storey cost more: about 6 to 8 ms at 2× in the Foundry's boiler house and the Wall's yard, against 3 to 4.5 before they had one (cloud machine, best of 12).
+
 **Open storeys** ([ADR 0024](adr/0024-open-storeys.md)): the column walk is a function of the storey it walks (`march` in `renderHeights`). Where a cell is a shaft (no ceiling below, no floor above), the rows whose ray crosses into the other storey inside that cell go to a walk of that storey's grid from the same cell, with the eye a wall height lower or higher, up to two storeys each way. Each pixel's flat code carries its storey, so the one row pass shades every storey's floors and ceilings. The root storey is the one the eye is in; only it keeps the sprite clip, the z-buffer, fences and decals. Pixels filled by a walk into another storey remember which storey and how far its wall is (`pxOwner`, `pxLimit`), so that storey's things (`World.sprites` adds them, tagged `storey`) are drawn only there and in front of its walls.
 
 ## See-through walls

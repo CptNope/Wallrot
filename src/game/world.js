@@ -5,7 +5,7 @@ import { EYE, HEADROOM, MAX_DROP, PROJ, STEP_UP, USE_RANGE } from '../config.js'
 import { Level, joinStoreys, storeysOf } from '../engine/level.js';
 import { castRay, heightClear, lineOfSight } from '../engine/raycast.js';
 import { Decals, faceOf } from '../engine/decals.js';
-import { PICKUPS, PROPS, WEAPONS, rollDamage } from './defs.js';
+import { PICKUPS, PROPS, WEAPONS, hostile, rollDamage } from './defs.js';
 import { Effect, Enemy, Marker, Pickup, Projectile, Prop, createThing } from './entities.js';
 import { Player } from './player.js';
 import { TriggerRunner } from './triggers.js';
@@ -177,7 +177,7 @@ export class World {
         const atk = [t.def.attack, t.def.alt].find((a) => a && a.type === 'hitscan');
         if (!atk || real.dead || Math.hypot(t.x - real.x, t.y - real.y) > atk.range) continue;
         if (!this.crossSight(st.level, t.x, t.y, 0.6, here, real.x, real.y, (real.viewZ || 0) + EYE)) continue;
-        t.mode = 'attack'; t.current = atk; t.attackDone = false; t.crossShot = { player: real, level: here };
+        t.mode = 'attack'; t.current = atk; t.attackDone = false; t.crossShot = { thing: real, level: here, st: null };
         t.cooldown = atk.cooldown * t.cooldownMul * (0.8 + Math.random() * 0.4);
         t.angle = Math.atan2(real.y - t.y, real.x - t.x);
         t.play(atk.state, 10, false);
@@ -191,6 +191,38 @@ export class World {
       } finally { this.player = real; this.lure = null; }
     });
     this.crossThings(st);
+  }
+
+  /**
+   * Factions fight across a shaft too: an enemy on storey st with a gun, and nothing to shoot on
+   * its own storey, fires at the nearest rival it can see on the storey above or below.
+   */
+  crossFights(st, dt) {
+    const l = st.level, list = st === this.storey ? this.things : st.things;
+    const eye = (lv, t) => lv.floorZ(t.x, t.y) + 0.6;
+    for (const e of [...list]) {
+      if (!(e instanceof Enemy) || !e.alive || e.cooldown > 0 || (e.awake ? e.mode !== 'chase' : e.ambush)) continue;
+      const atk = [e.def.attack, e.def.alt].find((a) => a && a.type === 'hitscan');
+      if (!atk || (e.crossAim = (e.crossAim || 0) - dt) > 0) continue;
+      e.crossAim = 0.3;
+      const own = e.target instanceof Enemy ? e.target : st === this.storey ? this.player : null;
+      if (e.awake && own && !own.dead && own.alive !== false && Math.hypot(own.x - e.x, own.y - e.y) <= atk.range && lineOfSight(l, e.x, e.y, own.x, own.y)) continue;
+      let best = null, bestD = atk.range, bestSt = null;
+      for (const to of this.storeys) {
+        if (to.level !== l.up && to.level !== l.down) continue;
+        for (const t of to === this.storey ? this.things : to.things) {
+          if (!(t instanceof Enemy) || !t.alive || !hostile(e.faction, t.faction)) continue;
+          const d = Math.hypot(t.x - e.x, t.y - e.y);
+          if (d < bestD && this.crossSight(l, e.x, e.y, eye(l, e), to.level, t.x, t.y, eye(to.level, t))) { best = t; bestD = d; bestSt = to; }
+        }
+      }
+      if (!best) continue;
+      if (!e.awake) { this.withStorey(st, () => e.wake(this)); continue; }
+      e.mode = 'attack'; e.current = atk; e.attackDone = false; e.crossShot = { thing: best, level: bestSt.level, st: bestSt };
+      e.cooldown = atk.cooldown * e.cooldownMul * (0.8 + this.rand() * 0.4);
+      e.angle = Math.atan2(best.y - e.y, best.x - e.x);
+      e.play(atk.state, 10, false);
+    }
   }
 
   /**
@@ -231,6 +263,14 @@ export class World {
       const dest = to && this.storeys.find((o) => o.level === to);
       if (!dest) { stay.push(t); continue; }
       if (dest === this.storey) { t.hunting = false; t.target = null; }
+      // Up (or down) after whoever shot it: now it goes for them.
+      const by = t.heard?.by;
+      t.heard = null;
+      if (by && by.alive && !by.removed) this.withStorey(dest, () => {
+        t.grudge = { thing: by, until: this.time + 10 };
+        t.target = by;
+        t.heard = { x: by.x, y: by.y, until: this.time + 10, flow: this.flowTo(by.x, by.y) };
+      });
       if (dest === this.storey) this.things.push(t); else dest.things.push(t);
     }
     if (st === this.storey) this.things = stay; else st.things = stay;
@@ -250,7 +290,7 @@ export class World {
     const cx = ax + (bx - ax) * t, cy = ay + (by - ay) * t;
     const ix = Math.floor(cx), iy = Math.floor(cy);
     if (!a.inside(ix, iy) || !(up ? a.upShaft : a.downShaft)[iy * a.w + ix]) return false;
-    return lineOfSight(a, ax, ay, cx, cy) && lineOfSight(b, cx, cy, bx, by);
+    return lineOfSight(a, ax, ay, cx, cy, az, plane) && lineOfSight(b, cx, cy, bx, by, 1 - plane, bz);
   }
 
   /**
@@ -271,9 +311,28 @@ export class World {
     }
     this.enterStorey(st);
     p.z -= dz; p.viewZ -= dz;
+    this.unwedge(p);
     const cx = Math.floor(p.x), cy = Math.floor(p.y);
     for (const o of st.stairs) o.inside = Math.floor(o.x) === cx && Math.floor(o.y) === cy;
     if (st.name) this.message(st.name, 2);
+  }
+
+  /**
+   * After a drop: a body whose middle has cleared an edge can still overlap a wall under it (the
+   * side of the container it stepped off), and could never move again. Push it clear.
+   */
+  unwedge(b) {
+    const l = this.level, cx = Math.floor(b.x), cy = Math.floor(b.y), r = b.radius + 1e-3;
+    if (l.blocks(cx - 1, cy)) b.x = Math.max(b.x, cx + r);
+    if (l.blocks(cx + 1, cy)) b.x = Math.min(b.x, cx + 1 - r);
+    if (l.blocks(cx, cy - 1)) b.y = Math.max(b.y, cy + r);
+    if (l.blocks(cx, cy + 1)) b.y = Math.min(b.y, cy + 1 - r);
+    // Only a corner in the way: out along whichever side is nearer.
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+      if (!l.blocks(Math.floor(b.x + sx * r), Math.floor(b.y + sy * r))) continue;
+      const ox = sx < 0 ? cx + r : cx + 1 - r, oy = sy < 0 ? cy + r : cy + 1 - r;
+      if (Math.abs(ox - b.x) < Math.abs(oy - b.y)) b.x = ox; else b.y = oy;
+    }
   }
 
   stairsById(id) {
@@ -432,6 +491,7 @@ export class World {
     for (const t of this.things) t.update(dt, this);
     this.things = this.things.filter((t) => !t.removed);
     for (const st of this.neighbours()) this.runNeighbour(st, dt);
+    if (this.level.up || this.level.down) for (const st of [this.storey, ...this.neighbours()]) this.crossFights(st, dt);
     this.crossThings(this.storey);
     this.triggers.update(dt);
     // Scripts started on other storeys keep running (a wait, then a door opens upstairs).
@@ -506,14 +566,36 @@ export class World {
     const r = body.radius;
     const l0 = this.level;
     const here = l0.hasHeights ? l0.floorZ(body.x, body.y) : 0;
+    // Jammed: two of a crowd in a doorway can pin each other for good. An enemy that has tried to
+    // move for a while and got nowhere may squeeze past its own side for a moment, though not
+    // when what it's after is within reach (then it's waiting its turn, not stuck).
+    const crowd = body instanceof Enemy ? body : null;
+    if (crowd) {
+      if (!(this.time - crowd.triedAt < 0.3)) crowd.movedAt = this.time;
+      crowd.triedAt = this.time;
+      if (this.time - crowd.movedAt > 0.8) {
+        crowd.movedAt = this.time;
+        const v = crowd.victim(this);
+        if (Math.hypot(v.x - crowd.x, v.y - crowd.y) > 1.6) { crowd.squeeze = this.time + 0.5; crowd.dodge = ((crowd.dodge || 0) + 1) % 3; }
+      }
+    }
+    const squeeze = crowd && this.time < crowd.squeeze;
+    if (squeeze && crowd.dodge !== 1) {
+      // Still stuck after squeezing straight on: something solid (a barrel) is dead ahead, so
+      // step round it, one side and then the other.
+      const s = crowd.dodge ? 0.87 : -0.87;
+      [dx, dy] = [dx * 0.5 - dy * s, dy * 0.5 + dx * s];
+    }
+    const x0 = body.x, y0 = body.y;
     const free = (x, y) => {
       const l = this.level;
+      // An enemy won't jump off a catwalk, but its edge may hang over (its middle decides).
+      if (l.hasHeights && body instanceof Enemy && here - l.floorZ(x, y) > MAX_DROP) return false;
       for (const [cx, cy] of [[x - r, y - r], [x + r, y - r], [x - r, y + r], [x + r, y + r]]) {
         if (l.hasHeights && l.inside(Math.floor(cx), Math.floor(cy))) {
           // A ledge too high to step up, or a gap too low to fit under, is a wall.
           const i = Math.floor(cy) * l.w + Math.floor(cx);
           if (l.heights[i] - here > STEP_UP || l.ceilz[i] - Math.max(l.heights[i], here) < HEADROOM) return false;
-          if (body instanceof Enemy && here - l.heights[i] > MAX_DROP) return false; // won't jump off a catwalk
         }
         if (l.blocks(Math.floor(cx), Math.floor(cy))) {
           // Enemies open plain doors they walk into.
@@ -524,6 +606,7 @@ export class World {
       }
       for (const t of this.things) {
         if (!t.blocks || t === body) continue;
+        if (squeeze && t instanceof Enemy && t.faction === crowd.faction) continue;
         const rr = t.radius + r;
         const was = Math.hypot(body.x - t.x, body.y - t.y), now = Math.hypot(x - t.x, y - t.y);
         if (now < rr && now < was) {
@@ -541,6 +624,7 @@ export class World {
     };
     if (free(body.x + dx, body.y)) body.x += dx;
     if (free(body.x, body.y + dy)) body.y += dy;
+    if (crowd && Math.hypot(body.x - x0, body.y - y0) > 0.2 * Math.hypot(dx, dy)) crowd.movedAt = this.time;
   }
 
   /** Breadth-first distance field from the player's cell, for enemies that can't see the player. */
@@ -892,10 +976,11 @@ export class World {
       if (!(t instanceof Enemy) || !t.alive || t.ambush || Math.hypot(t.x - x, t.y - y) >= radius) continue;
       if (!t.awake) t.wake(this);
       if (t.faction !== 'rot') continue;
+      if (t.heard?.near && this.time < t.heard.until) continue; // on its way up to whoever shot it
       if (!flow && this.level.inside(Math.floor(x), Math.floor(y))) {
         // Automatic fire makes a noise every few frames from the same spot: reuse that cell's path.
         const cell = Math.floor(y) * this.level.w + Math.floor(x);
-        if (this.noiseFlow?.cell !== cell) this.noiseFlow = { cell, flow: this.fillFlow(new Int16Array(this.level.w * this.level.h), cell) };
+        if (this.noiseFlow?.cell !== cell || this.noiseFlow.level !== this.level) this.noiseFlow = { cell, level: this.level, flow: this.fillFlow(new Int16Array(this.level.w * this.level.h), cell) };
         flow = this.noiseFlow.flow;
       }
       t.heard = { x, y, until: this.time + 5, flow };
@@ -906,11 +991,14 @@ export class World {
   /** An enemy's attack lands on what it is after: the player or another faction's enemy. */
   enemyAttack(e, atk) {
     if (e.crossShot) {
-      // A shot across a shaft at the player on the storey above or below (runNeighbour).
-      const { player: p, level } = e.crossShot;
+      // A shot across a shaft, at the player (runNeighbour) or a rival (crossFights) on the
+      // storey above or below.
+      const { thing: v, level, st } = e.crossShot;
       e.crossShot = null;
       this.sfx('raider_shot', e.x, e.y);
-      const dist = Math.hypot(p.x - e.x, p.y - e.y);
+      const dist = Math.hypot(v.x - e.x, v.y - e.y);
+      if (st) { this.crossHit(e, atk, v, st, dist); return; }
+      const p = v;
       for (let i = 0; i < (atk.pellets || 1); i++) {
         const miss = (dist / atk.range) * 0.5 + atk.spread;
         if (!p.dead && this.crossSight(this.level, e.x, e.y, 0.6, level, p.x, p.y, (p.viewZ || 0) + EYE) && this.rand() > miss) p.damage(rollDamage(atk.damage, this.rand), this, e);
@@ -957,6 +1045,24 @@ export class World {
       this.message('A scream echoes. Everything nearby heard it.', 2);
       for (const t of this.things) if (t instanceof Enemy && Math.hypot(t.x - e.x, t.y - e.y) < atk.range) t.wake(this);
     }
+  }
+
+  /**
+   * A shot at a rival on storey st, above or below. The rot it hits comes for the shooter by the
+   * stairs, if any lead there; the noise draws the rest on both storeys.
+   */
+  crossHit(e, atk, v, st, dist) {
+    const from = this.level, z = (l, t) => l.floorZ(t.x, t.y) + 0.6;
+    const stairs = this.stairsToward(st.level, from, e);
+    this.noise(e.x, e.y, 14);
+    this.withStorey(st, () => {
+      this.noise(e.x, e.y, 14);
+      for (let i = 0; i < (atk.pellets || 1) && v.alive; i++) {
+        const miss = (dist / atk.range) * 0.5 + atk.spread;
+        if (this.crossSight(from, e.x, e.y, z(from, e), st.level, v.x, v.y, z(st.level, v)) && this.rand() > miss) v.damage(rollDamage(atk.damage, this.rand), this, { source: null });
+      }
+      if (v.alive && stairs && v.faction === 'rot') v.heard = { ...stairs, near: 0.1, by: e, until: this.time + 12, flow: this.flowTo(stairs.x, stairs.y) };
+    });
   }
 
   // ---------------------------------------------------------------- area damage

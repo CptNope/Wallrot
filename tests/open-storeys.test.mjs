@@ -246,3 +246,74 @@ test("the Foundry's catwalk raider shoots down into the boiler house, then takes
   assert.ok(came, 'it came down to the player');
   assert.ok(came.x > 49 && came.x < 53 && came.y > 27 && came.y < 31, `by the stairs (${came.x.toFixed(1)}, ${came.y.toFixed(1)})`);
 });
+
+/** The Wall with only the enemies `keep` lets through. */
+const wall = (keep) => {
+  const w = new World(placeholderAssets(), readJson('levels/z6_wall.json'));
+  w.rand = seeded(2);
+  for (const st of w.storeys) st.things = st.things.filter((t) => !(t instanceof Enemy) || keep(t, st));
+  w.things = w.storey.things;
+  return w;
+};
+
+test('raiders on the container stacks shoot the rot below, and what they hit climbs up after them', () => {
+  const w = wall((t, st) => st.id === 'stacks');
+  const stacks = w.storeys.find((s) => s.id === 'stacks');
+  const brute = new Enemy({ type: 'enm_brute', x: 52.5, y: 38.5, angle: 180 }, w.assets);
+  w.things.push(brute);
+  brute.wake(w);
+  const hp = brute.hp;
+  for (let i = 0; i < 60 * 30 && !stacks.things.includes(brute); i++) w.update(1 / 60, NO_INPUT);
+  assert.ok(brute.hp < hp, 'shot from the stacks');
+  assert.ok(stacks.things.includes(brute), `and up the stairs (at ${brute.x.toFixed(1)}, ${brute.y.toFixed(1)})`);
+  for (let i = 0; i < 60 * 12; i++) w.update(1 / 60, NO_INPUT);
+  assert.ok(stacks.things.includes(brute) && brute.x > 52, `across the planks at them, not back down (at ${brute.x.toFixed(1)}, ${brute.y.toFixed(1)})`);
+});
+
+test('stepping off a container top never leaves the player stuck in its side', () => {
+  for (const [x, y, deg] of [[55, 42.5, 0], [54.2, 42.5, 180], [48.5, 40.5, 270], [48.5, 41.5, 90], [61, 41.2, 70], [59.3, 40.3, 200]]) {
+    const w = wall(() => false);
+    w.enterStorey(w.storeys.find((s) => s.id === 'stacks'));
+    Object.assign(w.player, { x, y, z: 0, viewZ: 0, angle: (deg * Math.PI) / 180 });
+    for (let i = 0; i < 240 && w.storey.id === 'stacks'; i++) w.update(1 / 60, { ...NO_INPUT, forward: 1 });
+    assert.equal(w.storey.id, 'main', `off the edge from ${x}, ${y}`);
+    const from = [w.player.x, w.player.y];
+    for (let i = 0; i < 30; i++) w.update(1 / 60, { ...NO_INPUT, forward: 1 });
+    assert.ok(Math.hypot(w.player.x - from[0], w.player.y - from[1]) > 0.5, `walks on from ${from.map((v) => v.toFixed(2))}`);
+  }
+});
+
+test('a room that sees no heights is drawn by the fast flat renderer, one that does by the other', () => {
+  const w = wall(() => false), r = new Renderer(1);
+  let used = 0;
+  const heights = r.renderHeights;
+  r.renderHeights = function (...a) { used++; return heights.apply(this, a); };
+  Object.assign(w.player, { x: 6.5, y: 45.5, angle: -Math.PI / 2, z: 0, viewZ: 0 }); // the lane
+  r.render(w);
+  assert.equal(used, 0);
+  Object.assign(w.player, { x: 45.5, y: 37.8, angle: 0 }); // the yard
+  r.render(w);
+  assert.equal(used, 1);
+});
+
+test("open sky doesn't stop a shot aimed over head height", () => {
+  const json = miniLevel(['##########', '#........#', '##########'], { things: [{ type: 'ed_player_start', x: 1.5, y: 1.5, angle: 0 }] });
+  json.heights = { legend: { a: 0.25 }, rows: ['..........', '.a........', '..........'] };
+  const shot = (sky) => {
+    const w = new World(placeholderAssets(), sky ? { ...json, ceilings: { legend: {}, rows: json.walls.rows } } : json);
+    return w.traceShot(1.5, 1.5, 0, { slope: 0.2 }).dist;
+  };
+  assert.ok(shot(false) < 5, 'a ceiling stops it');
+  assert.ok(shot(true) > 7, 'the sky does not');
+});
+
+test('the horde gets out of the container instead of jamming in its door', () => {
+  const w = wall(() => false);
+  w.player.health = 1e9;
+  Object.assign(w.player, { x: 44.4, y: 38.5, z: 0, viewZ: 0, angle: 0 });
+  const random = Math.random;
+  Math.random = seeded(4);
+  try { for (let i = 0; i < 60 * 45; i++) w.update(1 / 60, NO_INPUT); } finally { Math.random = random; }
+  const stuck = w.things.filter((t) => t instanceof Enemy && t.alive && t.x > 64 && t.y > 40);
+  assert.equal(stuck.length, 0, `${stuck.length} still in the container`);
+});
