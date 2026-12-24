@@ -6535,6 +6535,50 @@
    39
   ]
  },
+ "assets/sprites/enemies/enm_dog_angles_idle_a5_f2.png": {
+  "raw": "art-source/enm_dog_angles/idle_a5_f2-cut.png",
+  "box": [
+   0.0,
+   26.3,
+   526.9,
+   869.3
+  ],
+  "at": [
+   23,
+   32,
+   20,
+   32
+  ],
+  "status": "ok",
+  "locked": true,
+  "source": "redraw",
+  "normalPalette": [
+   0,
+   1,
+   2,
+   8,
+   9,
+   10,
+   11,
+   12,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   21,
+   23,
+   24,
+   25,
+   27,
+   28,
+   29
+  ],
+  "glowPalette": [
+   39
+  ]
+ },
  "assets/sprites/enemies/enm_dog_angles_run_a2_f1.png": {
   "raw": "art-source/enm_dog_angles/run_a2_f1-cut.png",
   "box": [
@@ -6714,15 +6758,15 @@
  "assets/sprites/enemies/enm_dog_angles_run_a3_f1.png": {
   "raw": "art-source/enm_dog_angles/run_a3_f1-cut.png",
   "box": [
-   20.8,
-   20.8,
-   893.6,
-   685.8
+   0.0,
+   20.6,
+   822.5,
+   678.6
   ],
   "at": [
-   8,
+   12,
    32,
-   42,
+   40,
    32
   ],
   "status": "ok",
