@@ -339,6 +339,22 @@ export class World {
       if (l.hasHeights) s.z = (s.z || 0) + l.floorZ(s.x, s.y);
       out.push(s);
     }
+    // Open storeys (ADR 0024): the things on the storeys above and below, seen through shafts.
+    // They wait while the player is away, so they show the frame they stopped on.
+    for (const g of [l.up, l.down]) {
+      const st = g && this.storeys.find((o) => o.level === g);
+      if (!st) continue;
+      this.withStorey(st, () => {
+        for (const t of st.things) {
+          if (!t.visible) continue;
+          const s = t.sprite(this);
+          if (!s) continue;
+          s.z = (s.z || 0) + g.floorZ(s.x, s.y) + (g.z - l.z);
+          s.storey = g;
+          out.push(s);
+        }
+      });
+    }
     return out;
   }
 

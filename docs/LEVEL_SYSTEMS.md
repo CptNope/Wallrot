@@ -134,7 +134,7 @@ Give storeys a `z`, their floor's height in wall heights over the main storey (1
 - **Stairs**: build them with [Heights](#heights) on the lower storey, inside the shaft, rising in quarter steps (0.25, 0.5, 0.75); the top step meets a landing on the upper storey. In a shaft each storey takes the other's height, so the stairs are solid from both. Past halfway up (a floor of 0.5) you are on the upper storey; below it, the lower. There's no fade: the two look the same there. Enemies chasing close behind follow, as through a stairwell.
 - Falling into a shaft from upstairs drops you to the storey below, like any ledge.
 - **The checks** catch a cell with no floor upstairs over a wall or ceiling below (a hole into nothing) and a shaft with no floor at the bottom, and warn about a ceiling left open under an upstairs floor (it shows the sky).
-- Not yet: things on the other storey aren't drawn (it waits while you're away from it anyway), and a see-through wall seen into another storey shows dark gaps.
+- Things on the storey above or below are drawn where you can see them through a shaft. That storey waits while you're away, so they stand still until you arrive. Not yet: shooting or being shot between storeys, and a see-through wall seen into another storey shows dark gaps.
 
 St. Agnes Hospital has a morgue in its basement. A door off the east corridor opens onto a stairwell you can see down, its stairs going down to the morgue door. A service lift in an alcove beside it comes up from the far end of the morgue, so you don't have to walk back through it.
 

@@ -377,12 +377,28 @@ export class Renderer {
       const xs = Math.max(0, x0), xe = Math.min(VW, Math.floor(screenX + sw / 2));
       const ys = Math.max(0, y0), ye = Math.min(VH, Math.floor(floorY));
       if (xs >= xe || ys >= ye) continue;
-      const s = sp.fullbright ? 256 : this.light(depth, level.lightAt(sp.x, sp.y));
+      // A thing on another storey (ADR 0024): only where that storey shows through.
+      const og = sp.storey ? this.ctxs.find((g) => g.level === sp.storey) : null;
+      if (sp.storey && (!og || !heights || !this.pxOwner)) continue;
+      const s = sp.fullbright ? 256 : this.light(depth, (sp.storey || level).lightAt(sp.x, sp.y));
       const d = t.detail ? pickDetail(t, scale) : t;
       const data = d.data, bright = d.bright, tw = d.w, th = d.h, fb = Boolean(sp.fullbright);
       // Texture row for each screen row, worked out once for the whole sprite.
       for (let y = ys; y < ye; y++) rowV[y] = Math.min(th - 1, Math.floor(((y - y0) / sh) * th)) * tw;
       for (let x = xs; x < xe; x++) {
+        if (og) {
+          let u = Math.min(tw - 1, Math.floor(((x - x0) / sw) * tw));
+          if (sp.flip) u = tw - 1 - u;
+          for (let y = ys, k = ys * VW + x; y < ye; y++, k += VW) {
+            if (this.pxOwner[k] !== og.gi || this.pxLimit[k] < depth) continue;
+            const i = rowV[y] + u;
+            const c = data[i];
+            if ((c >>> 24) < 128) continue;
+            if (bright[i] || fb) buf[k] = glow[k] = c | 0xff000000;
+            else { buf[k] = shade(c, s); glow[k] = 0; }
+          }
+          continue;
+        }
         if (this.zbuf[x] < depth) continue;
         // On a level with heights, steps and ledges nearer than the sprite hide part of it.
         let cy0 = ys, cy1 = ye;
@@ -477,6 +493,12 @@ export class Renderer {
     const masks = this.masks, maskN = this.maskN;
     let anyMask = false;
 
+    // Joined storeys: which storey each pixel shows, and how far that storey's wall is in it, so
+    // things on another storey are drawn only where it shows through, in front of its walls.
+    const joined = this.ctxs.length > 1;
+    if (joined && (!this.pxOwner || this.pxOwner.length !== VW * VH)) { this.pxOwner = new Int8Array(VW * VH); this.pxLimit = new Float32Array(VW * VH); }
+    const pxOwner = this.pxOwner, pxLimit = this.pxLimit;
+    if (joined) pxOwner.fill(g0.gi);
     // Which flat each pixel shows ((storey * cells + cell) << 1 | floor), -1 for none: filled by
     // the columns.
     const flatCode = this.flatCode && this.flatCode.length === VW * VH ? this.flatCode : (this.flatCode = new Int32Array(VW * VH));
@@ -576,6 +598,7 @@ export class Renderer {
       let layer = 0;
       const wallD = hit ? Math.max(hit.dist, 1e-4) : 1e9;
       if (depth === 0) this.zbuf[x] = wallD;
+      else for (let y = top, k = top * VW + x; y < bot; y++, k += VW) { pxOwner[k] = g.gi; pxLimit[k] = wallD; }
       let ncp = 0;
       const cpBase = x * MAX_CP;
       let ci = level.inside(mapX, mapY) ? mapY * W + mapX : -1;

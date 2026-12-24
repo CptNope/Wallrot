@@ -131,3 +131,33 @@ test('the level checks follow stairs you can see, and catch holes into nothing',
   bottomless.floors = { legend: { '.': 'flr_conc', '#': 'flr_conc' }, rows: GROUND.map((r, y) => (y === 2 ? r.replace(/^(.{7})./, '$1o') : r)) };
   assert.ok(errors(bottomless).some((m) => /1 cell\(s\) open to Landing have no floor at the bottom/.test(m)), errors(bottomless).join('\n'));
 });
+
+test("things on the other storey show through the shaft, and only there", () => {
+  const draw = (json, sid, x, y, angle, pitch) => {
+    const w = new World(placeholderAssets(), json);
+    const st = w.storeys.find((o) => o.id === sid);
+    if (st !== w.storey) w.enterStorey(st);
+    Object.assign(w.player, { x, y, angle, pitch, z: w.level.floorZ(x, y), viewZ: w.level.floorZ(x, y) });
+    const r = new Renderer(1);
+    r.render(w);
+    return r.view.slice();
+  };
+  const differ = (a, b) => { let n = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) n++; return n; };
+  // Upstairs, on the landing: seen from the foot of the stairs, looking up them.
+  const landing = [{ type: 'enm_shambler', x: 11.5, y: 2.5, angle: 180 }];
+  const up = differ(draw(house({ upstairs: landing }), 'main', 5.5, 2.5, 0, 30), draw(house(), 'main', 5.5, 2.5, 0, 30));
+  assert.ok(up > 40, `the shambler on the landing shows (${up} pixels)`);
+  // Downstairs, on the bottom step: seen from the landing, looking down.
+  const step = [{ type: 'enm_shambler', x: 8.5, y: 2.5, angle: 0 }];
+  const down = differ(draw(house({ ground: step }), 'upstairs', 11.5, 2.5, Math.PI, -30), draw(house(), 'upstairs', 11.5, 2.5, Math.PI, -30));
+  assert.ok(down > 40, `the shambler on the stairs shows (${down} pixels)`);
+  // Downstairs, in the room under upstairs' floor (x 3): seen down the stairwell, so only below
+  // the horizon, where the opening is, never through the floor or walls around it.
+  const far = [{ type: 'enm_shambler', x: 3.5, y: 2.5, angle: 0 }];
+  const a = draw(house({ ground: far }), 'upstairs', 11.5, 2.5, Math.PI, 0), b = draw(house(), 'upstairs', 11.5, 2.5, Math.PI, 0);
+  const vw = new Renderer(1).vw, horizon = Math.floor(new Renderer(1).vh / 2);
+  let above = 0, total = 0;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) { total++; if (Math.floor(i / vw) < horizon) above++; }
+  assert.ok(total > 0, 'the shambler in the room below shows down the stairwell');
+  assert.equal(above, 0, 'and only through the opening, below the horizon');
+});

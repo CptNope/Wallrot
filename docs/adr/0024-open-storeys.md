@@ -18,11 +18,11 @@ Storeys ([ADR 0022](0022-storeys-joined-by-stairwells.md)) give a level an upsta
 
 - Levels can have stairwells you look down, stairs you climb from one storey into the next, and holes and balconies. St. Agnes's morgue stairs are now real stairs down a stairwell off the east corridor.
 - No cost where nothing is joined: levels without `z` are unchanged, and the Underline benches the same as before.
-- Only the storey you're on runs, so things on another storey aren't drawn (they'd be frozen); you see its rooms, not its enemies. A see-through wall seen into another storey shows dark gaps. Both can come later.
+- Only the storey you're on runs. Things on the storeys above and below are drawn where they show through a shaft (each pixel a walk into another storey fills remembers that storey and how far its wall is), but they wait, still, until you arrive, and shots don't cross between storeys. A see-through wall seen into another storey shows dark gaps.
 - Three new level checks: a hole upstairs over a wall or ceiling below, a shaft with no floor at the bottom (errors), and a ceiling left open under an upstairs floor (a warning).
 
 ## Alternatives considered
 
 - **A sector engine:** true rooms over rooms everywhere, but months of work and a new editor.
 - **Storeys as one grid with very tall heights:** no rooms over rooms.
-- **Drawing the other storey's things too:** they'd stand frozen until you arrive; better done with simulating joined storeys together, later.
+- **Leaving the other storey's things out:** cheaper, but a stairwell you look down would be empty until you went down it.
