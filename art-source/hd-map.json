@@ -19595,22 +19595,22 @@
   "status": "ok"
  },
  "assets/weapons/wpn_flamer_fire_f1.png": {
-  "raw": "art-source/wpn_flamer/fire_f1-comfy-guided.png",
+  "raw": "art-source/wpn_flamer/fire_f1-qwen-cut.png",
   "box": [
-   51,
-   31,
-   1055,
-   1168
+   344,
+   56,
+   1200,
+   1024
   ],
   "at": [
-   42,
-   4,
-   109,
-   124
+   43,
+   7,
+   107,
+   121
   ],
   "status": "ok",
   "locked": true,
-  "source": "comfy-repaint",
+  "source": "qwen-edit",
   "normalPalette": [
    0,
    1,
@@ -19624,11 +19624,9 @@
    10,
    11,
    12,
-   13,
    14,
    15,
    16,
-   17,
    18,
    23,
    24,
@@ -19638,26 +19636,31 @@
    28,
    29,
    30,
-   31
+   34
+  ],
+  "glowPalette": [
+   35,
+   36,
+   37
   ]
  },
  "assets/weapons/wpn_flamer_fire_f2.png": {
-  "raw": "art-source/wpn_flamer/fire_f2-comfy-guided.png",
+  "raw": "art-source/wpn_flamer/fire_f2-qwen-cut.png",
   "box": [
-   54,
-   51,
-   1115,
-   1104
+   328,
+   32,
+   1192,
+   1016
   ],
   "at": [
    41,
-   17,
-   111,
-   111
+   4,
+   108,
+   123
   ],
   "status": "ok",
   "locked": true,
-  "source": "comfy-repaint",
+  "source": "qwen-edit",
   "normalPalette": [
    0,
    1,
@@ -19666,26 +19669,30 @@
    4,
    5,
    6,
+   7,
    8,
    9,
    10,
    11,
    12,
-   13,
    14,
    15,
    16,
-   17,
    18,
    23,
    24,
    25,
+   26,
    27,
    28,
    29,
    30,
-   31,
-   32
+   34
+  ],
+  "glowPalette": [
+   35,
+   36,
+   37
   ]
  },
  "assets/weapons/wpn_flamer_idle_f1.png": {
