@@ -1,5 +1,5 @@
 {
- "_comment": "Enemies with angle views (ADR 0004, version 2), processed by process_angles.py. flip: frames to mirror by hand; keep: side or back-quarter frames whose facing the script gets wrong; glow \"loose\": a mid-green glow (the Spitter's sac), found at full size before shrinking.",
+ "_comment": "Enemies with angle views (ADR 0004, version 2), processed by process_angles.py. flip: frames to mirror by hand; keep: side or back-quarter frames whose facing the script gets wrong; glow \"loose\": a mid-green glow (the Spitter's sac, the Bloater's pustules), found at full size before shrinking.",
  "enemies": {
   "enm_shambler": {},
   "enm_shambler_hivis": {},
@@ -12,7 +12,21 @@
   },
   "enm_runner": {},
   "enm_crawler": {},
-  "enm_bloater": {},
+  "enm_bloater": {
+   "keep": [
+    "idle_a3_f1",
+    "idle_a3_f2",
+    "walk_a3_f1",
+    "walk_a3_f2",
+    "walk_a3_f3",
+    "walk_a3_f4"
+   ],
+   "flip": [
+    "idle_a4_f1",
+    "idle_a4_f2"
+   ],
+   "glow": "loose"
+  },
   "enm_spitter": {
    "glow": "loose"
   },
