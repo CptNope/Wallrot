@@ -37,12 +37,12 @@ How Wallrot presents itself outside the game: the facts, the words, the brand, a
 | Genre | Retro first-person shooter, zombie survival |
 | Platform | Web browser (desktop Chrome, Edge, Firefox, Safari). No install |
 | Price | Free |
-| Play | https://cptnope.github.io/Wallrot/ |
+| Play | https://cptnope.itch.io/wallrot (also https://cptnope.github.io/Wallrot/) |
 | Developer | Jeremy Anderson |
-| Status | In development: the full campaign (seven levels, three bosses) and Scavenge mode are playable; art is being finished |
-| Release date | To be announced |
+| Status | Released: the full campaign (seven levels, three bosses), Scavenge mode and a level editor |
+| Release date | December 25, 2026 |
 | Press contact | *add before sending* |
-| Made with | A software raycaster in plain JavaScript; AI-generated pixel art finished by hand |
+| Made with | A software raycaster in plain JavaScript; AI-generated pixel art locked to one 40-colour palette |
 
 ## Descriptions
 

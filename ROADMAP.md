@@ -9,7 +9,7 @@ The game was renamed from Rotline to Wallrot in December 2026 ([CHANGELOG](CHANG
 3. [x] **Re-export the brand art:** `npm run promo:export` (logo ×4/×8, the one-colour logo, the mark and avatar).
 4. [x] **Re-letter comic #1:** `python art-source/promo/issue-01-production/build.py`, then `validate.py`. The scripts already say WALLROT and end on *THE WALL. / NEXT: FORTY-ONE DAYS.*; the cover and the back-cover ad take the new logo from the exports. Then point the press page and `promo/comic/issue-01/README.md` at `wallrot-issue-01-day-zero-reader.pdf` and delete the two `rotline-issue-01-*.pdf` files.
 5. [ ] **Recapture and recut the video:** `npm run capture`, then `npm run promo:video`. The title shot shows the logo, and the end cards and captions now say WALLROT, THE WALL and the new address. (The videos in `promo/video/` still end on ROTLINE and the old address.)
-6. [ ] **Rename anywhere outside the repo:** an itch.io page, social handles, the domain (wallrot.com looked unregistered in December 2026; confirm at a registrar).
+6. [ ] **Rename anywhere outside the repo:** the itch.io page is up at [cptnope.itch.io/wallrot](https://cptnope.itch.io/wallrot); still to do: social handles, the domain (wallrot.com looked unregistered in December 2026; confirm at a registrar).
 
 ---
 
