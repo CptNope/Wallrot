@@ -5,6 +5,7 @@
 import { formatLevel } from '../editor/model.js';
 import { PRESET_ORDER, PRESETS } from '../engine/present.js';
 import { customLevels, DEFAULT_SETTINGS, progress, store } from '../engine/storage.js';
+import { DIFFICULTIES, difficultyKey, difficultyOf } from '../game/difficulty.js';
 import { scavengeRecords, unlocks } from '../game/scavenge.js';
 import { KITS, ZONES } from '../procgen/kits.js';
 import { cleanSeed, newSeed } from '../procgen/rng.js';
@@ -172,15 +173,21 @@ export class Menu {
   render() {
     const build = {
       title: () => this.title(), ending: () => this.ending(), pause: () => this.pause(), settings: () => this.settings(), levels: () => this.levelsScreen(), controls: () => this.controls(),
-      scavenge: () => this.scavengeScreen(), floor: () => this.floorScreen(), runEnd: () => this.runEndScreen(),
+      difficulty: () => this.difficultyScreen(), scavenge: () => this.scavengeScreen(), floor: () => this.floorScreen(), runEnd: () => this.runEndScreen(),
     }[this.screen];
+    // Drawn again after a choice on the same screen: stay where the player was.
+    const old = this.root.firstElementChild, same = old && this.root.dataset.screen === this.screen;
+    const controls = (p) => [...p.querySelectorAll('button, input, select')];
+    const at = same ? { i: controls(old).indexOf(document.activeElement), top: old.scrollTop, root: this.root.scrollTop } : null;
     const panel = build();
     this.root.replaceChildren(panel);
     this.root.classList.add('open');
     this.root.dataset.screen = this.screen;
     this.skin?.dress(panel);
     // Focus the first control, so the keyboard works straight away.
-    (panel.querySelector('[autofocus]') || panel.querySelector('button, input, select'))?.focus({ preventScroll: true });
+    const kept = at && controls(panel)[at.i];
+    (kept || panel.querySelector('[autofocus]') || panel.querySelector('button, input, select'))?.focus({ preventScroll: true });
+    if (at) { panel.scrollTop = at.top; this.root.scrollTop = at.root; }
   }
 
   // ---------------------------------------------------------------- screens
@@ -197,7 +204,7 @@ export class Menu {
       el('p', { class: 'tag' }, 'Cross the dead city. Reach the wall.'),
       el('nav', {},
         savedLevel ? this.button(`Continue: ${savedLevel.name}`, () => g.continueGame(), { autofocus: true, quiet: true }) : null,
-        this.button('New game', () => g.newGame(), { autofocus: !savedLevel, quiet: true }),
+        this.button('New game', () => this.push('difficulty'), { autofocus: !savedLevel, quiet: true }),
         this.button('Scavenge', () => this.push('scavenge'), { quiet: true }),
         this.button('Levels', () => this.push('levels'), { quiet: true }),
         this.button('Level editor', () => g.openEditor()),
@@ -205,6 +212,28 @@ export class Menu {
         this.button('Controls', () => this.push('controls'), { quiet: true }),
         this.button('Intro', () => g.playIntro())),
       g.artCount.total ? el('p', { class: 'foot' }, `Art: ${g.artCount.done} of ${g.artCount.total} images finished`) : null);
+  }
+
+  /** New game asks how hard. The last choice has the focus, so Enter twice still starts a game. */
+  difficultyScreen() {
+    const g = this.game, now = difficultyKey(g.settings.difficulty);
+    return el('div', { class: 'panel' },
+      el('h2', {}, 'New game'),
+      progress.get() ? el('p', { class: 'hint' }, 'This replaces your saved campaign.') : null,
+      el('nav', {}, Object.entries(DIFFICULTIES).flatMap(([key, d]) => [
+        this.button(d.name, () => g.newGame(key), { quiet: true, autofocus: key === now, 'aria-describedby': `about-${key}` }),
+        el('p', { class: 'hint', id: `about-${key}` }, d.about),
+      ])),
+      el('p', { class: 'hint' }, 'You can change this at any time in Settings.'),
+      el('nav', { class: 'row' }, this.button('Back', () => this.back(), { quiet: true })));
+  }
+
+  /** The Easy / Normal / Hard row, on the settings and Scavenge screens. */
+  difficultyRow() {
+    const g = this.game, now = difficultyKey(g.settings.difficulty);
+    return el('div', { class: 'segmented', role: 'radiogroup', 'aria-label': 'Difficulty' },
+      Object.entries(DIFFICULTIES).map(([key, d]) => this.button(d.name, () => { g.settings.difficulty = key; g.applySettings(); this.render(); },
+        { role: 'radio', 'aria-checked': String(key === now), class: key === now ? 'on' : '' })));
   }
 
   ending() {
@@ -216,7 +245,7 @@ export class Menu {
       el('p', { class: 'tag' }, 'Thanks for playing Wallrot.'),
       el('nav', {},
         this.button('Back to title', () => this.open('title'), { autofocus: true }),
-        this.button('Play again', () => g.newGame(), { quiet: true }),
+        this.button('Play again', () => this.push('difficulty'), { quiet: true }),
         this.button('Levels', () => this.push('levels'), { quiet: true })));
   }
 
@@ -305,6 +334,9 @@ export class Menu {
       toggle('Invert mouse up/down', 'invertY'),
       toggle('View bob', 'viewBob', 'The view and weapon sway as you walk'),
       el('h3', {}, 'Game'),
+      el('p', { class: 'label' }, 'Difficulty'),
+      this.difficultyRow(),
+      el('p', { class: 'hint' }, difficultyOf(s.difficulty).about, g.run ? ` This Scavenge run stays on ${difficultyOf(g.run.difficulty).name}.` : ''),
       toggle('Invincible', 'god', 'Take no damage. For exploring and testing levels'),
       toggle('Show FPS', 'showFps'),
       el('nav', { class: 'row' },
@@ -377,6 +409,9 @@ export class Menu {
       el('div', { class: 'seed' }, el('span', { class: 'label' }, 'Seed'), seedInput,
         this.button('New seed', () => { this.seed = newSeed(); this.render(); })),
       el('p', { class: 'hint' }, 'The same seed and zone always give the same floors: share one to race a friend.'),
+      el('p', { class: 'label' }, 'Difficulty'),
+      this.difficultyRow(),
+      el('p', { class: 'hint' }, `${difficultyOf(g.settings.difficulty).about} Points ×${difficultyOf(g.settings.difficulty).score}.`),
       el('h3', {}, 'Zones'),
       el('ul', { class: 'levels' }, ZONES.map((z) => {
         const level = unlocks.levelFor(z, g.levels);
@@ -389,7 +424,7 @@ export class Menu {
       best.length
         ? el('table', {}, el('tbody', {}, best.map((r, i) => el('tr', {},
           el('th', {}, `${i + 1}. ${fmt(r.score)}`),
-          el('td', {}, `${KITS[r.zone]?.name || r.zone} · ${r.floors} floor${r.floors === 1 ? '' : 's'} · seed ${r.seed} · ${new Date(r.at).toLocaleDateString()}`)))))
+          el('td', {}, `${KITS[r.zone]?.name || r.zone} · ${r.floors} floor${r.floors === 1 ? '' : 's'} · ${difficultyOf(r.difficulty).name} · seed ${r.seed} · ${new Date(r.at).toLocaleDateString()}`)))))
         : el('p', { class: 'empty' }, 'No extracted runs yet.'),
       el('nav', { class: 'row' }, this.button('Back', () => this.back(), { quiet: true })));
   }
@@ -403,7 +438,7 @@ export class Menu {
       el('h2', {}, `Floor ${cleared} cleared`),
       el('p', { class: 'tag' }, `${run.zoneName} · seed ${run.seed}`),
       el('table', {}, el('tbody', {},
-        line(`Floor ×${cleared}`, `+${fmt(s.clear)}`),
+        line(`Floor ${cleared}`, `+${fmt(s.clear)}`),
         line('Kills', `+${fmt(s.kills)}`),
         s.secrets ? line('Secrets', `+${fmt(s.secrets)}`) : null,
         line('Run total', fmt(run.score)))),

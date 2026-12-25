@@ -40,6 +40,16 @@ flowchart LR
 - **Progression:** health, armour, weapons and ammo carry from one campaign level to the next. Keys and power-ups don't. Dying restarts the level with what you brought into it, so a bad run can't strand you.
 - **Scavenge:** runs of generated floors in a zone the player has reached in the campaign, from a seed (random, or typed in to replay or share). Each floor's exit is a choice: **extract** and bank the run's score, or **go deeper** with your gear to a bigger, meaner floor worth more. Dying loses the run's score. Floors have a keycard exit wing, and sometimes a locked vault, a secret room and an ambush. The ten best extracted runs are kept. See [ADR 0019](adr/0019-scavenge-runs.md) and [LEVEL_SYSTEMS.md](LEVEL_SYSTEMS.md#the-procedural-generator).
 
+## Difficulty
+
+New game asks for Easy, Normal or Hard, and Settings can change it at any time. Normal is the balance written in `src/game/defs.js`; the others multiply it ([ADR 0025](adr/0025-difficulty-as-multipliers.md), numbers in `src/game/difficulty.js`).
+
+| | Damage to you | Time between enemy attacks | Boss health | Ammo per pickup | Scavenge score |
+| --- | --- | --- | --- | --- | --- |
+| Easy | ×0.5 | ×1.3 | ×0.7 | ×1.5 | ×0.5 |
+| Normal | ×1 | ×1 | ×1 | ×1 | ×1 |
+| Hard | ×1.4 | ×0.85 | ×1 | ×1 | ×1.5 |
+
 ## Weapons
 
 | Slot | Weapon | Role | Ammo |

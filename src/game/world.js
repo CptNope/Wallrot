@@ -6,6 +6,7 @@ import { Level, joinStoreys, storeysOf } from '../engine/level.js';
 import { castRay, heightClear, lineOfSight } from '../engine/raycast.js';
 import { Decals, faceOf } from '../engine/decals.js';
 import { PICKUPS, PROPS, WEAPONS, hostile, rollDamage } from './defs.js';
+import { difficultyOf } from './difficulty.js';
 import { Effect, Enemy, Marker, Pickup, Projectile, Prop, createThing } from './entities.js';
 import { Player } from './player.js';
 import { TriggerRunner } from './triggers.js';
@@ -31,6 +32,7 @@ export class World {
   constructor(assets, levelJson, opts = {}) {
     this.assets = assets;
     this.rand = opts.rand || Math.random;
+    this.difficulty = difficultyOf(opts.difficulty);
     // Every storey is built up front; the active one's level, things, decals and triggers are
     // this.level, this.things, this.decals and this.triggers (see enterStorey).
     // Who storeys the player isn't on see instead of the player (ADR 0024): nobody.
@@ -181,7 +183,7 @@ export class World {
         if (!atk || real.dead || Math.hypot(t.x - real.x, t.y - real.y) > atk.range) continue;
         if (!this.crossSight(st.level, t.x, t.y, 0.6, here, real.x, real.y, (real.viewZ || 0) + EYE)) continue;
         t.mode = 'attack'; t.current = atk; t.attackDone = false; t.crossShot = { thing: real, level: here, st: null };
-        t.cooldown = atk.cooldown * t.cooldownMul * (0.8 + Math.random() * 0.4);
+        t.cooldown = atk.cooldown * t.cooldownMul * this.difficulty.cooldown * (0.8 + Math.random() * 0.4);
         t.angle = Math.atan2(real.y - t.y, real.x - t.x);
         t.play(atk.state, 10, false);
       }
@@ -222,7 +224,7 @@ export class World {
       if (!best) continue;
       if (!e.awake) { this.withStorey(st, () => e.wake(this)); continue; }
       e.mode = 'attack'; e.current = atk; e.attackDone = false; e.crossShot = { thing: best, level: bestSt.level, st: bestSt };
-      e.cooldown = atk.cooldown * e.cooldownMul * (0.8 + this.rand() * 0.4);
+      e.cooldown = atk.cooldown * e.cooldownMul * this.difficulty.cooldown * (0.8 + this.rand() * 0.4);
       e.angle = Math.atan2(best.y - e.y, best.x - e.x);
       e.play(atk.state, 10, false);
     }
@@ -1173,7 +1175,7 @@ export class World {
     }
     if (d.ammo) {
       for (const [k, n] of Object.entries(d.ammo)) {
-        if (p.ammo[k] < p.ammoMax[k]) { p.ammo[k] = Math.min(p.ammoMax[k], p.ammo[k] + n); took = true; }
+        if (p.ammo[k] < p.ammoMax[k]) { p.ammo[k] = Math.min(p.ammoMax[k], p.ammo[k] + Math.round(n * this.difficulty.ammo)); took = true; }
       }
     }
     if (d.weapon) {

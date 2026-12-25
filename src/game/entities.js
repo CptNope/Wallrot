@@ -269,7 +269,7 @@ export class Enemy extends Thing {
         this.current = atk;
         this.crossShot = null; // one interrupted by pain is forgotten
         this.attackDone = false;
-        this.cooldown = atk.cooldown * this.cooldownMul * (0.8 + Math.random() * 0.4);
+        this.cooldown = atk.cooldown * this.cooldownMul * world.difficulty.cooldown * (0.8 + Math.random() * 0.4);
         this.play(atk.state, 10, false);
         return;
       }
@@ -325,6 +325,7 @@ export class Enemy extends Thing {
       return;
     }
     if (this.def.frontArmor && !explosive) amount *= this.def.frontArmor;
+    if (this.def.boss) amount /= world.difficulty.bossHp; // a boss with less health, whenever the setting changes
     this.hp -= amount;
     world.events.push({ type: 'hit', thing: this, amount });
     world.sfx('flesh_hit', this.x, this.y);

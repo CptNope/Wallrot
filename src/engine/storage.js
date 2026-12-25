@@ -52,6 +52,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   invertY: false,
   viewBob: true,
   showFps: false,
+  difficulty: 'normal', // easy | normal | hard (src/game/difficulty.js)
   god: false, // "Invincible": take no damage
 });
 

@@ -144,7 +144,7 @@ export class Player {
   damage(amount, world, source = null, { toxic = false } = {}) {
     if (this.dead || world.god) return;
     if (toxic && this.power.gasmask > 0) return;
-    let dmg = amount;
+    let dmg = amount > 0 ? Math.max(1, Math.round(amount * world.difficulty.hurt)) : 0;
     if (this.armor > 0) {
       const absorbed = Math.min(this.armor, Math.floor(dmg / 3));
       this.armor -= absorbed;

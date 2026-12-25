@@ -6,15 +6,17 @@ import { store } from '../engine/storage.js';
 import { generateFloor } from '../procgen/generate.js';
 import { KITS, ZONES } from '../procgen/kits.js';
 import { newSeed } from '../procgen/rng.js';
+import { difficultyKey, difficultyOf } from './difficulty.js';
 
 /** Points: clearing a floor and each kill are worth more the deeper the floor; secrets don't scale. */
 export const SCORE = { floor: 500, kill: 25, secret: 250 };
 
 export class ScavengeRun {
-  constructor({ zone, seed = newSeed() }) {
+  constructor({ zone, seed = newSeed(), difficulty = 'normal' }) {
     if (!KITS[zone]) throw new Error(`No Scavenge zone ${zone}`);
     this.zone = zone;
     this.seed = seed;
+    this.difficulty = difficultyKey(difficulty); // fixed for the whole run, since it scales the score
     this.depth = 1; // the floor being played
     this.score = 0; // from floors already cleared; banked only by extracting
     this.kills = 0;
@@ -30,13 +32,15 @@ export class ScavengeRun {
 
   /** What a cleared floor is worth, from World.stats(). */
   floorScore(stats) {
-    const clear = SCORE.floor * this.depth, kills = SCORE.kill * stats.kills * this.depth, secrets = SCORE.secret * stats.secrets;
+    const m = difficultyOf(this.difficulty).score, pts = (n) => Math.round(n * m);
+    const clear = pts(SCORE.floor * this.depth), kills = pts(SCORE.kill * stats.kills * this.depth), secrets = pts(SCORE.secret * stats.secrets);
     return { clear, kills, secrets, total: clear + kills + secrets };
   }
 
   /** Points from the floor in progress so far (kills and secrets), for the HUD. */
   liveScore(stats) {
-    return this.score + SCORE.kill * stats.kills * this.depth + SCORE.secret * stats.secrets;
+    const s = this.floorScore(stats);
+    return this.score + s.kills + s.secrets;
   }
 
   /** The current floor is cleared: add its score and get ready for the next one. */
@@ -51,7 +55,7 @@ export class ScavengeRun {
 
   /** The record kept for an extracted run. */
   record() {
-    return { score: this.score, zone: this.zone, floors: this.depth - 1, kills: this.kills, seed: this.seed, at: Date.now() };
+    return { score: this.score, zone: this.zone, floors: this.depth - 1, kills: this.kills, seed: this.seed, difficulty: this.difficulty, at: Date.now() };
   }
 }
 

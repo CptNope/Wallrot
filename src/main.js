@@ -23,6 +23,7 @@ import { PRESETS, Presenter } from './engine/present.js';
 import { Renderer } from './engine/renderer.js';
 import { customLevels, loadSettings, progress, saveSettings, store, renamedLevel } from './engine/storage.js';
 import { Enemy } from './game/entities.js';
+import { difficultyKey, difficultyOf } from './game/difficulty.js';
 import { ScavengeRun, scavengeRecords, unlocks } from './game/scavenge.js';
 import { generatorContext } from './procgen/generate.js';
 import { Hud } from './game/hud.js';
@@ -167,6 +168,7 @@ class Game {
   applyToWorld() {
     const s = this.settings;
     this.world.god = s.god || params.has('god');
+    this.world.difficulty = difficultyOf(this.run ? this.run.difficulty : s.difficulty);
     this.world.player.invertY = s.invertY;
     this.world.player.bobScale = s.viewBob ? 1 : 0;
   }
@@ -222,7 +224,9 @@ class Game {
     if (this.input.locked || this.input.direct) this.play(); else this.mode = 'ready';
   }
 
-  newGame() {
+  newGame(difficulty = this.settings.difficulty) {
+    this.settings.difficulty = difficultyKey(difficulty);
+    saveSettings(this.settings);
     progress.clear();
     // The first New game in this browser opens with the story.
     if (!store.get('wallrot.introSeen')) {
@@ -270,7 +274,7 @@ class Game {
   }
 
   startScavenge(zone, seed) {
-    this.run = new ScavengeRun({ zone, seed });
+    this.run = new ScavengeRun({ zone, seed, difficulty: this.settings.difficulty });
     this.runResult = this.floorResult = null;
     store.set('wallrot.scavenge.last', zone);
     this.startLevel('@scavenge', null);
