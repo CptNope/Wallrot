@@ -22,7 +22,7 @@
 //      level must pass the same checks as hand-built levels. Otherwise try the next attempt.
 
 import { validateLevel } from '../engine/validate.js';
-import { AMMO_FROM_DEPTH, ENEMY_COST, ITEMS, KITS, START_KIT, WEAPON_FINDS, ZONES } from './kits.js';
+import { AMMO_FOR, ENEMY_COST, GUN_CHANCE, GUN_FINDS, ITEMS, KITS, START_KIT, ZONES } from './kits.js';
 import { Rng } from './rng.js';
 
 const MIN_LEAF = 8; // smallest BSP leaf, walls included
@@ -40,6 +40,26 @@ export function generatorContext(manifest) {
 }
 
 /**
+ * The gun each floor of a run offers, floor 1 first, up to `depth` (null: none on that floor).
+ * Worked out from the seed alone, so a floor knows what the ones above it held without building
+ * them, and a seed gives everyone the same floors whatever they picked up.
+ */
+export function gunPlan(seed, zone, depth) {
+  const rng = new Rng(`${seed}:${zone}:guns`);
+  const plan = [];
+  for (let d = 1; d <= depth; d++) {
+    const has = d === 1 || rng.chance(GUN_CHANCE) || !plan[d - 2];
+    const ready = Object.entries(GUN_FINDS).filter(([, g]) => g.depth <= d);
+    const fresh = ready.filter(([id]) => !plan.includes(id));
+    plan.push(has ? rng.weighted(Object.fromEntries((fresh.length ? fresh : ready).map(([id, g]) => [id, g.weight]))) : null);
+  }
+  return plan;
+}
+
+/** A Scavenge floor's ammo pickups: those some gun offered so far can fire. */
+const usableAmmo = (guns) => Object.keys(ITEMS.ammo).filter((id) => !AMMO_FOR[id] || AMMO_FOR[id].some((g) => guns.includes(g)));
+
+/**
  * A Scavenge floor. Throws if no attempt passes its checks (it hasn't happened in testing).
  * @param {object} o
  * @param {string} o.seed     the run's seed
@@ -50,11 +70,12 @@ export function generatorContext(manifest) {
 export function generateFloor({ seed, zone, depth = 1, context = null, attempts = 60 }) {
   const kit = KITS[zone];
   if (!kit) throw new Error(`No Scavenge kit for zone ${zone}`);
+  const guns = gunPlan(seed, zone, depth);
   let last = null;
   for (let a = 0; a < attempts; a++) {
     const rng = new Rng(`${seed}:${zone}:${depth}:${a}`);
     try {
-      const level = buildFloor(rng, kit, zone, depth, context, new Rng(`${seed}:${zone}:${depth}:${a}:gallery`));
+      const level = buildFloor(rng, kit, zone, depth, guns, context, new Rng(`${seed}:${zone}:${depth}:${a}:gallery`));
       if (context) {
         const errors = validateLevel(level, context.ids).filter((p) => p.severity === 'error');
         if (errors.length) throw new GenFail(`level check: ${errors[0].message}`);
@@ -76,7 +97,7 @@ class GenFail extends Error {}
 
 // ------------------------------------------------------------------ building
 
-function buildFloor(rng, kit, zone, depth, context, upRng) {
+function buildFloor(rng, kit, zone, depth, guns, context, upRng) {
   const d = Math.min(depth - 1, 5);
   const W = Math.min(60, 34 + 4 * d + rng.int(0, 4)), H = Math.min(46, 26 + 3 * d + rng.int(0, 3));
   const open = new Uint8Array(W * H); // 1 = floor
@@ -324,7 +345,7 @@ function buildFloor(rng, kit, zone, depth, context, upRng) {
 
   // Galleries: decided before anything is placed, so their steps stay clear.
   const galleries = pickGalleries(upRng, rooms.filter((r) => r !== start && r !== exit && r !== vault && r !== secret), depth);
-  const upstairs = galleries.length ? buildGalleries(upRng, galleries, { W, H, at, kit, depth, walls, floors, ceilings, seeThrough, filler }) : null;
+  const upstairs = galleries.length ? buildGalleries(upRng, galleries, { W, H, at, kit, depth, guns, walls, floors, ceilings, seeThrough, filler }) : null;
   for (const g of galleries) for (const [x, y] of [...g.steps, g.foot]) taken.add(at(x, y));
 
   // Player start, facing the most open way out of the cell.
@@ -363,7 +384,8 @@ function buildFloor(rng, kit, zone, depth, context, upRng) {
   // Enemies: a difficulty budget, spent room by room in proportion to size.
   const zi = ZONES.indexOf(zone);
   const totalArea = rooms.reduce((s, r) => s + r.area, 0);
-  let budget = (4 + depth * 4 + totalArea / 50) * (1 + 0.08 * zi);
+  // From floor 3 it climbs faster: by then a run has the guns for it, and going deeper should be a gamble.
+  let budget = (4 + depth * 4 + Math.max(0, depth - 2) * 4 + totalArea / 50) * (1 + 0.08 * zi);
   const pool = kit.enemies.filter((e) => (e.minDepth || 1) <= depth);
   const fightRooms = rooms.filter((r) => r !== start && r !== secret);
   const roomWeights = fightRooms.map((r) => ({ r, weight: r.area * (r === exit || r === vault ? 1.5 : 1) }));
@@ -384,7 +406,7 @@ function buildFloor(rng, kit, zone, depth, context, upRng) {
 
   // Items: health, armour and ammo from a budget, a weapon now and then, extras in the vault and secret.
   let items = 9 + totalArea / 45 + depth * 2;
-  const ammoPool = Object.fromEntries(Object.keys(ITEMS.ammo).filter((id) => (AMMO_FROM_DEPTH[id] || 1) <= depth).map((id) => [id, 4 / ITEMS.ammo[id]]));
+  const ammoPool = Object.fromEntries(usableAmmo(guns).map((id) => [id, 4 / ITEMS.ammo[id]]));
   const healthPool = Object.fromEntries(Object.entries(ITEMS.health).map(([id, c]) => [id, 6 / c]));
   const armorPool = Object.fromEntries(Object.entries(ITEMS.armor).filter(([id]) => id !== 'pkp_riot' || depth >= 3).map(([id, c]) => [id, 6 / c]));
   const itemRooms = rooms.filter((r) => r !== secret && r !== vault).map((r) => ({ r, weight: r.area }));
@@ -401,10 +423,11 @@ function buildFloor(rng, kit, zone, depth, context, upRng) {
     if (drop(rng.weighted(itemRooms).r, id)) items -= cost;
   }
   drop(start, pickId(rng, ammoPool));
-  const finds = WEAPON_FINDS.filter((f) => f.depth <= depth).pop();
-  if (finds && rng.chance(finds.chance)) {
+  const gun = guns[depth - 1];
+  if (gun) {
+    // Never behind a secret or a locked door: the ammo from here on counts on it.
     const rs = rooms.filter((r) => r !== start && r !== exit && !lockedOut.has(r.i));
-    if (rs.length) drop(rng.pick(rs), pickId(rng, finds.weights));
+    if (!rs.length || !drop(rng.pick(rs), gun)) throw new GenFail('nowhere to put the gun');
   }
   for (const r of [vault, secret].filter(Boolean)) {
     drop(r, pickId(rng, ITEMS.rare));
@@ -535,7 +558,7 @@ function pickGalleries(rng, rooms, depth) {
 }
 
 /** Open the gallery rooms up a storey and build that storey: returns the level's `heights` and `storeys`. */
-function buildGalleries(rng, galleries, { W, H, at, kit, depth, walls, floors, ceilings, seeThrough, filler }) {
+function buildGalleries(rng, galleries, { W, H, at, kit, depth, guns, walls, floors, ceilings, seeThrough, filler }) {
   const blank = () => new Array(W * H).fill(null);
   const heights = new Array(H).fill(null).map(() => new Array(W).fill('.'));
   const solid = seeThrough.has(filler) ? 'tex_z0_conc_a' : filler;
@@ -564,7 +587,7 @@ function buildGalleries(rng, galleries, { W, H, at, kit, depth, walls, floors, c
     const [fx, fy] = g.cell(0, 1), [gx, gy] = g.cell(0, 2);
     const angle = (Math.round((Math.atan2(gy - fy, gx - fx) * 180) / Math.PI) + 360) % 360; // out over the room
     for (let i = 0; i < 1 + (depth >= 3 ? 1 : 0); i++) put(front, rng.weighted(pool).id, { angle });
-    const ammo = Object.fromEntries(Object.keys(ITEMS.ammo).filter((id) => (AMMO_FROM_DEPTH[id] || 1) <= depth).map((id) => [id, ITEMS.ammo[id]]));
+    const ammo = Object.fromEntries(usableAmmo(guns).map((id) => [id, ITEMS.ammo[id]]));
     put(back, pickId(rng, ammo)); // the bigger boxes, more often
     put(back, rng.chance(0.35) ? pickId(rng, ITEMS.rare) : pickId(rng, { pkp_bandage: 2, pkp_medkit: 2, pkp_vest: 1 }));
     for (let i = rng.int(1, 2); i > 0; i--) put(back, pickId(rng, look.props));

@@ -204,13 +204,16 @@ export const KITS = {
 
 // ---------------------------------------------------------------- items (every zone)
 
-/** Weapons found lying on a floor, by depth: a floor holds at most one. */
-export const WEAPON_FINDS = [
-  { depth: 1, weights: { wpk_shotgun: 1 }, chance: 0.75 },
-  { depth: 2, weights: { wpk_shotgun: 1, wpk_dbl: 2, wpk_nailgun: 2 }, chance: 0.6 },
-  { depth: 3, weights: { wpk_dbl: 1, wpk_rifle: 2, wpk_nailgun: 1, wpk_pipebomb: 1 }, chance: 0.6 },
-  { depth: 4, weights: { wpk_rifle: 2, wpk_flamer: 2, wpk_pipebomb: 1 }, chance: 0.5 },
-];
+/**
+ * When a run can offer each gun, and how much it favours it (gunPlan in generate.js). A floor
+ * offers at most one gun, new to the run until all of them have turned up.
+ */
+export const GUN_FINDS = {
+  wpk_shotgun: { depth: 1, weight: 2 }, wpk_dbl: { depth: 2, weight: 2 }, wpk_nailgun: { depth: 2, weight: 2 },
+  wpk_rifle: { depth: 3, weight: 3 }, wpk_pipebomb: { depth: 3, weight: 1 }, wpk_flamer: { depth: 4, weight: 2 },
+};
+/** The chance a floor after the first has a gun. The first always does, and so does one after a floor without. */
+export const GUN_CHANCE = 0.55;
 
 /** What a floor's item budget buys, and what each costs against it. */
 export const ITEMS = {
@@ -221,10 +224,11 @@ export const ITEMS = {
   rare: { pkp_backpack: 4, pkp_adrenaline: 5, pkp_rage: 8, pkp_nightvision: 4, pkp_gasmask: 3, pkp_map: 3 },
 };
 
-/** Which ammo pickups are worth placing at a depth (rifle, nails, fuel show up once their guns can). */
-export const AMMO_FROM_DEPTH = {
-  pkp_ammo_9mm_mag: 1, pkp_ammo_9mm_box: 1, pkp_ammo_shells: 1, pkp_ammo_shells_box: 1,
-  pkp_ammo_nails: 2, pkp_ammo_rifle_mag: 3, pkp_ammo_rifle_box: 3, pkp_ammo_pipebomb_x3: 3, pkp_ammo_fuel: 4,
+/** The guns that use each ammo pickup: a floor only has ammo for guns its run has offered by then (pipe bombs come with theirs). */
+export const AMMO_FOR = {
+  pkp_ammo_shells: ['wpk_shotgun', 'wpk_dbl'], pkp_ammo_shells_box: ['wpk_shotgun', 'wpk_dbl'],
+  pkp_ammo_nails: ['wpk_nailgun'], pkp_ammo_rifle_mag: ['wpk_rifle'], pkp_ammo_rifle_box: ['wpk_rifle'],
+  pkp_ammo_fuel: ['wpk_flamer'], pkp_ammo_pipebomb_x3: ['wpk_pipebomb'],
 };
 
 /** Gear for the first floor of a run. */

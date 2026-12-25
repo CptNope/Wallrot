@@ -31,6 +31,9 @@ const FAR = ['hitscan', 'projectile'];
 /** Who the storeys the player isn't on see instead of the player (ADR 0024): nobody. */
 export const absentPlayer = () => ({ x: -1e4, y: -1e4, z: 0, viewZ: 0, angle: 0, pitch: 0, radius: 0.3, dead: true, alive: false, health: 0, damage() {}, give() { return false; } });
 
+/** What walking through a cell with a prop in it counts as, in cells: worth this long a way round. */
+const PROP_COST = 8;
+
 export class World {
   constructor(assets, levelJson, opts = {}) {
     this.assets = assets;
@@ -677,10 +680,21 @@ export class World {
     return Boolean((l.upShaft?.[c] && l.heights[c] >= 0.5) || (l.downShaft?.[c] && l.heights[c] < -0.5));
   }
 
-  /** Breadth-first distances, in cells, from `start` over walkable cells into `flow` (-1 = unreachable). */
+  /**
+   * Distances, in cells, from `start` over walkable cells into `flow` (-1 = unreachable). A cell
+   * with a car or a crate in it counts as PROP_COST, so the way round is taken when there is one.
+   */
   fillFlow(flow, start) {
     const { level } = this;
     flow.fill(-1);
+    const cost = new Uint8Array(flow.length).fill(1);
+    for (const t of this.things) {
+      if (!t.blocks || !(t instanceof Prop)) continue;
+      const r = t.radius + 0.25; // someone standing in the middle of the cell would touch it
+      for (let y = Math.floor(t.y - r); y <= Math.floor(t.y + r); y++) for (let x = Math.floor(t.x - r); x <= Math.floor(t.x + r); x++) {
+        if (level.inside(x, y) && Math.hypot(x + 0.5 - t.x, y + 0.5 - t.y) < r) cost[y * level.w + x] = PROP_COST;
+      }
+    }
     const passable = (x, y) => {
       if (!level.inside(x, y) || level.walls[y * level.w + x] !== null) return false;
       const d = level.doorAt(x, y);
@@ -691,17 +705,34 @@ export class World {
     const H = level.hasHeights ? level.heights : null, C = level.ceilz;
     // Nor across the part of a stair that leads off the storey, unless that's where it's going.
     const climb = (i, ni) => !H || (!this.leadsOff(level, ni) && H[i] - H[ni] <= STEP_UP && H[ni] - H[i] <= MAX_DROP && C[ni] - H[ni] >= HEADROOM && C[i] - Math.max(H[i], H[ni]) >= HEADROOM);
-    const queue = [start];
+    // Cells by distance, nearest first. A cell can be reached again more cheaply until its turn comes.
+    const rings = [[start]];
     flow[start] = 0;
-    for (let qi = 0; qi < queue.length; qi++) {
-      const i = queue[qi];
-      const x = i % level.w, y = Math.floor(i / level.w);
-      for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
-        const ni = ny * level.w + nx;
-        if (passable(nx, ny) && flow[ni] < 0 && climb(i, ni)) { flow[ni] = flow[i] + 1; queue.push(ni); }
+    for (let d = 0; d < rings.length; d++) {
+      for (const i of rings[d] || []) {
+        if (flow[i] !== d) continue; // a shorter way was found since
+        const x = i % level.w, y = Math.floor(i / level.w);
+        for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+          const ni = ny * level.w + nx, nd = d + (cost[ni] || 1);
+          if (passable(nx, ny) && (flow[ni] < 0 || nd < flow[ni]) && climb(i, ni)) { flow[ni] = nd; (rings[nd] ||= []).push(ni); }
+        }
       }
     }
     return flow;
+  }
+
+  /** Whether a prop stands in body's way within the next step or so towards (x, y). */
+  propAhead(body, x, y) {
+    const dx = x - body.x, dy = y - body.y, len = Math.hypot(dx, dy);
+    if (len < 0.01) return false;
+    const reach = Math.min(1.3, len);
+    for (const t of this.things) {
+      if (!t.blocks || !(t instanceof Prop)) continue;
+      const rx = t.x - body.x, ry = t.y - body.y, along = (rx * dx + ry * dy) / len;
+      if (along <= 0 || along > reach + t.radius) continue;
+      if (Math.abs(rx * dy - ry * dx) / len < (t.radius + body.radius) * 0.9) return true;
+    }
+    return false;
   }
 
   /**
