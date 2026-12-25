@@ -968,17 +968,18 @@ Note: Cut from real gameplay by `npm run capture` then `npm run promo:video`. H.
 
 | Time | Shot | On-screen text |
 | --- | --- | --- |
-| 0.0–3.4 s | Main Street: shamblers coming down the street at dusk (clip c_street) | ELEVEN YEARS AFTER THE ROT |
-| 3.4–5.8 s | The shotgun on Main Street (clip c_shotgun) |  |
-| 5.8–8.2 s | Main Street: holding the rooftops over the yard (clip c_rooftops) | TAKE THE HIGH GROUND |
-| 8.2–10.2 s | The Overpass: the dead and a Rot Hound (clip c_overpass) | SEVEN ZONES |
-| 10.2–12.0 s | St. Agnes: a Riot Brute (clip c_ward) | SEVEN ZONES |
-| 12.0–13.5 s | The Underline: the flamethrower (clip c_flamer) | SEVEN ZONES |
-| 13.5–16.9 s | The Abomination (clip c_abomination) | THREE BOSSES |
-| 16.9–19.9 s | A Scavenge floor (clip c_scavenge) | ENDLESS RUNS |
-| 19.9–22.1 s | Screenshot s12_extract, slowly pushed in | EXTRACT OR GO DEEPER? |
-| 22.1–26.5 s | The Warden: floodlights on, then the fight (clip c_warden) | HE NEVER LEFT HIS POST |
-| 26.5–30.0 s | End card: the logo on Night | PLAY FREE IN YOUR BROWSER |
+| 0.0–3.2 s | Main Street: shamblers coming down the street at dusk (clip c_street) | ELEVEN YEARS AFTER THE ROT |
+| 3.2–5.4 s | The shotgun on Main Street (clip c_shotgun) |  |
+| 5.4–7.8 s | Main Street: holding the rooftops over the yard (clip c_rooftops) | TAKE THE HIGH GROUND |
+| 7.8–11.2 s | The Overpass: raiders and the dead go for each other (clip c_feud) | OR LET THEM KILL EACH OTHER |
+| 11.2–12.7 s | The Overpass: the dead and a Rot Hound (clip c_overpass) | SEVEN ZONES |
+| 12.7–14.2 s | St. Agnes: a Riot Brute (clip c_ward) | SEVEN ZONES |
+| 14.2–15.5 s | The Underline: the flamethrower (clip c_flamer) | SEVEN ZONES |
+| 15.5–18.3 s | The Abomination (clip c_abomination) | THREE BOSSES |
+| 18.3–20.7 s | A Scavenge floor (clip c_scavenge) | ENDLESS RUNS |
+| 20.7–22.7 s | Screenshot s12_extract, slowly pushed in | EXTRACT OR GO DEEPER? |
+| 22.7–26.7 s | The Warden: floodlights on, then the fight (clip c_warden) | HE NEVER LEFT HIS POST |
+| 26.7–30.0 s | End card: the logo on Night | PLAY FREE IN YOUR BROWSER |
 
 ### `trailer_16x9`
 
