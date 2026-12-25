@@ -195,7 +195,7 @@ function el(tag, attrs = {}, ...kids) {
   for (const k of kids.flat()) if (k != null) e.append(k);
   return e;
 }
-const field = (label, input) => el('div', { class: 'field' }, el('label', {}, label), input);
+const field = (label, ...inputs) => el('div', { class: 'field' }, el('label', {}, label), inputs.length > 1 ? el('div', {}, ...inputs) : inputs[0]);
 function input(value, onChange, opts = {}) {
   const i = el('input', { type: opts.type || 'text', step: opts.step, min: opts.min, max: opts.max, list: opts.list, placeholder: opts.placeholder });
   i.value = value ?? '';

@@ -20,6 +20,7 @@ Everything so far, newest first within each section. Nothing has been tagged yet
 - **The Warden is a little easier on Normal.** His bullets do a quarter less there; Easy and Hard are as they were. He was by far the hardest fight in the campaign, harder than the last boss.
 - **Leaner supplies.** Six boxes of pistol ammo and shells in levels 4 to 6 are now only there on Easy.
 - The Abomination wakes as you walk into his chamber. He used to sleep on if a pillar hid you.
+- The level editor now shows the "only on Hard" box for enemies (it was missing), and both "only on Easy" and "only on Hard" for pickups.
 - **See where you're hit from.** A red arc round the crosshair points at whoever just hurt you, and keeps pointing there as you turn.
 - Acid and spores that hit you now splash in front of you. They used to burst so close to your eyes that a few huge squares filled the screen.
 - **Sound subtitles**, in Settings: growls, gunfire, doors and other sounds as text, marked left, right or behind you.
