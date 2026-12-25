@@ -6,6 +6,9 @@
 // manifest with the right role (tests/procgen.test.mjs checks), and anything without
 // finished art draws as a placeholder until it has some.
 //
+// `gallery`: a storey-up ledge some rooms get: its floor (and its steps'), the ceiling `under` it
+// where the room is open to the sky, and what stands on it.
+//
 // Room types: `walls` (one is picked per room, plus `accent` walls here and there), `floor`,
 // `ceiling` (null = open sky), `light` [min, max] (0-255), `props` to dress it with,
 // `outdoor` rooms want to be big, `hazard` paints a patch of a hazard floor
@@ -25,6 +28,7 @@ export const KITS = {
     name: 'Main Street', sky: 'sky_dusk', ambient: 150,
     corridor: { walls: { tex_z1_brick_a: 3, tex_z0_conc_a: 2, tex_z1_brick_b: 1, tex_z1_brick_c: 1 }, floor: 'flr_sidewalk', ceiling: 'cel_conc', light: [110, 140] },
     doors: { int_door_wood: 3, int_door_metal: 1 },
+    gallery: { floor: 'flr_wood', under: 'cel_wood', props: { prp_crate: 2, prp_trash: 2, prp_corpse_a: 1 } },
     rooms: [
       { type: 'street', outdoor: true, minArea: 50, weight: 3, walls: { tex_z1_brick_a: 4, tex_z1_brick_b: 3, tex_z1_siding: 1, tex_z1_brick_c: 1 }, accent: { tex_z1_storefront: 3, tex_z1_shutter: 3, tex_z1_graffiti: 2, tex_z1_brick_hole: 1 },
         floor: { flr_asphalt: 3, flr_asphalt_line: 1, flr_asphalt_weeds: 1 }, ceiling: null, light: [150, 190],
@@ -52,6 +56,7 @@ export const KITS = {
     name: 'The Overpass', sky: 'sky_night', ambient: 120,
     corridor: { walls: { tex_z2_retaining: 3, tex_z0_conc_a: 2, tex_z0_metal_plate: 1 }, floor: 'flr_conc', ceiling: 'cel_pipes', light: [90, 120] },
     doors: { int_door_metal: 3, int_door_garage: 1 },
+    gallery: { floor: 'flr_grate', under: 'cel_metal', props: { prp_crate: 2, prp_sandbags: 1, prp_barrel: 1 } },
     rooms: [
       { type: 'roadway', outdoor: true, minArea: 60, weight: 3, walls: { tex_z2_retaining: 3, tex_z2_retaining_b: 1 }, accent: { tex_z2_pillar: 3, tex_z2_fence: 2, tex_z2_billboard: 1 },
         floor: { flr_asphalt: 3, flr_asphalt_line: 2, flr_asphalt_weeds: 1 }, ceiling: null, light: [120, 160],
@@ -76,6 +81,7 @@ export const KITS = {
     name: 'St. Agnes Hospital', sky: 'sky_night', ambient: 100,
     corridor: { walls: { tex_z3_tile: 3, tex_z3_tile_c: 1, tex_z0_conc_b: 1 }, floor: 'flr_lino', ceiling: { cel_drop: 3, cel_drop_light: 1 }, light: [90, 130] },
     doors: { int_door_hosp: 3, int_door_metal: 1 },
+    gallery: { floor: 'flr_lino', under: 'cel_drop', props: { prp_gurney: 1, prp_wheelchair: 1, prp_bodybag: 1 } },
     rooms: [
       { type: 'ward', weight: 3, minArea: 30, walls: { tex_z3_tile: 3, tex_z3_tile_c: 1 }, accent: { tex_z3_window: 2, tex_z3_tile_blood: 1 },
         floor: { flr_lino: 3, flr_lino_blood: 1 }, ceiling: { cel_drop: 3, cel_drop_light: 1 }, light: [100, 140],
@@ -102,6 +108,7 @@ export const KITS = {
     name: 'The Underline', sky: 'sky_night', ambient: 60,
     corridor: { walls: { tex_z4_tunnel: 3, tex_z4_sewer_brick: 2 }, floor: { flr_conc: 3, flr_water: 1 }, ceiling: 'cel_conc', light: [50, 80] },
     doors: { int_door_metal: 3, int_door_blast: 1 },
+    gallery: { floor: 'flr_conc', under: 'cel_conc', props: { prp_bench: 1, prp_trash: 1, prp_crate: 1 } },
     rooms: [
       { type: 'platform', weight: 3, minArea: 40, walls: { tex_z4_subway_a: 3, tex_z4_subway_b: 2 }, accent: { tex_z4_subway_c: 1, tex_z0_sign_blank: 1 },
         floor: { flr_conc: 2, flr_asphalt_line: 1 }, ceiling: { cel_conc: 2, cel_pipes: 1 }, light: [80, 120],
@@ -126,6 +133,7 @@ export const KITS = {
     name: 'The Foundry', sky: 'sky_dusk', ambient: 80,
     corridor: { walls: { tex_z5_brick_ind: 3, tex_z0_metal_corr: 2 }, floor: 'flr_grate', ceiling: 'cel_metal', light: [70, 100] },
     doors: { int_door_metal: 3, int_door_blast: 1 },
+    gallery: { floor: 'flr_grate', under: 'cel_metal', props: { prp_crate: 2, prp_barrel: 2, prp_barrel_red: 1 } },
     rooms: [
       { type: 'machine room', weight: 3, minArea: 35, walls: { tex_z5_brick_ind: 2, tex_z0_metal_plate: 1 }, accent: { tex_z5_machinery: 3, tex_z5_vent: 1 },
         floor: { flr_diamond: 2, flr_conc: 1 }, ceiling: 'cel_metal', light: [90, 130],
@@ -151,6 +159,7 @@ export const KITS = {
     name: 'The Wall', sky: 'sky_night', ambient: 60,
     corridor: { walls: { tex_z6_sandbag: 3, tex_z6_gabion: 2 }, floor: 'flr_dirt', ceiling: null, light: [60, 90] },
     doors: { int_door_metal: 2, int_door_blast: 1 },
+    gallery: { floor: 'flr_diamond', under: 'cel_metal', props: { prp_sandbags: 2, prp_crate: 2, prp_radio: 1 } },
     rooms: [
       { type: 'checkpoint', outdoor: true, minArea: 40, weight: 2, walls: { tex_z6_sandbag: 3, tex_z6_sandbag_b: 1 }, accent: { tex_z6_gabion: 2, tex_z6_camonet: 1 },
         floor: { flr_asphalt: 2, flr_dirt: 1 }, ceiling: null, light: [100, 150],
@@ -174,6 +183,7 @@ export const KITS = {
     name: 'The Bloom', sky: 'sky_toxic', ambient: 70,
     corridor: { walls: { tex_z7_flesh_a: 3, tex_z7_fungus: 2 }, floor: 'flr_flesh', ceiling: 'cel_fungus', light: [60, 90] },
     doors: { int_door_blast: 1, int_door_metal: 1 },
+    gallery: { floor: 'flr_conc', under: 'cel_fungus', props: { prp_hive_pod: 1, prp_hive_cocoon: 2, prp_corpse_a: 1 } },
     rooms: [
       { type: 'hive chamber', weight: 3, minArea: 40, walls: { tex_z7_flesh_a: 3, tex_z7_flesh_b: 2 }, accent: { tex_z7_pustule: 3 },
         floor: 'flr_flesh', ceiling: 'cel_fungus', light: [80, 120], hazard: { id: 'flr_acid', chance: 0.5 },

@@ -4,11 +4,12 @@ import * as levelModule from '../src/engine/level.js';
 import { validateLevel } from '../src/engine/validate.js';
 import { ENEMIES, PICKUPS, WEAPON_BY_ID } from '../src/game/defs.js';
 import { World } from '../src/game/world.js';
+import { Enemy } from '../src/game/entities.js';
 import { SCORE, ScavengeRun, unlocks } from '../src/game/scavenge.js';
 import { generateFloor, generatorContext } from '../src/procgen/generate.js';
 import { ENEMY_COST, ITEMS, KITS, START_KIT, WEAPON_FINDS, ZONES } from '../src/procgen/kits.js';
 import { Rng, cleanSeed, newSeed } from '../src/procgen/rng.js';
-import { manifest, placeholderAssets } from './helpers.mjs';
+import { manifest, NO_INPUT, placeholderAssets, seeded } from './helpers.mjs';
 
 const context = generatorContext(manifest);
 const role = new Map(manifest.assets.map((a) => [a.id, a.tags?.role]));
@@ -23,6 +24,9 @@ test('every zone has a kit, and every ID in it exists with the right role', () =
     ids(kit.corridor.floor).forEach((id) => expect(id, ['floor'], `${zone} corridor`));
     ids(kit.corridor.ceiling).forEach((id) => expect(id, ['ceiling'], `${zone} corridor`));
     ids(kit.doors).forEach((id) => expect(id, ['door'], `${zone} doors`));
+    ids(kit.gallery.floor).forEach((id) => expect(id, ['floor'], `${zone} gallery`));
+    ids(kit.gallery.under).forEach((id) => expect(id, ['ceiling'], `${zone} gallery`));
+    ids(kit.gallery.props).forEach((id) => expect(id, ['prop'], `${zone} gallery`));
     for (const r of kit.rooms) {
       const at = `${zone} ${r.type}`;
       [...ids(r.walls), ...ids(r.accent)].forEach((id) => expect(id, ['wall'], at));
@@ -108,6 +112,43 @@ test('a generated floor runs in the game', () => {
   for (let i = 0; i < 120; i++) w.update(1 / 60, { forward: 1, strafe: 0, turn: 0.2, mouseX: 0 });
   assert.equal(w.state, 'playing');
   assert.ok(w.totalEnemies > 0);
+});
+
+test('galleries: about two floors in three have one, and the player and whoever chases them can climb it', () => {
+  const random = Math.random;
+  Math.random = seeded(1);
+  try {
+    let floors = 0, have = 0;
+    for (const zone of ZONES) for (let i = 0; i < 12; i++) {
+      const json = generateFloor({ seed: `G${i}`, zone, depth: 2, context });
+      floors++;
+      if (!json.storeys) continue;
+      have++;
+      if (i > 3) continue;
+      const w = new World(placeholderAssets(), json, { god: true });
+      for (const st of w.storeys) { st.things = st.things.filter((t) => !(t instanceof Enemy)); st.triggers.fire = () => {}; }
+      w.things = w.storey.things;
+      // The steps: a, b, c in a row; the gallery beside c.
+      const rows = json.heights.rows, up = json.storeys[0].floors.rows, dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      const y = rows.findIndex((r) => r.includes('c')), x = rows[y].indexOf('c');
+      const [dx, dy] = dirs.find(([a, b]) => rows[y + b]?.[x + a] === 'b' && rows[y + 2 * b]?.[x + 2 * a] === 'a');
+      const [sx, sy] = [[dy, dx], [-dy, -dx]].find(([a, b]) => up[y + b][x + a] !== '.');
+      const p = w.player, go = (a, b, n) => { p.angle = Math.atan2(b, a); for (let k = 0; k < n; k++) w.update(1 / 60, { ...NO_INPUT, forward: 1 }); };
+      Object.assign(p, { x: x + 3 * dx + 0.5, y: y + 3 * dy + 0.5, z: 0, viewZ: 0 });
+      go(-dx, -dy, 110);
+      go(sx, sy, 40);
+      const where = `${zone} seed G${i}`;
+      assert.equal(w.storey.id, 'upstairs', where);
+      assert.equal(w.level.floorZ(p.x, p.y), 0, `${where}: on the gallery`);
+      const main = w.storeys.find((s) => s.id === 'main'), e = new Enemy({ type: 'enm_shambler', x: x + 3 * dx + 0.5, y: y + 3 * dy + 0.5 }, placeholderAssets());
+      main.things.push(e);
+      w.withStorey(main, () => e.wake(w));
+      e.hunting = true;
+      for (let k = 0; k < 900 && !w.things.includes(e); k++) w.update(1 / 60, NO_INPUT);
+      assert.ok(w.things.includes(e), `${where}: a chaser comes up`);
+    }
+    assert.ok(have > floors * 0.45 && have < floors * 0.9, `${have} of ${floors}`);
+  } finally { Math.random = random; }
 });
 
 test('seeds: new ones are six readable characters, typed ones are tidied', () => {

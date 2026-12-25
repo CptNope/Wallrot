@@ -14,6 +14,9 @@
 //   Then tidy the walls: no two walls may touch only at a corner (a ray slips through the
 //   gap), and a see-through wall (a fence) stands on the floor beside it, so the ground shows
 //   through its gaps.
+//      Some rooms get a gallery along one wall, a storey up, with steps to it (open storeys,
+//      ADR 0024). It draws from its own random stream, so a floor without one is the same floor
+//      its seed always gave.
 //   6. Check it: every key, the exit and everything placed must be reachable (walking
 //      round props, opening doors only with their keys, never relying on a secret), and the
 //      level must pass the same checks as hand-built levels. Otherwise try the next attempt.
@@ -51,7 +54,7 @@ export function generateFloor({ seed, zone, depth = 1, context = null, attempts 
   for (let a = 0; a < attempts; a++) {
     const rng = new Rng(`${seed}:${zone}:${depth}:${a}`);
     try {
-      const level = buildFloor(rng, kit, zone, depth, context);
+      const level = buildFloor(rng, kit, zone, depth, context, new Rng(`${seed}:${zone}:${depth}:${a}:gallery`));
       if (context) {
         const errors = validateLevel(level, context.ids).filter((p) => p.severity === 'error');
         if (errors.length) throw new GenFail(`level check: ${errors[0].message}`);
@@ -66,11 +69,14 @@ export function generateFloor({ seed, zone, depth = 1, context = null, attempts 
   throw new Error(`Couldn't generate a floor for ${seed} ${zone} ${depth}: ${last?.message}`);
 }
 
+/** Enemies that make the most of a gallery. */
+const RANGED = new Set(['enm_spitter', 'enm_raider_gun', 'enm_raider_fire']);
+
 class GenFail extends Error {}
 
 // ------------------------------------------------------------------ building
 
-function buildFloor(rng, kit, zone, depth, context) {
+function buildFloor(rng, kit, zone, depth, context, upRng) {
   const d = Math.min(depth - 1, 5);
   const W = Math.min(60, 34 + 4 * d + rng.int(0, 4)), H = Math.min(46, 26 + 3 * d + rng.int(0, 3));
   const open = new Uint8Array(W * H); // 1 = floor
@@ -316,6 +322,11 @@ function buildFloor(rng, kit, zone, depth, context) {
   };
   const wallSide = (x, y) => DIRS.some(([dx, dy]) => isWall(x + dx, y + dy));
 
+  // Galleries: decided before anything is placed, so their steps stay clear.
+  const galleries = pickGalleries(upRng, rooms.filter((r) => r !== start && r !== exit && r !== vault && r !== secret), depth);
+  const upstairs = galleries.length ? buildGalleries(upRng, galleries, { W, H, at, kit, depth, walls, floors, ceilings, seeThrough, filler }) : null;
+  for (const g of galleries) for (const [x, y] of [...g.steps, g.foot]) taken.add(at(x, y));
+
   // Player start, facing the most open way out of the cell.
   const facing = DIRS.map(([dx, dy], i) => { let n = 0; while (!isWall(sp[0] + dx * (n + 1), sp[1] + dy * (n + 1)) && n < 20) n++; return [n, [0, 180, 90, 270][i]]; }).sort((a, b) => b[0] - a[0])[0][1];
   things.push({ type: 'ed_player_start', x: sp[0] + 0.5, y: sp[1] + 0.5, angle: facing });
@@ -455,10 +466,11 @@ function buildFloor(rng, kit, zone, depth, context) {
 
   // ---- lights
   const lights = rooms.map((r) => ({ area: [r.x, r.y, r.w, r.h], level: r.light }));
+  for (const g of galleries) lights.push({ area: g.area, level: Math.round(g.r.light * 0.75) }); // the shade under it
   const ambient = Math.round((cKit.light[0] + cKit.light[1]) / 2);
 
   // ---- 6. check: can the floor be finished?
-  solvable(W, H, open, at, walls, things, blocking, [ex, ey]);
+  solvable(W, H, open, at, walls, things, blocking, [ex, ey], galleries);
 
   return {
     version: 1,
@@ -475,6 +487,7 @@ function buildFloor(rng, kit, zone, depth, context) {
     things,
     triggers,
     startKit: START_KIT,
+    ...upstairs,
   };
 
   function freeCellNear([cx, cy], r) {
@@ -483,6 +496,89 @@ function buildFloor(rng, kit, zone, depth, context) {
     }
     return [r.x, r.y];
   }
+}
+
+/**
+ * Which rooms get a gallery, and where: a strip two cells deep along one wall, with three steps
+ * beside it against a side wall. In the gallery's own terms `u` runs along the wall from the
+ * steps' end and `v` away from it: the strip is v 0-1, the steps v 2 at u 0 (top) to 2 (bottom).
+ */
+function pickGalleries(rng, rooms, depth) {
+  const out = [];
+  for (const chance of [0.65, depth >= 3 ? 0.5 : 0]) {
+    if (!rng.chance(chance)) break;
+    const spots = [];
+    for (const r of rooms) {
+      if (out.some((g) => g.r === r)) continue;
+      for (const wide of [true, false]) for (const far of [false, true]) for (const back of [false, true]) {
+        const len = wide ? r.w : r.h, deep = wide ? r.h : r.w;
+        if (len < 7 || deep < 5) continue;
+        const cell = (u, v) => {
+          const a = back ? len - 1 - u : u, b = far ? deep - 1 - v : v;
+          return wide ? [r.x + a, r.y + b] : [r.x + b, r.y + a];
+        };
+        const steps = [0, 1, 2].map((u) => cell(u, 2)), foot = cell(3, 2);
+        // A way into the room must not open onto the side of the steps.
+        if (r.openings.some((o) => steps.some(([x, y]) => Math.abs(o.x - x) + Math.abs(o.y - y) === 1))) continue;
+        spots.push({ r, len, cell, steps, foot });
+      }
+    }
+    if (!spots.length) break;
+    // A room first, then a side of it: long rooms would otherwise win by having more sides that fit.
+    const r = rng.pick([...new Set(spots.map((s) => s.r))]);
+    const g = rng.pick(spots.filter((s) => s.r === r));
+    const [[ax, ay], [bx, by]] = [g.cell(0, 0), g.cell(g.len - 1, 1)];
+    g.area = [Math.min(ax, bx), Math.min(ay, by), Math.abs(ax - bx) + 1, Math.abs(ay - by) + 1];
+    out.push(g);
+  }
+  return out;
+}
+
+/** Open the gallery rooms up a storey and build that storey: returns the level's `heights` and `storeys`. */
+function buildGalleries(rng, galleries, { W, H, at, kit, depth, walls, floors, ceilings, seeThrough, filler }) {
+  const blank = () => new Array(W * H).fill(null);
+  const heights = new Array(H).fill(null).map(() => new Array(W).fill('.'));
+  const solid = seeThrough.has(filler) ? 'tex_z0_conc_a' : filler;
+  const up = { walls: blank().fill(solid), floors: blank(), ceilings: blank() }, things = [], lights = [];
+  const look = kit.gallery;
+  const pool = kit.enemies.filter((e) => (e.minDepth || 1) <= depth && (ENEMY_COST[e.id] || 1) < 4)
+    .map((e) => ({ ...e, weight: e.weight * (RANGED.has(e.id) ? 3 : 1) })); // a good spot to shoot from
+  for (const g of galleries) {
+    const { r } = g;
+    const strip = new Set();
+    for (let u = 0; u < g.len; u++) for (let v = 0; v < 2; v++) strip.add(at(...g.cell(u, v)));
+    for (let y = r.y - 1; y <= r.y + r.h; y++) for (let x = r.x - 1; x <= r.x + r.w; x++) {
+      const k = at(x, y);
+      const inRoom = x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
+      if (!inRoom) { up.walls[k] = seeThrough.has(r.wall) ? solid : r.wall; continue; }
+      up.walls[k] = null;
+      up.ceilings[k] = r.ceiling;
+      if (strip.has(k)) { up.floors[k] = pickId(rng, look.floor); ceilings[k] ||= look.under; } else ceilings[k] = null;
+    }
+    g.steps.forEach(([x, y], i) => { heights[y][x] = 'cba'[i]; floors[at(x, y)] = pickId(rng, look.floor); });
+    lights.push({ area: [r.x, r.y, r.w, r.h], level: r.light }, { area: g.area, level: Math.min(255, r.light + 35) }); // lit, so it's noticed
+    // Things: props against the wall, clear of the top of the steps; the front stays walkable.
+    const back = rng.shuffle(Array.from({ length: g.len - 2 }, (_, i) => g.cell(i + 2, 0)));
+    const front = rng.shuffle(Array.from({ length: g.len - 2 }, (_, i) => g.cell(i + 2, 1)));
+    const put = (cells, type, extra) => { const c = cells.pop(); if (c) things.push({ type, x: c[0] + 0.5, y: c[1] + 0.5, ...extra }); };
+    const [fx, fy] = g.cell(0, 1), [gx, gy] = g.cell(0, 2);
+    const angle = (Math.round((Math.atan2(gy - fy, gx - fx) * 180) / Math.PI) + 360) % 360; // out over the room
+    for (let i = 0; i < 1 + (depth >= 3 ? 1 : 0); i++) put(front, rng.weighted(pool).id, { angle });
+    const ammo = Object.fromEntries(Object.keys(ITEMS.ammo).filter((id) => (AMMO_FROM_DEPTH[id] || 1) <= depth).map((id) => [id, ITEMS.ammo[id]]));
+    put(back, pickId(rng, ammo)); // the bigger boxes, more often
+    put(back, rng.chance(0.35) ? pickId(rng, ITEMS.rare) : pickId(rng, { pkp_bandage: 2, pkp_medkit: 2, pkp_vest: 1 }));
+    for (let i = rng.int(1, 2); i > 0; i--) put(back, pickId(rng, look.props));
+  }
+  return {
+    heights: { legend: { a: 0.25, b: 0.5, c: 0.75 }, rows: heights.map((row) => row.join('')) },
+    storeys: [{
+      id: 'upstairs', name: null, z: 1, ambient: 60,
+      walls: legendGrid(up.walls, W, H, '#ABCDEFGHIJKLMNOPQRSTUVWXYZ'),
+      floors: legendGrid(up.floors, W, H, 'abcdefghijklmnopqrstuvwxyz'),
+      ceilings: legendGrid(up.ceilings, W, H, '0123456789@$%&*+=~^'),
+      lights, things, triggers: [],
+    }],
+  };
 }
 
 /** One ID from a { id: weight } table, or the ID itself. */
@@ -509,8 +605,8 @@ function bfs(W, H, pass, from) {
  * doors, through keycard doors only once that key is picked up. The exit and every key
  * must be reached, and so must everything else once secrets are opened too.
  */
-function solvable(W, H, open, at, walls, things, blocking, exitCell) {
-  const solid = new Set();
+function solvable(W, H, open, at, walls, things, blocking, exitCell, galleries = []) {
+  const solid = new Set(galleries.flatMap((g) => g.steps.map(([x, y]) => at(x, y)))); // steps lead up, not across
   for (const t of things) if (blocking?.has(t.type)) solid.add(at(Math.floor(t.x), Math.floor(t.y)));
   const doors = new Map(things.filter((t) => t.type.startsWith('int_door_') || t.type === 'int_secret_crack').map((t) => [at(t.x, t.y), t]));
   const startT = things.find((t) => t.type === 'ed_player_start');
@@ -540,6 +636,7 @@ function solvable(W, H, open, at, walls, things, blocking, exitCell) {
     if (blocking?.has(t.type)) continue;
     if (all[k] < 0) throw new GenFail(`${t.type} can't be reached`);
   }
+  for (const g of galleries) if (all[at(...g.foot)] < 0) throw new GenFail('a gallery\'s steps can\'t be reached');
 }
 
 /** A grid in the level file's legend form. */
