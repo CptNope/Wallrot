@@ -675,6 +675,9 @@ export class Renderer {
       const fzOf = (c) => (downS && downS[c] ? 0 : floorH[c]);
       const czOf = (c) => (upS && upS[c] ? 1 : ceilH[c]);
       let fz = ci >= 0 ? fzOf(ci) : 0, cz = ci >= 0 ? czOf(ci) : 1;
+      // The row of shaft cells the ray is in, if any: where it began, and the rows it opens.
+      let dnOn = false, dnX = 0, dnY = 0, dnSX = 0, dnSY = 0, dnD = 0, dnTop = 0, dnBot = 0;
+      let upOn = false, upX = 0, upY = 0, upSX = 0, upSY = 0, upD = 0, upTop = 0, upBot = 0;
       for (let guard = 0; guard < 1024 && top < bot && ci >= 0; guard++) {
         const side = sideX < sideY ? 0 : 1;
         const dExit = Math.min(side === 0 ? sideX : sideY, wallD);
@@ -684,7 +687,11 @@ export class Renderer {
           const y0 = Math.max(top, Math.ceil(yFar)), y1 = Math.min(bot, Math.ceil(yNear));
           if (y1 > y0) {
             // A shaft down: the storey below shows through.
-            if (downS && downS[ci]) march(g.down, x, rdx, rdy, skyU, mapX, mapY, sideX, sideY, dEnter, y0, y1, eye + 1, depth + 1, -1);
+            // Shaft cells in a row share one walk, from the first of them.
+            if (downS && downS[ci]) {
+              if (dnOn) dnTop = y0;
+              else { dnOn = true; dnX = mapX; dnY = mapY; dnSX = sideX; dnSY = sideY; dnD = dEnter; dnTop = y0; dnBot = y1; }
+            }
             else flat(g, x, y0, y1, ci, true, skyU);
           }
           bot = Math.min(bot, Math.max(top, y0));
@@ -694,7 +701,10 @@ export class Renderer {
           const y0 = Math.max(top, Math.ceil(yNear)), y1 = Math.min(bot, Math.ceil(yFar));
           if (y1 > y0) {
             // A shaft up: the storey above shows through.
-            if (upS && upS[ci]) march(g.up, x, rdx, rdy, skyU, mapX, mapY, sideX, sideY, dEnter, y0, y1, eye - 1, depth + 1, 1);
+            if (upS && upS[ci]) {
+              if (upOn) upBot = y1;
+              else { upOn = true; upX = mapX; upY = mapY; upSX = sideX; upSY = sideY; upD = dEnter; upTop = y0; upBot = y1; }
+            }
             else flat(g, x, y0, y1, ci, false, skyU);
           }
           top = Math.max(top, Math.min(bot, y1));
@@ -726,6 +736,9 @@ export class Renderer {
             anyMask = true;
           }
         }
+        // Out of a row of shaft cells: draw what showed through it.
+        if (dnOn && !downS[ni]) { dnOn = false; march(g.down, x, rdx, rdy, skyU, dnX, dnY, dnSX, dnSY, dnD, dnTop, dnBot, eye + 1, depth + 1, -1); }
+        if (upOn && !upS[ni]) { upOn = false; march(g.up, x, rdx, rdy, skyU, upX, upY, upSX, upSY, upD, upTop, upBot, eye - 1, depth + 1, 1); }
         const nfz = fzOf(ni), ncz = czOf(ni);
         const u0 = side === 0 ? py + dEnter * rdy : px + dEnter * rdx;
         const u = u0 - Math.floor(u0);
@@ -754,6 +767,8 @@ export class Renderer {
         }
         ci = ni; fz = nfz; cz = ncz;
       }
+      if (dnOn) march(g.down, x, rdx, rdy, skyU, dnX, dnY, dnSX, dnSY, dnD, dnTop, dnBot, eye + 1, depth + 1, -1);
+      if (upOn) march(g.up, x, rdx, rdy, skyU, upX, upY, upSX, upSY, upD, upTop, upBot, eye - 1, depth + 1, 1);
       if (depth === 0) this.cpN[x] = ncp;
 
       // The wall the ray ends on fills the rows left, up to the ceiling it meets (sky above,
