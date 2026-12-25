@@ -490,3 +490,18 @@ test('stepping off the side of a stair never leaves the player stuck, on any lev
     }
   }
 }));
+
+test('an alarm wakes the level but not a boss waiting for its own fight', fixed(() => {
+  const w = new World(placeholderAssets(), readJson('levels/z6_wall.json'), { god: true });
+  const warden = w.things.find((t) => t.type === 'bos_warden');
+  Object.assign(w.player, { x: 21.6, y: 32.5 });
+  w.update(1 / 60, NO_INPUT);
+  w.player.y = 30.5; // over the tripwire
+  for (let i = 0; i < 60; i++) w.update(1 / 60, NO_INPUT);
+  assert.ok(w.alarm);
+  assert.equal(warden.awake, false);
+  assert.ok(w.things.some((t) => t instanceof Enemy && t.awake));
+  w.triggers.fire('t_court');
+  for (let i = 0; i < 60 * 5; i++) w.update(1 / 60, NO_INPUT);
+  assert.equal(warden.awake, true, 'its own trigger does');
+}));

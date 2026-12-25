@@ -832,7 +832,7 @@ export class World {
     if (on && !this.alarm) this.alarmT = 0; // sounds on the next tick, then every 9 s
     this.alarm = on;
     this.level.walls.forEach((id, i) => { if (id === 'int_alarm') this.level.wallFrame[i] = on ? -1 : 1; });
-    if (on) for (const t of this.things) if (t instanceof Enemy) t.wake(this);
+    if (on) for (const t of this.things) if (t instanceof Enemy && !t.waitsForScene) t.wake(this);
   }
 
   // ---------------------------------------------------------------- player actions
@@ -1089,7 +1089,7 @@ export class World {
     } else if (atk.type === 'scream') {
       this.spawnEffect(atk.fx, e.x, e.y, { z: 0.5 });
       this.message('A scream echoes. Everything nearby heard it.', 2);
-      for (const t of this.things) if (t instanceof Enemy && Math.hypot(t.x - e.x, t.y - e.y) < atk.range) t.wake(this);
+      for (const t of this.things) if (t instanceof Enemy && !t.waitsForScene && Math.hypot(t.x - e.x, t.y - e.y) < atk.range) t.wake(this);
     }
   }
 

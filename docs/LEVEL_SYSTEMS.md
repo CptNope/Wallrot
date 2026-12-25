@@ -162,7 +162,7 @@ Scripts are data, not code ([ADR 0008](adr/0008-data-driven-triggers.md)). A tri
 | `shield` | `target` (an enemy's `id`), `on` | Lift an armoured boss's shield once its tendrils are cut (`"on": false`), or raise it again |
 | `sound` | `id`, optional `at` marker id | Distant screams, radio static. Any sound name from `SOUNDS` in `src/audio/synth.js`, plus `growl`, `siren`, `roar`, `bark`, `explosion_distant`. Good ones for scripts: `radio`, `static`, `rumble`, `scream_distant`, `metal_bang`, `glass`, `alarm`. With `at`, it comes from that marker |
 | `message` | `text`, optional `seconds` | Radio calls, terminal text |
-| `alarm` | `on` / `off` | Switches `int_alarm` walls and alerts nearby enemies |
+| `alarm` | `on` / `off` | Switches `int_alarm` walls and wakes every enemy on the storey, except a boss with the `ambush` flag |
 | `wait` | `seconds` | Pace a sequence |
 | `trigger` | `target` trigger id | Chain triggers |
 | `end` | optional `next` level id | Level exit |

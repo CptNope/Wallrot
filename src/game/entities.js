@@ -124,6 +124,11 @@ export class Enemy extends Thing {
     if (!on) world.sfx(`${this.voice}_pain`, this.x, this.y);
   }
 
+  /** A boss lying in wait: alarms and screams don't wake it, only its own trigger, seeing the player or being hurt. */
+  get waitsForScene() {
+    return Boolean(this.def.boss && this.ambush && !this.awake);
+  }
+
   get alive() {
     return this.mode !== 'dead';
   }
