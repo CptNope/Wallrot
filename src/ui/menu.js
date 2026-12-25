@@ -351,6 +351,7 @@ export class Menu {
       slider('Master volume', 'master', 0, 1, 0.05, pct),
       slider('Effects', 'sfx', 0, 1, 0.05, pct),
       slider('Music', 'music', 0, 1, 0.05, pct),
+      toggle('Sound subtitles', 'captions', 'Growls, gunfire, doors and other sounds as text, with where they come from'),
       el('h3', {}, 'Controls'),
       slider('Mouse sensitivity', 'sensitivity', 0.2, 3, 0.1, (v) => `${v.toFixed(1)}×`),
       toggle('Invert mouse up/down', 'invertY'),

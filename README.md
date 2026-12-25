@@ -97,7 +97,7 @@ Most of these can be put on other keys, under **Controls**.
 
 **Saving** (campaign): the pause menu has Save game and Load save. Your place is also kept when you pause, quit or close the tab, and Continue picks it up. A Scavenge run you leave waits for you too, on the Scavenge screen. Saves live in your browser.
 
-**Settings** (title or pause menu): video preset, render resolution (Auto, or 1× to 4× for sharper distant walls and sprites), master, effects and music volume, mouse sensitivity, invert mouse, view bob, reduced flashing, difficulty, invincible, FPS counter. They're saved in your browser. **Levels** lists the campaign and your own levels, and imports and exports level files.
+**Settings** (title or pause menu): video preset, render resolution (Auto, or 1× to 4× for sharper distant walls and sprites), master, effects and music volume, sound subtitles, mouse sensitivity, invert mouse, view bob, reduced flashing, difficulty, invincible, FPS counter. They're saved in your browser. **Levels** lists the campaign and your own levels, and imports and exports level files.
 
 URL options for testing: `?level=<id>`, `?god=1`, `?placeholders=1`, `?video=arcade|clean|off`, `?scale=1..4|auto`, `?art=auto|classic|high`, `?unlock=all` (every Scavenge zone). See [docs/ENGINE.md](docs/ENGINE.md#url-options).
 

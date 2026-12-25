@@ -5,10 +5,10 @@
 // e.g. { "pistol": "audio/pistol.ogg", "music_Z1": "audio/main_street.ogg" }.
 // See docs/ENGINE.md#audio and ADR 0014.
 
+import { HEAR } from '../config.js';
 import { RATE, renderMusic, renderSound, SOUND_ALIASES, SOUNDS, soundVariants } from './synth.js';
 
 const MAX_VOICES = 28;
-const HEAR = 22; // cells: past this, world sounds are silent
 
 export class AudioSystem {
   constructor({ root = './' } = {}) {

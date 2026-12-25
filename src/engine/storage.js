@@ -48,6 +48,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   renderScale: 'auto', // 'auto' or 1..4: the 3D view at 384 x 216 times this (src/engine/renderer.js)
   artDetail: 'auto', // 'auto' | 'classic' | 'high': draw with the high-res art in assets-hd/ (src/engine/detail.js)
   master: 0.8, sfx: 0.9, music: 0.6, // 0..1
+  captions: false, // subtitles for sounds (src/game/captions.js)
   sensitivity: 1, // mouse look multiplier
   invertY: false,
   binds: null, // keys the player changed: { action: [KeyboardEvent.code] } (src/engine/binds.js)

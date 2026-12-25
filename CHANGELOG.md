@@ -16,6 +16,7 @@ Everything so far, newest first within each section. Nothing has been tagged yet
 - **The Warden can be outplayed.** Running sideways across his aim makes him miss more. His bullets land at once, so until now nothing you did mattered. Every other enemy is unchanged.
 - **Save in the middle of a level.** Save game and Load save are in the pause menu, and dying offers your save. Your place is also kept whenever you pause, quit or close the tab, and Continue picks it up. See [ADR 0026](docs/adr/0026-save-the-whole-world.md).
 - **Scavenge runs wait for you.** Quit or close the tab in the middle of a run and carry on later, from the Scavenge screen. It can't undo a death: once you play on, the save is gone.
+- **Sound subtitles**, in Settings: growls, gunfire, doors and other sounds as text, marked left, right or behind you.
 - **Choose your own keys.** Controls lists every key and lets you change it.
 - **Reduce flashing**, in Settings: no muzzle flash or flickering lights, and a fainter red when you're hit. It starts on if your system asks for reduced motion.
 - F fires from the keyboard now, instead of Ctrl. Holding Ctrl while walking forward pressed Ctrl+W, which closes the browser tab.

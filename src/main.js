@@ -140,6 +140,7 @@ class Game {
     this.input.sensitivity = s.sensitivity;
     this.input.setBinds(s.binds);
     setCalm(s.calm);
+    if (!s.captions) this.hud.captions.clear();
     this.setArtDetail(this.resolveArtDetail());
     if (this.world) this.applyToWorld();
     if (save) saveSettings(s);
@@ -211,6 +212,7 @@ class Game {
     this.levelName = entry.name || json.name;
     this.levelKit = kit; // dying restarts the level with the gear you entered it with
     this.levelJson = json;
+    this.hud.captions.clear();
     this.levelDifficulty = difficulty; // which enemies are here: decided when the level starts
     this.world = null;
     if (save) {
@@ -543,7 +545,9 @@ class Game {
     const w = this.world, p = w.player;
     this.audio.setListener(p.x, p.y, p.angle);
     for (const e of w.events) {
-      if (e.type === 'sound') this.audio.play(e.id, e.x == null ? {} : { x: e.x, y: e.y });
+      if (e.type !== 'sound') continue;
+      this.audio.play(e.id, e.x == null ? {} : { x: e.x, y: e.y });
+      if (this.settings.captions) this.hud.captions.hear(e.id, e.x, e.y, p);
     }
   }
 
@@ -561,6 +565,7 @@ class Game {
     if (!p.dead && p.health > 0 && p.health <= 25 && this.beat <= 0) {
       this.beat = 0.6 + p.health / 30;
       this.audio.play('heartbeat', { volume: 0.8 });
+      if (this.settings.captions) this.hud.captions.hear('heartbeat', null, null, p);
     }
   }
 

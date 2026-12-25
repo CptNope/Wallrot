@@ -29,3 +29,6 @@ export const HEADROOM = 0.75;
 export const MAX_PITCH = 60; // how far the view can look up or down, in screen pixels (Build-engine style y-shearing)
 
 export const ASSET_ROOT = './'; // manifest paths are relative to the repo root
+
+/** How far away, in cells, sounds in the world can be heard. */
+export const HEAR = 22;

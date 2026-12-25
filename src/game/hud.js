@@ -3,6 +3,7 @@
 import { HUD_H, SCREEN_H, SCREEN_W, VIEW_H, VIEW_W } from '../config.js';
 import { P } from '../engine/color.js';
 import { drawText, textWidth } from '../engine/font.js';
+import { Captions } from './captions.js';
 import { WEAPONS } from './defs.js';
 
 export class Hud {
@@ -11,6 +12,7 @@ export class Hud {
     this.confirm = 'PRESS ENTER'; // how to continue after a level: 'PRESS A' or 'TAP' on a pad or a touchscreen
     this.lookDir = 'c';
     this.lookTimer = 0;
+    this.captions = new Captions(); // sound subtitles; stays empty unless they're on
   }
 
   /** The prompt to go on after a level: PRESS ENTER, PRESS A, TAP TO CONTINUE. */
@@ -46,6 +48,9 @@ export class Hud {
     // Or on the storey above or below, still in the fight.
     const boss = world.things.find(isBoss) || world.neighbours?.().flatMap((st) => st.things).find(isBoss);
     if (boss && !this.showMap) this.bossBar(buf, boss, world.time);
+
+    this.captions.update(dt);
+    if (world.state === 'playing' && !this.showMap) this.drawCaptions(buf, p);
 
     // Power-up timers, top right
     let py = 4;
@@ -104,6 +109,25 @@ export class Hud {
       this.center(buf, `TIME  ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`, 102, P('n7'));
       this.center(buf, this.next(), 120, P('x1'));
     }
+  }
+
+  /**
+   * Sound subtitles, up from the bottom left of the view, newest lowest, on a dark strip so
+   * they read over anything. Sounds to the right line up on the right side of the view.
+   */
+  drawCaptions(buf, player) {
+    const lines = this.captions.view(player);
+    lines.forEach((l, i) => {
+      const w = textWidth(l.text), y = VIEW_H - 10 - (lines.length - 1 - i) * 9;
+      const x = l.from === 'right' ? SCREEN_W - w - 6 : 6;
+      for (let yy = y - 2; yy < y + 7; yy++) {
+        for (let xx = x - 3; xx < x + w + 3; xx++) {
+          const c = buf[yy * SCREEN_W + xx];
+          buf[yy * SCREEN_W + xx] = (((c >>> 2) & 0x3f3f3f) | 0xff000000) >>> 0;
+        }
+      }
+      this.text(buf, l.text, x, y, l.threat ? P('x1') : P('n7'));
+    });
   }
 
   /** Draw a nine-slice panel (ui_panel: 8 px border) stretched to w × h. */
