@@ -3,7 +3,7 @@
 import { MAX_PITCH, PLAYER_RADIUS } from '../config.js';
 import { AMMO_MAX, FLOORS, WEAPONS, WEAPON_BY_ID } from './defs.js';
 
-const MOVE_SPEED = 4.2; // cells per second
+export const MOVE_SPEED = 4.2; // cells per second
 const TURN_SPEED = 2.6; // radians per second, keyboard
 const SWITCH_TIME = 0.18; // lower or raise
 const WEAPON_DROP = 22; // default pixels to lower weapon art below the bottom-aligned position
@@ -38,6 +38,7 @@ export class Player {
     this.bobScale = 1; // 0 turns off view and weapon bob (Settings → View bob)
     this.floorT = 0; // timer for floor steps and floor damage
     this.floorTint = 0;
+    this.vx = this.vy = 0;
     this.hurt = 0; // red flash
     this.flash = 0; // pickup flash
     this.lastHurtAt = -10;
@@ -112,7 +113,10 @@ export class Player {
     let my = fy * input.forward + fx * input.strafe;
     const len = Math.hypot(mx, my);
     if (len > 1) { mx /= len; my /= len; }
+    const ox = this.x, oy = this.y;
     world.moveThing(this, mx * speed * dt, my * speed * dt);
+    this.vx = (this.x - ox) / dt; // how it really moved, for World.sidestep
+    this.vy = (this.y - oy) / dt;
     this.z = world.level.floorZ(this.x, this.y);
     if (this.viewZ < this.z) this.viewZ = Math.min(this.z, this.viewZ + dt * 3); // climb a step
     else if (this.viewZ > this.z) this.viewZ = Math.max(this.z, this.viewZ - dt * 4); // drop off a ledge

@@ -30,6 +30,17 @@ Four campaign runs of the bot on each, all of which finished every level. Averag
 
 Without the extra enemies, Hard cost the bot 0, 55 and 140 health and armour in the first three levels. With them it costs 26, 163 and 156.
 
+**Later the same day,** the bot learned to sidestep what's thrown at it, a quarter of a second after it's thrown. In the Bloom its deaths on Normal fell from 19.5 to 2.2, so that fight rewards moving. At the Wall they hardly changed (6.8 to 6.0): the Warden's bullets land at once, and nothing the player did mattered. So the Warden now misses more the faster you run across his aim (`sidestep` in `defs.js`), on every difficulty. Deaths per run with the bot that dodges, 12 runs, every level finished:
+
+| | Easy | Normal | Hard |
+| --- | --- | --- | --- |
+| Main Street to the Foundry, all five | 0 | 0 | 2.2 |
+| The Wall, before | 1.2 | 6.0 | 14.3 |
+| The Wall, now | 0.2 | 3.0 | 6.8 |
+| The Bloom | 0 | 6.0 | 13.0 |
+
+The Bloom didn't change between the two sets of runs, so 2.2 and 6.0 on Normal show how much luck there is in four runs.
+
 ## Consequences
 
 A level works on all three settings with no changes, and a new weapon or enemy gets them for free. Extra enemies for Hard are optional and live in the same file, with a checkbox in the editor. Best runs in Scavenge now say which difficulty they were on; ones saved before this count as Normal.

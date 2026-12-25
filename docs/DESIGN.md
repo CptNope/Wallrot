@@ -91,7 +91,7 @@ Two campaign levels stage it. In The Foundry the rot comes over the yard's north
 
 An enemy after another faction walks straight at it while it can see it, unless the gap is too narrow for its body (a doorway seen at an angle); then it follows a path to the target (`World.flowTo`, shared and refreshed every second), as it would to the player. Bodies pressed together can slide past each other, and only a move heading into another body (within 60°) is blocked, so a crowd in a doorway doesn't lock solid. Two bodies can still pin each other, so an enemy that has tried to move for 0.8 s and got nowhere may squeeze past its own side for half a second, then try stepping round whatever is ahead. It never does this within reach of what it's after.
 
-**Bosses:** the Abomination (Z4), a fused mass of bodies that slams and vomits acid. The Warden (Z6), a mutated commander with a rotary gun arm. The Hive Heart (Z7), a stationary fungal heart with tendrils and spawn pods, and an exposed core in phase two.
+**Bosses:** the Abomination (Z4), a fused mass of bodies that slams and vomits acid. The Warden (Z6), a mutated commander with a rotary gun arm; standing still or backing away gets you shot, running across his aim throws it off. The Hive Heart (Z7), a stationary fungal heart with tendrils and spawn pods, and an exposed core in phase two.
 
 ![The Abomination, the Warden and the Hive Heart](img/bosses.png)
 

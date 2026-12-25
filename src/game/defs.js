@@ -17,7 +17,8 @@ export const WEAPONS = [
 ];
 export const WEAPON_BY_ID = Object.fromEntries(WEAPONS.map((w) => [w.id, w]));
 
-// Enemy behaviour. `attack.type`: melee | hitscan | projectile.
+// Enemy behaviour. `attack.type`: melee | hitscan | projectile. `sidestep` on a hitscan attack: how
+// much likelier it is to miss a player running straight across its aim (World.sidestep).
 export const ENEMIES = {
   enm_shambler: { hp: 45, speed: 0.9, radius: 0.3, walk: 'walk', attack: { type: 'melee', state: 'atk', damage: [8, 14], range: 0.9, cooldown: 1.0 } },
   enm_shambler_hivis: { hp: 50, speed: 0.9, radius: 0.3, walk: 'walk', attack: { type: 'melee', state: 'atk', damage: [8, 14], range: 0.9, cooldown: 1.0 } },
@@ -46,7 +47,7 @@ export const ENEMIES = {
     alt: { type: 'projectile', state: 'vomit', fx: 'fx_acid_spit', hitFx: 'fx_acid_splash', damage: [12, 18], speed: 5, range: 10, cooldown: 3 } },
   bos_warden: { hp: 1500, speed: 1.0, radius: 0.8, walk: 'walk', boss: true, keepAway: 5, name: 'THE WARDEN',
     enrage: { at: 0.5, speed: 1.3, cooldown: 0.7 },
-    attack: { type: 'hitscan', state: 'fire', damage: [4, 7], spread: 0.08, pellets: 3, range: 18, cooldown: 0.8 } },
+    attack: { type: 'hitscan', state: 'fire', damage: [4, 7], spread: 0.08, pellets: 3, range: 18, cooldown: 0.8, sidestep: 0.4 } },
   // The Hive Heart: armoured while its level gives it the "shielded" flag (lifted by the `shield` action),
   // shows its `core` frames once exposed, and grows crawlers from its body every few seconds.
   bos_hiveheart: { hp: 3000, speed: 0, radius: 1.2, boss: true, still: true, name: 'THE HIVE HEART', coreState: 'core',

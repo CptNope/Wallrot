@@ -392,7 +392,7 @@
       { "do": "lock", "target": "door_court" },
       { "do": "sound", "id": "metal_bang" },
       { "do": "light", "area": [10, 5, 33, 16], "level": 160 },
-      { "do": "message", "text": "Floodlights. And the Warden.", "seconds": 3 },
+      { "do": "message", "text": "Floodlights. And the Warden. Keep moving sideways.", "seconds": 3 },
       { "do": "wait", "seconds": 0.6 },
       { "do": "wake", "target": "warden" }
     ]},

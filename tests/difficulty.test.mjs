@@ -96,3 +96,15 @@ test('Normal doesn\'t load art for enemies that are only there on Hard', () => {
   assert.ok(ids('normal').has('enm_runner'), 'Main Street has a runner on every difficulty');
   assert.deepEqual(ids(), ids('hard'), 'with no difficulty, everything');
 });
+
+test('running across the Warden\'s aim makes him miss more; standing or running at him doesn\'t', () => {
+  const w = world('normal', 'z6_wall'), p = w.player;
+  const e = w.things.find((t) => t.type === 'bos_warden');
+  p.x = e.x + 6; p.y = e.y;
+  const at = (vx, vy) => { p.vx = vx; p.vy = vy; return w.sidestep(e, e.def.attack); };
+  assert.equal(at(0, 0), 0);
+  assert.equal(at(4.2, 0), 0);
+  assert.equal(at(0, 4.2), e.def.attack.sidestep);
+  assert.ok(Math.abs(at(0, -2.1) - e.def.attack.sidestep / 2) < 1e-9);
+  assert.equal(w.sidestep(e, { type: 'hitscan' }), 0, 'raiders are as they were');
+});

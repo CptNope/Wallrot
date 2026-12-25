@@ -8,7 +8,7 @@ import { Decals, faceOf } from '../engine/decals.js';
 import { PICKUPS, PROPS, WEAPONS, hostile, rollDamage } from './defs.js';
 import { difficultyOf, present } from './difficulty.js';
 import { Effect, Enemy, Marker, Pickup, Projectile, Prop, createThing } from './entities.js';
-import { Player } from './player.js';
+import { MOVE_SPEED, Player } from './player.js';
 import { TriggerRunner } from './triggers.js';
 
 // Things every level needs whether or not the level file mentions them.
@@ -1037,6 +1037,16 @@ export class World {
   }
 
   // ---------------------------------------------------------------- enemy actions
+  /**
+   * What the player's movement adds to a gun's chance to miss: all of the attack's `sidestep` at a
+   * full run across the line of fire, none standing still or running straight at it or away.
+   */
+  sidestep(e, atk) {
+    if (!atk.sidestep) return 0;
+    const p = this.player, dx = p.x - e.x, dy = p.y - e.y, across = Math.abs(p.vx * dy - p.vy * dx) / (Math.hypot(dx, dy) || 1);
+    return atk.sidestep * Math.min(1, across / MOVE_SPEED);
+  }
+
   /** An enemy's attack lands on what it is after: the player or another faction's enemy. */
   enemyAttack(e, atk) {
     if (e.crossShot) {
@@ -1050,7 +1060,7 @@ export class World {
       if (st) { this.crossHit(e, atk, v, st, dist); return; }
       const p = v;
       for (let i = 0; i < (atk.pellets || 1); i++) {
-        const miss = (dist / atk.range) * 0.5 + atk.spread;
+        const miss = (dist / atk.range) * 0.5 + atk.spread + this.sidestep(e, atk);
         if (!p.dead && this.crossSight(this.level, e.x, e.y, 0.6, level, p.x, p.y, (p.viewZ || 0) + EYE) && this.rand() > miss) p.damage(rollDamage(atk.damage, this.rand), this, e);
       }
       return;
@@ -1066,7 +1076,7 @@ export class World {
       if (dist <= atk.range + 0.3) hit(rollDamage(atk.damage, this.rand));
     } else if (atk.type === 'hitscan') {
       for (let i = 0; i < (atk.pellets || 1); i++) {
-        const miss = (dist / atk.range) * 0.5 + atk.spread;
+        const miss = (dist / atk.range) * 0.5 + atk.spread + (v === p ? this.sidestep(e, atk) : 0);
         if (lineOfSight(this.level, e.x, e.y, v.x, v.y) && this.rand() > miss) hit(rollDamage(atk.damage, this.rand));
       }
     } else if (atk.type === 'projectile') {
