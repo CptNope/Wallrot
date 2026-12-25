@@ -80,11 +80,15 @@ export class Captions {
     this.lines = this.lines.filter((l) => l.t > 0);
   }
 
-  /** What to show now. Directions follow the player as they turn. */
+  /**
+   * What to show now. Directions follow the player as they turn, and two sounds that end up
+   * on the same side share a line: the newer one's.
+   */
   view(player) {
-    return this.lines.map((l) => {
+    const all = this.lines.map((l) => {
       const from = l.x == null ? null : direction(player, l.x, l.y);
       return { text: from === 'left' ? `< ${l.text}` : from === 'right' ? `${l.text} >` : from === 'behind' ? `${l.text} (behind)` : l.text, threat: l.threat, from };
     });
+    return all.filter((l, i) => !all.some((m, j) => j > i && m.text === l.text));
   }
 }

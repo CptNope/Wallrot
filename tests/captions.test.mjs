@@ -38,7 +38,8 @@ test('repeats keep one line, out-of-earshot and silent sounds none, and danger o
   for (let i = 0; i < 5; i++) c.hear('raider_shot', 15, 10, player);
   assert.equal(c.lines.length, 1);
   c.hear('raider_shot', 5, 10, player);
-  assert.equal(c.lines.length, 2, 'another side is another line');
+  assert.equal(c.view(player).length, 2, 'another side is another line');
+  assert.deepEqual(c.view({ x: 0, y: 10, angle: 0 }).map((l) => l.text), ['Gunfire'], 'until both are on the same side');
   c.hear('zombie_wake', 60, 10, player); c.hear('pistol', null, null, player); c.hear('zombie_pain', 12, 10, player);
   assert.equal(c.lines.length, 2);
   c.hear('door_open', 12, 10, player); c.hear('dog_wake', 12, 10, player); c.hear('scream', 12, 10, player);
