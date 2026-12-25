@@ -8,7 +8,10 @@
 // aim, and sidesteps projectiles. When it dies it stands up again with 60 health, so one run
 // shows every hard spot. Deaths are for comparing one build with another: it uses no cover.
 import { readFileSync, existsSync } from 'node:fs';
-import { placeholderAssets, seeded, NO_INPUT } from '../tests/helpers.mjs';
+import { PNG } from 'pngjs';
+import { AssetStore } from '../src/engine/assets.js';
+import { Texture } from '../src/engine/texture.js';
+import { manifest, ROOT, seeded, NO_INPUT } from '../tests/helpers.mjs';
 import { World } from '../src/game/world.js';
 import { Enemy, Pickup, Prop, Projectile } from '../src/game/entities.js';
 import { lineOfSight } from '../src/engine/raycast.js';
@@ -16,8 +19,17 @@ import { EYE, PROJ } from '../src/config.js';
 import { WEAPON_BY_ID, PICKUPS, FLOORS } from '../src/game/defs.js';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
-const assets = placeholderAssets(),
-  D4 = [
+/** The real sprites, not placeholders: shots only count where the picture is, so its shape decides fights. */
+const assets = new AssetStore({
+  manifest,
+  loadImage: async (file) => {
+    if (!existsSync(`${ROOT}/${file}`)) return null;
+    const { width, height, data } = PNG.sync.read(readFileSync(`${ROOT}/${file}`));
+    return new Texture(width, height, new Uint32Array(new Uint8Array(data).buffer)).finalize();
+  },
+});
+await assets.load(manifest.assets.map((a) => a.id).filter((id) => /^(enm|bos|prp)_/.test(id)));
+const D4 = [
     [1, 0],
     [-1, 0],
     [0, 1],
@@ -334,7 +346,7 @@ export function play(
       const lv = tgt.st ? tgt.st.level : w.level;
       P.pitch = Math.max(
         -60,
-        Math.min(60, ((lv.floorZ(t.x, t.y) + (tgt.st ? lv.z - w.level.z : 0) + 0.45 - (P.viewZ || 0) - EYE) / Math.max(0.5, d)) * PROJ),
+        Math.min(60, ((lv.floorZ(t.x, t.y) + (tgt.st ? lv.z - w.level.z : 0) + (t.def.boss && !t.def.still ? 0.8 : t.type === 'bos_hiveheart' ? 1 : 0.45) - (P.viewZ || 0) - EYE) / Math.max(0.5, d)) * PROJ),
       );
       const has = (id) => P.owned.has(id) && P.mag[id] + P.ammo[WEAPON_BY_ID[id].ammo] >= (WEAPON_BY_ID[id].perShot || 1);
       const big = t.def.hp > 200;
