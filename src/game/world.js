@@ -594,6 +594,21 @@ export class World {
       [dx, dy] = [dx * 0.5 - dy * s, dy * 0.5 + dx * s];
     }
     const x0 = body.x, y0 = body.y;
+    // Stepping off the side of a stair leaves a shoulder over it, inside what is now a ledge too
+    // high to climb. That only stops the body going further in (it may slide along the side), or
+    // it could never move again. `depth`: how far the body reaches into a cell.
+    const ledge = (l, i) => l.heights[i] - here > STEP_UP || l.ceilz[i] - Math.max(l.heights[i], here) < HEADROOM;
+    const depth = (cx, cy, x, y) => r - Math.max(cx - x, 0, x - cx - 1, cy - y, y - cy - 1);
+    let sunk = null; // how deep it already is in a ledge; worked out only once it meets one
+    const deeper = (l, cx, cy, x, y) => {
+      if (sunk === null) {
+        sunk = 0;
+        for (let yy = Math.floor(y0 - r); yy <= Math.floor(y0 + r); yy++) for (let xx = Math.floor(x0 - r); xx <= Math.floor(x0 + r); xx++) {
+          if (l.inside(xx, yy) && ledge(l, yy * l.w + xx)) sunk = Math.max(sunk, depth(xx, yy, x0, y0));
+        }
+      }
+      return sunk <= 1e-6 || depth(cx, cy, x, y) > sunk + 1e-6;
+    };
     const free = (x, y) => {
       const l = this.level;
       // An enemy won't jump off a catwalk, but its edge may hang over (its middle decides).
@@ -602,7 +617,7 @@ export class World {
         if (l.hasHeights && l.inside(Math.floor(cx), Math.floor(cy))) {
           // A ledge too high to step up, or a gap too low to fit under, is a wall.
           const i = Math.floor(cy) * l.w + Math.floor(cx);
-          if (l.heights[i] - here > STEP_UP || l.ceilz[i] - Math.max(l.heights[i], here) < HEADROOM) return false;
+          if (ledge(l, i) && deeper(l, Math.floor(cx), Math.floor(cy), x, y)) return false;
         }
         if (l.blocks(Math.floor(cx), Math.floor(cy))) {
           // Enemies open plain doors they walk into.

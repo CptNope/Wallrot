@@ -464,3 +464,29 @@ test('a pipe bomb thrown off a ledge falls to the storey below and goes off ther
   for (let i = 0; i < 60; i++) w.update(1 / 60, NO_INPUT);
   assert.ok(near.hp < near.def.hp);
 }));
+
+test('stepping off the side of a stair never leaves the player stuck, on any level', fixed(() => {
+  for (const { file } of readJson('levels/index.json')) {
+    const w = new World(placeholderAssets(), readJson(file), { god: true });
+    for (const st of w.storeys) { st.things = []; st.triggers.fire = () => {}; }
+    w.things = w.storey.things;
+    const p = w.player, ahead = { ...NO_INPUT, forward: 1 };
+    for (const st of w.storeys) for (let c = 0; c < (st.level.hasHeights ? st.level.heights.length : 0); c++) {
+      const h = st.level.heights[c], x = (c % st.level.w) + 0.5, y = Math.floor(c / st.level.w) + 0.5;
+      if (h % 1 === 0 || st.level.walls[c] !== null) continue;
+      for (let dir = 0; dir < 4; dir++) for (const ticks of [12, 16, 20]) {
+        if (w.storey !== st) w.enterStorey(st);
+        Object.assign(p, { x, y, z: h, viewZ: h, angle: (dir * Math.PI) / 2 });
+        for (let k = 0; k < ticks; k++) w.update(1 / 60, ahead);
+        const at = [p.x, p.y, w.storey];
+        let moved = false;
+        for (let e = 0; e < 4 && !moved; e++) {
+          p.angle = (e * Math.PI) / 2 + 0.1;
+          for (let k = 0; k < 15; k++) w.update(1 / 60, ahead);
+          moved = Math.hypot(p.x - at[0], p.y - at[1]) > 0.3 || w.storey !== at[2];
+        }
+        assert.ok(moved, `${file} ${st.id}: stuck at ${at[0].toFixed(2)}, ${at[1].toFixed(2)}`);
+      }
+    }
+  }
+}));
