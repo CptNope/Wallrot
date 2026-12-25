@@ -17,6 +17,7 @@ Everything so far, newest first within each section. Nothing has been tagged yet
 - **Save in the middle of a level.** Save game and Load save are in the pause menu, and dying offers your save. Your place is also kept whenever you pause, quit or close the tab, and Continue picks it up. See [ADR 0026](docs/adr/0026-save-the-whole-world.md).
 - **Scavenge runs wait for you.** Quit or close the tab in the middle of a run and carry on later, from the Scavenge screen. It can't undo a death: once you play on, the save is gone.
 - New trailer and short videos, with the Wallrot name and address, on the press page.
+- **See where you're hit from.** A red arc round the crosshair points at whoever just hurt you, and keeps pointing there as you turn.
 - Acid and spores that hit you now splash in front of you. They used to burst so close to your eyes that a few huge squares filled the screen.
 - **Sound subtitles**, in Settings: growls, gunfire, doors and other sounds as text, marked left, right or behind you.
 - **Choose your own keys.** Controls lists every key and lets you change it.

@@ -213,6 +213,7 @@ class Game {
     this.levelKit = kit; // dying restarts the level with the gear you entered it with
     this.levelJson = json;
     this.hud.captions.clear();
+    this.hud.hits = [];
     this.levelDifficulty = difficulty; // which enemies are here: decided when the level starts
     this.world = null;
     if (save) {

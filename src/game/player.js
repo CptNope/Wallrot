@@ -159,7 +159,8 @@ export class Player {
     if (dmg > 0 && this.health > 0) world.sfx('player_pain');
     this.hurt = Math.min(0.8, this.hurt + dmg / 40);
     this.lastHurtAt = world.time;
-    if (source) this.hurtFrom = Math.atan2(source.y - this.y, source.x - this.x);
+    // Which way it came from, for the HUD's mark. Nothing for a toxic floor, or a blast you stood in.
+    this.hurtFrom = source && Math.hypot(source.x - this.x, source.y - this.y) > 0.1 ? Math.atan2(source.y - this.y, source.x - this.x) : null;
     if (this.health <= 0) {
       this.health = 0;
       this.dead = true;

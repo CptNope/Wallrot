@@ -6,12 +6,19 @@ import { drawText, textWidth } from '../engine/font.js';
 import { Captions } from './captions.js';
 import { WEAPONS } from './defs.js';
 
+const HIT_TIME = 1.1; // seconds a hit's mark stays
+const HIT_R = 40, HIT_W = 4, HIT_ARC = 0.3; // its distance from the crosshair, thickness (px) and half-width (radians)
+
+/** An angle as a turn from -π to π. */
+const turn = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+
 export class Hud {
   constructor() {
     this.showMap = false;
     this.confirm = 'PRESS ENTER'; // how to continue after a level: 'PRESS A' or 'TAP' on a pad or a touchscreen
     this.lookDir = 'c';
     this.lookTimer = 0;
+    this.hits = []; // where recent hits came from: { dir (in the level), at (level time) }
     this.captions = new Captions(); // sound subtitles; stays empty unless they're on
   }
 
@@ -39,6 +46,8 @@ export class Hud {
     // Crosshair
     const ch = assets.frame('ui_crosshair', null, 1);
     if (world.state === 'playing' && !this.showMap) r.blit(ch, Math.round(VIEW_W / 2 - ch.w / 2), Math.round(VIEW_H / 2 - ch.h / 2));
+
+    if (world.state === 'playing' && !this.showMap) this.drawHits(buf, p, world.time);
 
     // Messages, newest at the bottom
     world.messages.slice(-4).forEach((m, i) => this.text(buf, m.text, 4, 4 + i * 8, P('n7')));
@@ -108,6 +117,33 @@ export class Hud {
       this.center(buf, `SECRETS  ${s.secrets} / ${s.totalSecrets}`, 92, P('n7'));
       this.center(buf, `TIME  ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`, 102, P('n7'));
       this.center(buf, this.next(), 120, P('x1'));
+    }
+  }
+
+  /**
+   * A red arc round the crosshair towards whoever just hurt you: up is ahead, down is behind.
+   * It keeps pointing at that spot as you turn, and thins out as it ages.
+   */
+  drawHits(buf, p, time) {
+    this.hits = this.hits.filter((h) => time >= h.at && time - h.at < HIT_TIME); // and none from another level or a later save
+    if (p.hurtFrom != null && time >= p.lastHurtAt && time - p.lastHurtAt < HIT_TIME && this.hits.at(-1)?.at !== p.lastHurtAt) {
+      this.hits = this.hits.filter((h) => Math.abs(turn(h.dir - p.hurtFrom)) > HIT_ARC); // the same attacker again: one mark
+      this.hits.push({ dir: p.hurtFrom, at: p.lastHurtAt });
+    }
+    if (!this.hits.length) return;
+    const cx = VIEW_W / 2, cy = VIEW_H / 2, R = HIT_R + HIT_W + 1;
+    for (const h of this.hits) {
+      const rel = turn(h.dir - p.angle), w = HIT_W * Math.min(1, 1.6 * (1 - (time - h.at) / HIT_TIME));
+      for (let y = -R; y <= R; y++) {
+        for (let x = -R; x <= R; x++) {
+          const r = Math.hypot(x, y) - HIT_R;
+          if (r < -1 || r > w + 1) continue;
+          const off = Math.abs(turn(Math.atan2(x, -y) - rel));
+          if (off > HIT_ARC + 0.03) continue;
+          const i = (cy + y | 0) * SCREEN_W + (cx + x | 0);
+          buf[i] = r >= 0 && r <= w && off <= HIT_ARC ? P('b3') : P('n0'); // a dark edge, so it shows on red walls too
+        }
+      }
     }
   }
 
