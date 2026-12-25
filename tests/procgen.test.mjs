@@ -6,8 +6,8 @@ import { ENEMIES, PICKUPS, WEAPON_BY_ID } from '../src/game/defs.js';
 import { World } from '../src/game/world.js';
 import { Enemy } from '../src/game/entities.js';
 import { SCORE, ScavengeRun, unlocks } from '../src/game/scavenge.js';
-import { generateFloor, generatorContext } from '../src/procgen/generate.js';
-import { ENEMY_COST, ITEMS, KITS, START_KIT, WEAPON_FINDS, ZONES } from '../src/procgen/kits.js';
+import { generateFloor, gunPlan, generatorContext } from '../src/procgen/generate.js';
+import { ENEMY_COST, ITEMS, KITS, START_KIT, AMMO_FOR, GUN_FINDS, ZONES } from '../src/procgen/kits.js';
 import { Rng, cleanSeed, newSeed } from '../src/procgen/rng.js';
 import { manifest, NO_INPUT, placeholderAssets, seeded } from './helpers.mjs';
 
@@ -43,7 +43,7 @@ test('every zone has a kit, and every ID in it exists with the right role', () =
     assert.ok(kit.enemies.some((e) => !e.minDepth || e.minDepth <= 1), `${zone} has enemies on floor 1`);
   }
   for (const group of Object.values(ITEMS)) for (const id of Object.keys(group)) assert.ok(PICKUPS[id], `${id} is not a pickup`);
-  for (const f of WEAPON_FINDS) for (const id of Object.keys(f.weights)) assert.ok(PICKUPS[id]?.weapon, `${id} is not a weapon pickup`);
+  for (const id of [...Object.keys(GUN_FINDS), ...Object.values(AMMO_FOR).flat()]) assert.ok(PICKUPS[id]?.weapon, `${id} is not a weapon pickup`);
   for (const w of START_KIT.weapons) assert.ok(WEAPON_BY_ID[w], w);
 });
 
@@ -211,4 +211,21 @@ test('zones open as the campaign reaches them', () => {
   const levels = [{ id: 'z1_main_street' }, { id: 'z2_overpass' }, { id: 'z3_st_agnes' }];
   assert.deepEqual([...unlocks.zones(levels, true)], ZONES, '?unlock=all opens them all');
   assert.equal(unlocks.levelFor('Z2', levels).id, 'z2_overpass');
+});
+
+test('a run offers new guns until it has them all, never two floors in a row without one, and no ammo for a gun it hasn\'t offered', () => {
+  for (let i = 0; i < 6; i++) for (const zone of ZONES) {
+    const plan = gunPlan(`G${i}`, zone, 14);
+    assert.equal(plan[0], 'wpk_shotgun');
+    assert.deepEqual(gunPlan(`G${i}`, zone, 3), plan.slice(0, 3), 'a floor\'s gun doesn\'t depend on how deep you look');
+    assert.ok(plan.every((g, d) => g || plan[d - 1]), plan.join());
+    const found = plan.filter(Boolean), kinds = Object.keys(GUN_FINDS).length;
+    assert.equal(new Set(found.slice(0, kinds)).size, Math.min(found.length, kinds), plan.join());
+    for (const depth of [1, 2, 4]) {
+      const json = generateFloor({ seed: `G${i}`, zone, depth, context });
+      const types = [json, ...(json.storeys || [])].flatMap((s) => s.things).map((t) => t.type);
+      assert.deepEqual(types.filter((t) => t.startsWith('wpk_')), plan.slice(depth - 1, depth).filter(Boolean));
+      for (const t of types) if (AMMO_FOR[t]) assert.ok(AMMO_FOR[t].some((g) => plan.slice(0, depth).includes(g)), `${t} on ${zone} floor ${depth}: ${plan}`);
+    }
+  }
 });

@@ -27,6 +27,8 @@
 - Generated floors are plainer than hand-built ones: no story beats, set pieces or bosses. That's the split ADR 0009 chose.
 - Scores live in this browser only; there's no shared leaderboard.
 
+**Update, 2026-12-25:** a bot played runs in every zone. Guns were rolled floor by floor, so about 4 runs in 10 had offered at most one new gun by floor 3, while from floor 3 on nearly a third of the ammo was for guns that hadn't been offered. Most of the bot's deaths were in those runs. Guns now follow a plan made from the seed, and ammo follows the plan. That alone made deep floors too safe (0.05 deaths on floor 5 on Normal), so from floor 3 the enemy budget climbs twice as fast. Deaths per floor afterwards were 0 on floors 1 and 2 and about 0.6 on floors 3 to 5 on Normal, and up to 1.7 on Hard. A seed from before this gives different items.
+
 ## Alternatives considered
 
 - **Floors move through the zones** (Z1, then Z2…): a run would become a mini-campaign, and early zones would be replayed every time.

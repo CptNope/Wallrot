@@ -388,7 +388,7 @@ export function play(
       }
       if (!goal) {
         none++;
-        if (none > 60 * 40) {
+        if (none > 60 * 70) { // longer than it sets a goal aside for
           S.noway = { at: [w.storey.id, P.x.toFixed(1), P.y.toFixed(1)], hot: S.reachHot };
           break;
         }

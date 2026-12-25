@@ -17,6 +17,8 @@ Everything so far, newest first within each section. Nothing has been tagged yet
 - **Save in the middle of a level.** Save game and Load save are in the pause menu, and dying offers your save. Your place is also kept whenever you pause, quit or close the tab, and Continue picks it up. See [ADR 0026](docs/adr/0026-save-the-whole-world.md).
 - **Scavenge runs wait for you.** Quit or close the tab in the middle of a run and carry on later, from the Scavenge screen. It can't undo a death: once you play on, the save is gone.
 - New trailer and short videos, with the Wallrot name and address, on the press page.
+- **Better Scavenge runs.** Every run starts with a shotgun to find, never goes two floors without a gun, and only leaves ammo for guns it has offered. In return there are more enemies from floor 3 down. Old seeds give different items.
+- **Enemies walk round things.** A crate or a hive pod in a doorway could hold one behind it for good. They now go round, in the campaign as well.
 - **The Warden is a little easier on Normal.** His bullets do a quarter less there; Easy and Hard are as they were. He was by far the hardest fight in the campaign, harder than the last boss.
 - **Leaner supplies.** Six boxes of pistol ammo and shells in levels 4 to 6 are now only there on Easy.
 - The Abomination wakes as you walk into his chamber. He used to sleep on if a pillar hid you.
