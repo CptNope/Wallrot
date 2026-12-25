@@ -567,6 +567,8 @@ export class Effect extends Thing {
 }
 
 // ------------------------------------------------------------------ projectiles
+const SPLASH_GAP = 0.9;
+
 export class Projectile extends Thing {
   /**
    * @param {object} p  fx, x, y, dx, dy (unit), speed, damage, owner ('player'|'enemy'),
@@ -614,7 +616,7 @@ export class Projectile extends Thing {
       const p = world.player;
       if (!p.dead && Math.hypot(p.x - this.x, p.y - this.y) < 0.4) {
         p.damage(rollDamage(this.damage), world, this.source);
-        this.impact(world);
+        this.impact(world, true);
         return;
       }
       // Another faction's enemy in the way takes the hit, and holds the thrower to account.
@@ -664,7 +666,7 @@ export class Projectile extends Thing {
     if (z <= l.floorZ(nx, ny) || (z >= 1 && l.ceilings[c])) { this.impact(world); return; }
     const near = (t, tz, r) => Math.hypot(t.x - nx, t.y - ny) < r && Math.abs(tz + 0.5 - z) < 0.55;
     const p = world.player;
-    if (!p.dead && near(p, p.z || 0, 0.4)) { p.damage(rollDamage(this.damage), world, this.source); this.impact(world); return; }
+    if (!p.dead && near(p, p.z || 0, 0.4)) { p.damage(rollDamage(this.damage), world, this.source); this.impact(world, true); return; }
     for (const t of world.things) {
       if (!(t instanceof Enemy) || !t.alive || t === this.source || !hostile(this.faction, t.faction) || !near(t, l.floorZ(t.x, t.y), t.radius + 0.1)) continue;
       t.damage(rollDamage(this.damage), world, { source: null });
@@ -674,14 +676,30 @@ export class Projectile extends Thing {
     }
   }
 
-  impact(world) {
+  /**
+   * Where the splash of a shot that hit the player goes: back along its path to SPLASH_GAP
+   * from the eye. On the player it would be drawn so close that a few pixels fill the view.
+   */
+  splashSpot(world) {
+    const p = world.player;
+    let { x, y } = this;
+    for (let i = 0; i < 20 && Math.hypot(x - p.x, y - p.y) < SPLASH_GAP; i++) {
+      const nx = x - this.dx * 0.05, ny = y - this.dy * 0.05;
+      if (this.blocked(world, nx, ny)) break;
+      x = nx; y = ny;
+    }
+    return { x, y };
+  }
+
+  impact(world, hitPlayer = false) {
     if (this.removed) return;
     this.removed = true;
     if (this.explode) world.explode(this.x, this.y, this.explode.damage, this.explode.radius, { fx: 'fx_explosion', source: this });
     if (this.hitFx) {
       world.sfx(this.fire ? 'fire' : 'acid', this.x, this.y);
       const hurt = this.fire ? { damage: 6, radius: 0.9, every: 0.4 } : null;
-      world.spawnEffect(this.hitFx, this.x, this.y, this.fire ? { loopFor: this.fire, hurt, fullbright: true } : this.aimed ? { z: this.z - world.level.floorZ(this.x, this.y) } : {});
+      const at = hitPlayer && !this.fire ? this.splashSpot(world) : this; // fire burns where it lands
+      world.spawnEffect(this.hitFx, at.x, at.y, this.fire ? { loopFor: this.fire, hurt, fullbright: true } : this.aimed ? { z: this.z - world.level.floorZ(at.x, at.y) } : {});
     }
   }
 
