@@ -11,22 +11,23 @@
 // `captions`: [text] for the whole segment, or [[text, from, to]] in seconds within it.
 // Captions are lettered in the game's own 8 × 8 font at ×5, as the press kit asks; | breaks a line.
 
-const URL = 'CPTNOPE.GITHUB.IO/WALLROT';
+const URL = 'CPTNOPE.ITCH.IO/WALLROT';
 const END = (line, seconds = 3) => ({ card: true, seconds, captions: [line], sub: URL });
 
 export const REELS = {
-  reel_trailer: { title: 'Trailer', wide: true, poster: 15.6, segments: [
-    { clip: 'c_street', from: 0.6, seconds: 3.4, captions: ['ELEVEN YEARS|AFTER THE ROT'] },
-    { clip: 'c_shotgun', from: 0, seconds: 2.4 },
+  reel_trailer: { title: 'Trailer', wide: true, poster: 21, segments: [
+    { clip: 'c_street', from: 0.6, seconds: 3.2, captions: ['ELEVEN YEARS|AFTER THE ROT'] },
+    { clip: 'c_shotgun', from: 0, seconds: 2.2 },
     { clip: 'c_rooftops', from: 0, seconds: 2.4, captions: ['TAKE THE|HIGH GROUND'] },
-    { clip: 'c_overpass', from: 0.4, seconds: 2, captions: ['SEVEN ZONES'] },
-    { clip: 'c_ward', from: 0.3, seconds: 1.8, captions: ['SEVEN ZONES'] },
-    { clip: 'c_flamer', from: 0, seconds: 1.5, captions: ['SEVEN ZONES'] },
-    { clip: 'c_abomination', from: 1.2, seconds: 3.4, captions: ['THREE BOSSES'] },
-    { clip: 'c_scavenge', from: 0, seconds: 3, captions: ['ENDLESS RUNS'] },
-    { still: 's12_extract', seconds: 2.2, captions: ['EXTRACT|OR GO DEEPER?'] },
-    { clip: 'c_warden', from: 3, seconds: 4.4, captions: ['HE NEVER|LEFT HIS POST'] },
-    END('PLAY FREE IN|YOUR BROWSER', 3.5),
+    { clip: 'c_feud', from: 0, seconds: 3.4, captions: ['OR LET THEM|KILL EACH OTHER'] },
+    { clip: 'c_overpass', from: 0.4, seconds: 1.5, captions: ['SEVEN ZONES'] },
+    { clip: 'c_ward', from: 0.3, seconds: 1.5, captions: ['SEVEN ZONES'] },
+    { clip: 'c_flamer', from: 0, seconds: 1.3, captions: ['SEVEN ZONES'] },
+    { clip: 'c_abomination', from: 1.2, seconds: 2.8, captions: ['THREE BOSSES'] },
+    { clip: 'c_scavenge', from: 0, seconds: 2.4, captions: ['ENDLESS RUNS'] },
+    { still: 's12_extract', seconds: 2, captions: ['EXTRACT|OR GO DEEPER?'] },
+    { clip: 'c_warden', from: 3, seconds: 4, captions: ['HE NEVER|LEFT HIS POST'] },
+    END('PLAY FREE IN|YOUR BROWSER', 3.3),
   ] },
 
   reel_extract: { title: 'Extract or go deeper?', segments: [

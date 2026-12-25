@@ -199,6 +199,32 @@ export const SHOTS = {
     await d.fight(3, { range: 9 });
   } },
 
+  c_feud: { kind: 'clip', seconds: 5, title: 'The Overpass: raiders and the dead go for each other', async run(d) {
+    const w = await d.level('z2_overpass', { at: [9.4, 15.5, 270] });
+    d.arm('wpn_shotgun', AMMO);
+    await d.game.assets.load(['enm_raider_fire', 'enm_raider_fire_angles']); // only on Hard here, so not loaded yet
+    await d.game.assets.detailReady();
+    // Staged side-on in the open: the west deck cleared, raiders on the left, the dead on the right.
+    w.things = w.things.filter((t) => !(t.def?.hp && t.x < 19) && !(t.type.startsWith('prp_') && Math.hypot(t.x - 9, t.y - 14) < 4.5));
+    const spawn = (type, spots) => spots.map(([x, y]) => { w.spawnEnemies(type, [x, y], 1); return w.things.filter((t) => t.type === type).at(-1); });
+    const raiders = [...spawn('enm_raider_gun', [[8.1, 13.4], [7.4, 12.6]]), ...spawn('enm_raider_fire', [[7.5, 13.9]])];
+    const dead = [...spawn('enm_shambler', [[10.2, 13.3], [11.5, 13.6]]), ...spawn('enm_shambler_hivis', [[10.8, 12.5], [12.2, 12.9]]), ...spawn('enm_runner', [[13.6, 13.2]])];
+    // They've hurt each other already, so they stay on each other and leave the player alone.
+    raiders.forEach((r, i) => { r.wake(w); r.grudge = { thing: dead[i % dead.length], until: 1e9 }; });
+    dead.forEach((z, i) => { z.wake(w); z.grudge = { thing: raiders[i % 3], until: 1e9 }; });
+    await d.settle(0.25);
+    d.recording = true;
+    // Keep the middle of the fight in frame: the gap between the raiders and the dead.
+    const mid = (list) => { const l = list.filter((t) => t.alive); return l.length ? l.reduce((n, t) => n + t.x, 0) / l.length : null; };
+    await d.play(5, (dd) => {
+      const a = mid(raiders), b = mid(dead), x = a === null ? b : b === null ? a : (a + b) / 2;
+      if (x === null) return;
+      dd.turnTo(x, 13.2, 1 / 30, 0.7);
+      dd.move.strafe = Math.max(-0.5, Math.min(0.5, (x - dd.player.x) * 0.5));
+    });
+    d.move.strafe = 0;
+  } },
+
   c_ward: { kind: 'clip', seconds: 3, title: 'St. Agnes: a Riot Brute', async run(d) {
     await d.level('z3_st_agnes', { at: [52.5, 22.5, 270] });
     d.arm('wpn_rifle', AMMO);
