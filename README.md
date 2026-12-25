@@ -10,6 +10,7 @@
 <p align="center">
   <a href="https://cptnope.github.io/Wallrot/"><b>▶ Play free</b></a> ·
   <a href="https://cptnope.github.io/Wallrot/press/">Press kit</a> ·
+  <a href="https://cptnope.github.io/Wallrot/pipeline/">How the art was made</a> ·
   <a href="https://cptnope.github.io/Wallrot/editor/">Level editor</a> ·
   <a href="promo/comic/issue-01/wallrot-issue-01-day-zero-reader.pdf">Read the comic</a>
 </p>

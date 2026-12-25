@@ -161,7 +161,13 @@ Art direction in [ART_BIBLE.md](docs/ART_BIBLE.md#intro-and-title-screen) ([menu
 - [ ] Comic reference sheets; Issue #1 cover, panels, pages and social cut
 - [x] Script Issues #2–#6 (144 panels, plus covers)
 - [ ] Comic issues #2–#6: new reference sheets, covers, panels, pages
+- [x] Comic reference sheets for the cast, the key props, creatures and places (local ComfyUI; see the [art pipeline page](https://cptnope.github.io/Wallrot/pipeline/#w-comics))
+- [ ] Redo four creature sheets: crawler, dog, hiveheart, soldier
+- [x] Comic workflow v2, tested on #2: MOSS-Image draws 3 takes per panel, a face-recognition picker (OpenCV YuNet + SFace) keeps the best likeness, weak faces get a face-only touch-up, and balloons are placed around faces
+- [ ] Full WALLROT run of issues #1–#6 with workflow v2 (about 16 hours unattended), with a contact sheet per issue to override picks
+- [ ] Editable comic pages: the comic build also writes each page as a layered PSD (panel art, and every balloon, caption and sound effect as its own group with editable text). Pages are edited by hand in [PhotoCraft](https://github.com/storytold/photocraft) (Krita or Photopea as fallbacks), and a sync-back script reads balloon positions and retouched art from the edited PSD into the issue file, so hand edits survive every rebuild. First test: one page round-trip with the comic font installed
 - [x] Press kit page on the site (`/press/`)
+- [x] Art pipeline page on the site (`/pipeline/`): sprite method comparisons, the comic, music and sound effect players, the toolchain and plans
 
 ## Phase 8: Optional
 
