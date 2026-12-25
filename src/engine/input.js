@@ -42,7 +42,7 @@ export class Input {
     this.padPressed = new Set(); // for the game, cleared by snapshot()
     this.padEvents = []; // for the menus and screens, cleared by takePadEvents()
     // Touch: written by the on-screen controls (src/ui/touch.js).
-    this.touch = { moveX: 0, moveY: 0, lookX: 0, lookY: 0, fire: false, pressed: new Set() };
+    this.touch = { moveX: 0, moveY: 0, lookX: 0, lookY: 0, fire: false, slot: 0, pressed: new Set() };
 
     addEventListener('keydown', (e) => {
       // Only while playing: in the menus these keys move focus, press buttons and move sliders.
@@ -50,6 +50,7 @@ export class Input {
       if (!this.down.has(e.code)) this.pressed.add(e.code);
       this.down.add(e.code);
       this.device = 'keyboard';
+      this.typed = true;
     });
     addEventListener('keyup', (e) => this.down.delete(e.code));
     addEventListener('blur', () => { this.down.clear(); this.mouseDown = false; });
@@ -72,6 +73,11 @@ export class Input {
   /** True when the game can take input without grabbing the mouse first. */
   get direct() {
     return this.device !== 'keyboard';
+  }
+
+  /** On a phone or a tablet: a finger used last, or no mouse to speak of. The menus talk about touch then. */
+  get touchscreen() {
+    return this.device === 'touch' || (this.device === 'keyboard' && !this.typed && Boolean(globalThis.matchMedia?.('(pointer: coarse) and (hover: none)').matches));
   }
 
   /**
@@ -169,7 +175,7 @@ export class Input {
       walk: this.is('walk') || pad.held.has(PAD.ls),
       map: this.was('map') || pp.has(PAD.back) || tp.has('map'),
       enter: this.was('enter') || pp.has(PAD.a) || tp.has('enter'),
-      weaponSlot: slot,
+      weaponSlot: slot || touch.slot,
       nextWeapon: this.wheel + (pp.has(PAD.rb) || pp.has(PAD.y) || tp.has('next') ? 1 : 0) - (pp.has(PAD.lb) ? 1 : 0),
     };
     this.pressed.clear();
@@ -177,6 +183,7 @@ export class Input {
     tp.clear();
     this.mouseX = 0;
     this.mouseY = 0;
+    touch.slot = 0;
     touch.lookX = 0;
     touch.lookY = 0;
     this.mousePressed = false;

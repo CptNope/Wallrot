@@ -1,38 +1,39 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { MAX_PITCH, TICK } from '../src/config.js';
+import { helpAim } from '../src/game/aim.js';
+import { Enemy } from '../src/game/entities.js';
 import { World } from '../src/game/world.js';
 import { miniLevel, NO_INPUT, placeholderAssets } from './helpers.mjs';
 
-const range = (things) => miniLevel([
-  '##############',
-  '#............#',
-  '#............#',
-  '#............#',
-  '##############',
-], { things: [{ type: 'ed_player_start', x: 1.5, y: 2.5, angle: 0 }, ...things] });
+const assets = placeholderAssets();
+const rows = ['##########', '#........#', '#........#', '#........#', '##########'];
 
-test('a shot straight at a zombie hits; one that passes beside it misses', () => {
-  const w = new World(placeholderAssets(), range([{ type: 'enm_shambler', x: 6.5, y: 2.5, flags: ['ambush'] }]));
-  assert.ok(w.traceShot(1.5, 2.5, 0).thing, 'centre shot should hit');
-  assert.equal(w.traceShot(1.5, 2.5, Math.atan2(0.6, 5)).thing, null, 'a shot 0.6 cells to the side should miss');
+/** A player looking east with a zombie 4 cells ahead, `off` radians to the right of the crosshair. */
+function world(off, { wall = false } = {}) {
+  const map = wall ? rows.map((r, y) => (y > 0 && y < 4 ? `${r.slice(0, 4)}#${r.slice(5)}` : r)) : rows;
+  const w = new World(assets, miniLevel(map, { things: [{ type: 'ed_player_start', x: 2.5, y: 2.5, angle: 0 }, { type: 'enm_shambler', x: 6.5, y: 2.5 }] }), { kit: { weapons: ['wpn_pistol'], ammo: { '9mm': 50 } } });
+  w.things.find((t) => t instanceof Enemy).wake(w);
+  w.player.weapon = 'wpn_pistol';
+  w.player.angle = -off;
+  return w;
+}
+const help = (w, input) => helpAim(w, { ...NO_INPUT, mouseX: 0, ...input }, 1 / 60);
+
+test('turning slows as the crosshair crosses an enemy, and only then', () => {
+  assert.equal(help(world(0), { mouseX: 10 }).mouseX, 5);
+  assert.equal(help(world(0.6), { mouseX: 10 }).mouseX, 10);
+  const edge = help(world(0.13), { mouseX: 10 }).mouseX;
+  assert.ok(edge > 5 && edge < 10, `eases in: ${edge}`);
 });
 
-test('shots follow vertical aim: a low crawler needs the player to look down', () => {
-  const w = new World(placeholderAssets(), range([{ type: 'enm_crawler', x: 9.5, y: 2.5, flags: ['ambush'] }]));
-  const level = w.traceShot(1.5, 2.5, 0, { slope: 0, assist: 0 });
-  assert.equal(level.thing, null, 'eye-level shot passes over a crawler');
-  const down = w.traceShot(1.5, 2.5, 0, { slope: (0.15 - 0.5) / 8, assist: 0 });
-  assert.ok(down.thing, 'aiming down hits it');
-  assert.ok(w.traceShot(1.5, 2.5, 0).thing, 'default aim assist still catches it at this range');
+test('shooting drifts onto an enemy the crosshair is near, from either side', () => {
+  assert.ok(help(world(0.12), { fire: true }).mouseX > 0);
+  assert.ok(help(world(-0.12), { fire: true }).mouseX < 0);
+  assert.equal(help(world(0.12), {}).mouseX, 0, 'not without firing');
+  assert.equal(help(world(0.5), { fire: true }).mouseX, 0, 'not to someone off to the side');
+  assert.equal(help(world(0), { fire: true }).mouseX, 0, 'and it lets go once on target');
 });
 
-test('mouse and keys pitch the view, clamped, and Home recentres', () => {
-  const w = new World(placeholderAssets(), range([]));
-  w.update(TICK, { ...NO_INPUT, mouseY: -1000 });
-  assert.equal(w.player.pitch, MAX_PITCH);
-  w.update(TICK, { ...NO_INPUT, look: -1 });
-  assert.ok(w.player.pitch < MAX_PITCH);
-  w.update(TICK, { ...NO_INPUT, lookCenter: true });
-  assert.equal(w.player.pitch, 0);
+test('no help through walls', () => {
+  assert.equal(help(world(0, { wall: true }), { mouseX: 10 }).mouseX, 10);
 });

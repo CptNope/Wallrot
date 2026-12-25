@@ -1,5 +1,6 @@
 // The player: movement, collision, health and armour, weapons and power-ups.
 
+import { LOOK } from './aim.js';
 import { MAX_PITCH, PLAYER_RADIUS } from '../config.js';
 import { AMMO_MAX, FLOORS, WEAPONS, WEAPON_BY_ID } from './defs.js';
 
@@ -102,7 +103,7 @@ export class Player {
     }
 
     // Look
-    this.angle += input.turn * TURN_SPEED * dt + input.mouseX * 0.0025;
+    this.angle += input.turn * TURN_SPEED * dt + input.mouseX * LOOK;
     this.pitch += (input.look || 0) * 90 * dt - (input.mouseY || 0) * 0.45 * (this.invertY ? -1 : 1);
     if (input.lookCenter) this.pitch = 0;
     this.pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, this.pitch));

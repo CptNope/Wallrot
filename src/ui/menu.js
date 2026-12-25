@@ -39,7 +39,8 @@ const TOUCH_CONTROLS = [
   ['Left side', 'Put a thumb down anywhere: a stick appears. Push to move'],
   ['Right side', 'Drag to look'],
   ['FIRE', 'Hold to shoot; slide your thumb on it to aim while firing'],
-  ['USE, RLD, GUN', 'Doors and switches, reload, next weapon'],
+  ['USE, RELOAD', 'The hand opens doors and works switches; the magazine reloads'],
+  ['GUN', 'Tap for the next gun. Hold to choose: slide to one and let go, or tap it'],
   ['MAP, II', 'Automap, pause'],
 ];
 
@@ -216,11 +217,11 @@ export class Menu {
         this.button('New game', () => this.push('difficulty'), { autofocus: !savedLevel, quiet: true }),
         this.button(saves.get('run') ? 'Scavenge: run waiting' : 'Scavenge', () => this.push('scavenge'), { quiet: true }),
         this.button('Levels', () => this.push('levels'), { quiet: true }),
-        this.button('Level editor', () => g.openEditor()),
+        g.input.touchscreen ? null : this.button('Level editor', () => g.openEditor()), // it needs a mouse
         this.button('Settings', () => this.push('settings'), { quiet: true }),
         this.button('Controls', () => this.push('controls'), { quiet: true }),
         this.button('Intro', () => g.playIntro())),
-      g.artCount.total ? el('p', { class: 'foot' }, `Art: ${g.artCount.done} of ${g.artCount.total} images finished`) : null);
+      g.artCount.done < g.artCount.total ? el('p', { class: 'foot' }, `Art: ${g.artCount.done} of ${g.artCount.total} images finished`) : null);
   }
 
   /** Load save, with the level and how long ago; nothing if there's no save. */
@@ -283,7 +284,7 @@ export class Menu {
         this.button('Levels', () => this.push('levels'), { quiet: true }),
         this.button('Settings', () => this.push('settings'), { quiet: true }),
         this.button('Controls', () => this.push('controls'), { quiet: true }),
-        this.button('Level editor', () => g.openEditor()),
+        g.input.touchscreen ? null : this.button('Level editor', () => g.openEditor()), // it needs a mouse
         this.button('Quit to title', () => g.quitToTitle())),
       g.canSave ? el('p', { class: 'hint' }, 'Your place is kept when you pause, quit or close the tab. Continue picks it up.') : null);
   }
@@ -353,9 +354,11 @@ export class Menu {
       slider('Music', 'music', 0, 1, 0.05, pct),
       toggle('Sound subtitles', 'captions', 'Growls, gunfire, doors and other sounds as text, with where they come from'),
       el('h3', {}, 'Controls'),
-      slider('Mouse sensitivity', 'sensitivity', 0.2, 3, 0.1, (v) => `${v.toFixed(1)}×`),
-      toggle('Invert mouse up/down', 'invertY'),
-      el('nav', {}, this.button('Change keys', () => this.push('controls'), { quiet: true })),
+      slider(g.input.touchscreen ? 'Look sensitivity' : 'Mouse sensitivity', 'sensitivity', 0.2, 3, 0.1, (v) => `${v.toFixed(1)}×`),
+      toggle(g.input.touchscreen ? 'Invert up/down' : 'Invert mouse up/down', 'invertY'),
+      toggle('Aim help', 'aimHelp', 'On a touchscreen or gamepad: the view slows as you cross an enemy, and eases onto one while you shoot'),
+      g.input.touchscreen && navigator.vibrate ? toggle('Vibration', 'vibrate', 'A buzz when you\'re hit') : null,
+      g.input.touchscreen ? null : el('nav', {}, this.button('Change keys', () => this.push('controls'), { quiet: true })),
       toggle('View bob', 'viewBob', 'The view and weapon sway as you walk'),
       toggle('Reduce flashing', 'calm', 'No muzzle flash or flickering lights, and a fainter red when you\'re hit'),
       el('h3', {}, 'Game'),
@@ -403,16 +406,20 @@ export class Menu {
 
   controls() {
     const s = this.game.settings;
-    return el('div', { class: 'panel wide' },
-      el('h2', {}, 'Controls'),
+    const table = (head, rows) => el('section', {}, el('h3', {}, head),
+      el('table', {}, el('tbody', {}, rows.map(([k, v]) => el('tr', {}, el('th', {}, k), el('td', {}, v))))));
+    const touch = table('Touchscreen', TOUCH_CONTROLS), pad = table('Gamepad', PAD_CONTROLS);
+    const keys = () => [
       el('h3', {}, 'Keys'),
       el('p', { class: 'hint' }, 'Choose a key to change it.'),
-      this.keyRows(),
+      ...this.keyRows(),
       el('nav', { class: 'row' }, this.button('Reset keys', () => { s.binds = null; this.binding = null; this.bindNote = ''; this.game.applySettings(); this.render(); }, { disabled: s.binds ? null : '' })),
-      ...[['Mouse and other keys', FIXED_CONTROLS], ['Gamepad', PAD_CONTROLS], ['Touchscreen', TOUCH_CONTROLS]].flatMap(([head, rows]) => [
-        el('h3', {}, head),
-        el('table', {}, el('tbody', {}, rows.map(([k, v]) => el('tr', {}, el('th', {}, k), el('td', {}, v))))),
-      ]),
+      table('Mouse and other keys', FIXED_CONTROLS),
+    ];
+    // What's in your hands comes first; on a phone there are no keys to change.
+    return el('div', { class: 'panel wide' },
+      el('h2', {}, 'Controls'),
+      this.game.input.touchscreen ? [touch, pad] : [...keys(), pad, touch],
       el('nav', {}, this.button('Back', () => this.back(), { autofocus: true, quiet: true })));
   }
 

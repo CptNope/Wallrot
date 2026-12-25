@@ -1,9 +1,10 @@
 // On-screen controls for phones and tablets: a floating move stick on the left half,
 // drag anywhere on the right half to look, and buttons for fire, use, reload, the next
-// weapon, the map and pause. Fire is also a look pad: hold it and slide to aim while
+// weapon (hold it to pick one), the map and pause. Fire is also a look pad: hold it and slide to aim while
 // shooting. Writes into Input.touch; shown only while playing on a touchscreen.
 
 const STICK_RADIUS = 56; // CSS pixels from the centre to full speed
+const HOLD = 260; // ms on the weapon button before it offers the guns
 
 const CSS = `
 #touch { position: fixed; inset: 0; z-index: 2; display: none; touch-action: none; user-select: none; -webkit-user-select: none;
@@ -37,6 +38,14 @@ const CSS = `
   #touch .reload { bottom: calc(19% + 80px); right: calc(max(4%, env(safe-area-inset-right)) + 70px); width: 46px; height: 46px; }
   #touch .next { bottom: calc(19% + 90px); width: 50px; height: 50px; }
 }
+#touch .guns { position: absolute; left: 50%; top: max(62px, 17%); transform: translateX(-50%); display: none; gap: 6px; padding: 8px; border-radius: 10px;
+  background: rgba(11, 10, 12, .82); border: 2px solid rgba(207, 203, 208, .45); z-index: 1; }
+#touch .guns.on { display: flex; }
+#touch .guns button, #touch.icons .guns button { position: static; width: 60px; height: 58px; border-radius: 8px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+  font-size: 12px; padding: 0 0 4px; background-size: 48px 48px; background-position: center -8px; }
+#touch .guns button.now { border-color: #FFD25A; }
+#touch .guns button.empty { opacity: .45; }
+@media (max-width: 700px) { #touch .guns button, #touch.icons .guns button { width: 52px; height: 54px; } }
 #rotate { position: fixed; inset: 0; z-index: 3; display: none; place-items: center; background: #0B0A0C; color: #FFD25A;
   font: 14px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .14em; text-align: center; padding: 24px; }
 @media (orientation: portrait) { #touch.on ~ #rotate { display: grid; } }
@@ -61,7 +70,8 @@ export class TouchControls {
       <div class="zone move"></div><div class="zone look"></div>
       <div class="hint"></div><div class="stick"><div class="knob"></div></div>
       <button class="fire">FIRE</button><button class="use">USE</button><button class="reload">RLD</button>
-      <button class="next">GUN</button><button class="map">MAP</button><button class="pause">II</button>`;
+      <button class="next">GUN</button><button class="map">MAP</button><button class="pause">II</button>
+      <div class="guns"></div>`;
     const rotate = document.createElement('div');
     rotate.id = 'rotate';
     rotate.textContent = 'TURN YOUR DEVICE SIDEWAYS. THE GAME WAITS.';
@@ -76,8 +86,9 @@ export class TouchControls {
     this.bindMove(zone('.move'));
     this.bindLook(zone('.look'));
     this.bindLook(zone('.fire'), { onDown: () => this.fire(true), onUp: () => this.fire(false) });
-    for (const [sel, name] of [['.use', 'use'], ['.reload', 'reload'], ['.next', 'next'], ['.map', 'map']]) this.bindTap(zone(sel), () => input.touch.pressed.add(name));
+    for (const [sel, name] of [['.use', 'use'], ['.reload', 'reload'], ['.map', 'map']]) this.bindTap(zone(sel), () => input.touch.pressed.add(name));
     this.bindTap(zone('.pause'), () => this.onPause());
+    this.bindGuns(zone('.next'), this.picker = zone('.guns'));
     // Nothing on the overlay should scroll, zoom or open a context menu.
     root.addEventListener('contextmenu', (e) => e.preventDefault());
   }
@@ -99,6 +110,56 @@ export class TouchControls {
     if (!on) this.release();
   }
 
+  /** `owned()` lists the guns to pick from: [{ slot, name, ammo (null: none needed), on, icon }]. */
+  guns(owned) { this.owned = owned; }
+
+  /**
+   * The weapon button: a tap takes the next gun. Held, it opens a row of them; slide to one and
+   * let go, or let go and tap one. The game goes on meanwhile.
+   */
+  bindGuns(el, picker) {
+    let timer = 0;
+    const close = () => picker.classList.remove('on');
+    this.closeGuns = () => { clearTimeout(timer); timer = 0; close(); };
+    const pick = (b) => { this.input.touch.slot = Number(b.dataset.slot); close(); };
+    const open = () => {
+      timer = 0;
+      picker.replaceChildren(...(this.owned?.() || []).map((g) => {
+        const b = document.createElement('button');
+        b.dataset.slot = g.slot;
+        b.title = g.name;
+        b.style.setProperty('--icon', `url("${g.icon}")`);
+        b.style.backgroundImage = 'var(--icon)';
+        b.style.backgroundRepeat = 'no-repeat';
+        b.classList.toggle('now', g.on);
+        b.classList.toggle('empty', g.ammo === 0);
+        b.textContent = g.ammo ?? '';
+        b.addEventListener('pointerdown', (e) => { e.preventDefault(); pick(b); });
+        return b;
+      }));
+      picker.classList.add('on');
+    };
+    const under = (e) => document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.guns button');
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      el.classList.add('down');
+      if (picker.classList.contains('on')) { close(); return; }
+      timer = setTimeout(open, HOLD);
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!picker.classList.contains('on')) return;
+      const b = under(e);
+      for (const x of picker.children) x.classList.toggle('down', x === b);
+    });
+    el.addEventListener('pointerup', (e) => {
+      el.classList.remove('down');
+      if (timer) { clearTimeout(timer); timer = 0; this.input.touch.pressed.add('next'); return; }
+      const b = picker.classList.contains('on') && under(e);
+      if (b) pick(b);
+    });
+    el.addEventListener('pointercancel', () => { el.classList.remove('down'); clearTimeout(timer); timer = 0; });
+  }
+
   /** Let go of everything, so nothing stays held when the controls hide. */
   release() {
     const t = this.input.touch;
@@ -107,6 +168,7 @@ export class TouchControls {
     this.moveId = null;
     this.lookIds.clear();
     this.stick.classList.remove('on');
+    this.closeGuns();
     this.root.classList.remove('active');
     for (const b of this.root.querySelectorAll('button.down')) b.classList.remove('down');
   }

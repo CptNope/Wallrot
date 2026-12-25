@@ -51,6 +51,8 @@ export const DEFAULT_SETTINGS = Object.freeze({
   captions: false, // subtitles for sounds (src/game/captions.js)
   sensitivity: 1, // mouse look multiplier
   invertY: false,
+  aimHelp: true, // on a touchscreen or a pad: ease the aim onto enemies (src/game/aim.js)
+  vibrate: true, // a phone buzzes when you're hit
   binds: null, // keys the player changed: { action: [KeyboardEvent.code] } (src/engine/binds.js)
   viewBob: true,
   calm: false, // "Reduce flashing"; on from the start if the system asks for reduced motion

@@ -17,6 +17,8 @@ Everything so far, newest first within each section. Nothing has been tagged yet
 - **Save in the middle of a level.** Save game and Load save are in the pause menu, and dying offers your save. Your place is also kept whenever you pause, quit or close the tab, and Continue picks it up. See [ADR 0026](docs/adr/0026-save-the-whole-world.md).
 - **Scavenge runs wait for you.** Quit or close the tab in the middle of a run and carry on later, from the Scavenge screen. It can't undo a death: once you play on, the save is gone.
 - New trailer and short videos, with the Wallrot name and address, on the press page.
+- **Better on a phone.** Hold the gun button to pick any gun from a row, instead of tapping through all eight. The phone buzzes when you're hit. Controls explains the touchscreen instead of listing keys, and the level editor, which needs a mouse, is out of the way.
+- **Aim help** on a touchscreen or gamepad: the view slows as you cross an enemy and eases onto one while you shoot. Settings can turn it off; mouse aim is untouched.
 - **A proper sound mix.** The shotgun is a shotgun again, louder than the doors, and fast guns no longer drown everything else. Reloads and several enemy sounds start on time instead of late. Loud moments don't crackle.
 - **Music follows the fight.** It is quiet and muffled while you explore, and opens up when enemies are near. Every zone plays at the same loudness, and tracks loop without fading to silence.
 - The title screen plays its own music. It had been playing an old stand-in, and the first level sometimes did too.

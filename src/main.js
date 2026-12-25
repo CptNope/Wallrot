@@ -34,6 +34,8 @@ import { TouchControls } from './ui/touch.js';
 import { PAD } from './engine/input.js';
 import { INTRO_CARDS, Intro } from './ui/intro.js';
 import { TITLE_IDS, TitleScene } from './ui/title-scene.js';
+import { helpAim } from './game/aim.js';
+import { WEAPONS } from './game/defs.js';
 import { MENU_IDS, url as textureURL } from './ui/skin.js';
 import { FAVICON_IDS, setFavicon } from './ui/favicon.js';
 
@@ -126,7 +128,17 @@ class Game {
     addEventListener('pagehide', () => { if (this.mode !== 'title') this.keepPlace(); });
     this.touch = new TouchControls(this.input, () => { if (this.mode === 'playing') this.pause(); });
     this.touch.icons((i) => textureURL(assets.frame('ui_icons_touch', null, i)));
+    if (this.input.touchscreen) assets.load(WEAPONS.map((w) => w.id.replace('wpn_', 'wpk_'))); // for the row of guns to pick from
+    this.touch.guns(() => WEAPONS.filter((w) => this.world?.player.owned.has(w.id)).map((w) => {
+      const p = this.world.player, ammo = w.ammo ? (w.mag ? p.mag[w.id] : 0) + p.ammo[w.ammo] : null;
+      return { slot: w.slot, name: w.name, ammo, on: w.id === p.weapon, icon: textureURL(assets.frame(w.id.replace('wpn_', 'wpk_'))) };
+    }));
     window.wallrot = this; // handy from the dev console
+  }
+
+  /** A phone buzzes when you're hit, longer for a harder hit. */
+  buzz(damage) {
+    if (this.settings.vibrate && this.input.device === 'touch') navigator.vibrate?.(Math.min(120, 20 + damage * 4));
   }
 
   // ---------------------------------------------------------------- settings
@@ -512,7 +524,10 @@ class Game {
         const input = this.input.snapshot();
         if (input.map) this.hud.showMap = !this.hud.showMap;
         if (input.enter && this.world.state !== 'playing') { this.advance(); break; }
+        if (this.settings.aimHelp && this.input.direct) helpAim(this.world, input, TICK);
+        const health = this.world.player.health;
         this.world.update(TICK, input);
+        if (this.world.player.health < health) this.buzz(health - this.world.player.health);
         this.hear();
         this.acc -= TICK;
         steps++;
