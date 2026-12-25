@@ -21,6 +21,7 @@ const TAU = Math.PI * 2;
 const MAX_LAYERS = 4; // see-through walls one column can look through before the rest draw solid
 // A step's face is drawn with the floor's own flat, darker, so the edge reads against the floor.
 const STEP_SHADE = 0.62;
+const MAX_OWN = 48; // runs of rows one column can show of other storeys (renderHeights)
 const MAX_CP = 32; // height changes one column remembers for clipping sprites (renderHeights)
 
 /**
@@ -107,7 +108,14 @@ export class Renderer {
     }));
     for (const g of this.ctxs) { g.up = this.ctxs.find((o) => o.level === g.level.up) || null; g.down = this.ctxs.find((o) => o.level === g.level.down) || null; }
     // Cells that need the height renderer (see seesHeights).
+    this.solid = null; // filled in render: which walls are see-through depends on the art loaded
+    this.bumpyBox = null;
     this.bumpy = Uint8Array.from(level.heights, (z, i) => (level.walls[i] === null && (z !== 0 || level.ceilz[i] !== 1) ? 1 : 0));
+    for (let i = 0; i < this.bumpy.length; i++) {
+      if (!this.bumpy[i]) continue;
+      const x = i % level.w, y = Math.floor(i / level.w), b = this.bumpyBox || (this.bumpyBox = [x, y, x + 1, y + 1]);
+      b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x + 1); b[3] = Math.max(b[3], y + 1);
+    }
     this.floorIdx = this.ctxs[0].floorIdx;
     this.ceilIdx = this.ctxs[0].ceilIdx;
     this.wallIds = [...new Set(levels.flatMap((l) => l.walls).filter(Boolean))]; // checked each frame for see-through art
@@ -121,23 +129,38 @@ export class Renderer {
    */
   seesHeights(level, assets, px, py, dirX, dirY, planeX, planeY, viewZ) {
     if (viewZ !== 0) return true;
-    const W = level.w, VW = this.vw, bumpy = this.bumpy;
-    const reach = Math.max(64, Math.hypot(level.w, level.h) + 1);
-    const clear = new Set(this.wallIds.filter((id) => assets.frame(id).hasAlpha));
-    const thr = clear.size ? { layers: [], max: MAX_LAYERS, see: (id) => clear.has(id) } : null;
-    // Every column, but spread out first: a view with heights in it is found out in a few rays.
-    for (let s = 0; s < 16; s++) for (let x = s; x < VW; x += 16) {
+    const W = level.w, H = level.h, VW = this.vw, bumpy = this.bumpy, box = this.bumpyBox;
+    if (!box) return false;
+    const clear = this.wallIds.filter((id) => assets.frame(id).hasAlpha).join();
+    if (!this.solid || this.solidFor !== clear) {
+      const see = new Set(clear.split(','));
+      this.solidFor = clear;
+      this.solid = Uint8Array.from(level.walls, (id, i) => {
+        const x = i % W, y = Math.floor(i / W);
+        return x === 0 || y === 0 || x === W - 1 || y === H - 1 || (id !== null && !see.has(id)) ? 1 : 0; // the rim stops every ray
+      });
+    }
+    // Behind the view or off to one side altogether: the usual case, settled without a ray.
+    let ahead = false, left = false, right = false;
+    for (const cx of [box[0], box[2]]) for (const cy of [box[1], box[3]]) {
+      const rx = cx - px, ry = cy - py, depth = rx * dirX + ry * dirY, side = (rx * planeX + ry * planeY) / (PLANE * PLANE);
+      if (depth > 0) ahead = true;
+      if (side > -depth) right = true;
+      if (side < depth) left = true;
+    }
+    const within = px >= box[0] && px <= box[2] && py >= box[1] && py <= box[3];
+    if (!within && !(ahead && left && right)) return false;
+    // A ray for each 1× column, spread out first: a view with heights in it is found in a few.
+    // Doors count as open, and see-through walls as nothing.
+    const solid = this.solid, px0 = Math.floor(px), py0 = Math.floor(py), step = this.scale, wide = 16 * step;
+    for (let s = 0; s < wide; s += step) for (let x = s; x < VW; x += wide) {
       const camX = (2 * x) / VW - 1, rdx = dirX + planeX * camX, rdy = dirY + planeY * camX;
-      if (thr) thr.layers.length = 0;
-      const hit = castRay(level, px, py, rdx, rdy, reach, thr);
-      const end = hit ? hit.dist : reach;
       const deltaX = rdx === 0 ? 1e30 : Math.abs(1 / rdx), deltaY = rdy === 0 ? 1e30 : Math.abs(1 / rdy);
-      const stepX = rdx < 0 ? -1 : 1, stepY = rdy < 0 ? -1 : 1;
-      let mx = Math.floor(px), my = Math.floor(py);
-      let sideX = rdx < 0 ? (px - mx) * deltaX : (mx + 1 - px) * deltaX, sideY = rdy < 0 ? (py - my) * deltaY : (my + 1 - py) * deltaY;
-      for (let d = 0; d < end && level.inside(mx, my);) {
-        if (bumpy[my * W + mx]) return true;
-        if (sideX < sideY) { d = sideX; sideX += deltaX; mx += stepX; } else { d = sideY; sideY += deltaY; my += stepY; }
+      const stepX = rdx < 0 ? -1 : 1, stepY = rdy < 0 ? -W : W;
+      let sideX = rdx < 0 ? (px - px0) * deltaX : (px0 + 1 - px) * deltaX, sideY = rdy < 0 ? (py - py0) * deltaY : (py0 + 1 - py) * deltaY;
+      for (let c = py0 * W + px0, n = W + H; n > 0 && !solid[c]; n--) {
+        if (bumpy[c]) return true;
+        if (sideX < sideY) { sideX += deltaX; c += stepX; } else { sideY += deltaY; c += stepY; }
       }
     }
     return false;
@@ -409,7 +432,7 @@ export class Renderer {
       if (xs >= xe || ys >= ye) continue;
       // A thing on another storey (ADR 0024): only where that storey shows through.
       const og = sp.storey ? this.ctxs.find((g) => g.level === sp.storey) : null;
-      if (sp.storey && (!og || !heights || !this.pxOwner)) continue;
+      if (sp.storey && (!og || !heights || !this.ownN)) continue;
       const s = sp.fullbright ? 256 : this.light(depth, (sp.storey || level).lightAt(sp.x, sp.y));
       const d = t.detail ? pickDetail(t, scale) : t;
       const data = d.data, bright = d.bright, tw = d.w, th = d.h, fb = Boolean(sp.fullbright);
@@ -420,7 +443,9 @@ export class Renderer {
           let u = Math.min(tw - 1, Math.floor(((x - x0) / sw) * tw));
           if (sp.flip) u = tw - 1 - u;
           for (let y = ys, k = ys * VW + x; y < ye; y++, k += VW) {
-            if (this.pxOwner[k] !== og.gi || this.pxLimit[k] < depth) continue;
+            const o = this.ownerAt(x, y);
+            // Rows no walk into another storey filled show the one the eye is in, up to its wall.
+            if (o < 0 ? og.gi !== this.rootGi || this.zbuf[x] < depth : this.ownG[o] !== og.gi || this.ownD[o] < depth) continue;
             if (maskN[x] && this.masked(x, y, depth)) continue; // behind a fence on its storey
             const i = rowV[y] + u;
             const c = data[i];
@@ -529,9 +554,15 @@ export class Renderer {
     // Joined storeys: which storey each pixel shows, and how far that storey's wall is in it, so
     // things on another storey are drawn only where it shows through, in front of its walls.
     const joined = this.ctxs.length > 1;
-    if (joined && (!this.pxOwner || this.pxOwner.length !== VW * VH)) { this.pxOwner = new Int8Array(VW * VH); this.pxLimit = new Float32Array(VW * VH); }
-    const pxOwner = this.pxOwner, pxLimit = this.pxLimit;
-    if (joined) pxOwner.fill(g0.gi);
+    // Kept as runs of rows per column, a later run lying over an earlier one (see ownerAt).
+    if (joined && (!this.ownN || this.ownN.length !== VW)) {
+      this.ownN = new Uint8Array(VW);
+      this.ownG = new Int8Array(VW * MAX_OWN); this.ownD = new Float32Array(VW * MAX_OWN);
+      this.ownTop = new Int16Array(VW * MAX_OWN); this.ownBot = new Int16Array(VW * MAX_OWN);
+    }
+    const ownN = this.ownN;
+    this.rootGi = g0.gi;
+    if (joined) ownN.fill(0);
     // Which flat each pixel shows ((storey * cells + cell) << 1 | floor), -1 for none: filled by
     // the columns.
     const flatCode = this.flatCode && this.flatCode.length === VW * VH ? this.flatCode : (this.flatCode = new Int32Array(VW * VH));
@@ -590,7 +621,7 @@ export class Renderer {
           const b = colBright[ty];
           if (b === 2) continue;
           buf[k] = colShade[ty];
-          glow[k] = b ? colShade[ty] : 0;
+          if (b) glow[k] = colShade[ty]; // elsewhere it is still clear from the frame's start
         }
         return;
       }
@@ -633,7 +664,10 @@ export class Renderer {
       let layer = 0;
       const wallD = hit ? Math.max(hit.dist, 1e-4) : 1e9;
       if (depth === 0) this.zbuf[x] = wallD;
-      else for (let y = top, k = top * VW + x; y < bot; y++, k += VW) { pxOwner[k] = g.gi; pxLimit[k] = wallD; }
+      else if (ownN[x] < MAX_OWN) {
+        const o = x * MAX_OWN + ownN[x]++;
+        this.ownG[o] = g.gi; this.ownD[o] = wallD; this.ownTop[o] = top; this.ownBot[o] = bot;
+      }
       let ncp = 0;
       const cpBase = x * MAX_CP;
       let ci = level.inside(mapX, mapY) ? mapY * W + mapX : -1;
@@ -794,11 +828,11 @@ export class Renderer {
     for (let y = 0; y < VH; y++) {
       const inv = invRow[y], row = y * VW;
       let last = -2, tw = 0, th = 0, mw = 0, mh = 0, data = null, bright = null, fl;
-      let fx = 0, fy = 0, sx = 0, sy = 0, sh = 0, dist = 0, lastX = -2;
-      for (let x = 0; x < VW; x++) {
+      let fx = 0, fy = 0, sx = 0, sy = 0, sh = 0, dist = 0;
+      for (let x = 0; x < VW;) {
         const code = flatCode[row + x];
-        if (code < 0) continue;
-        if (code !== last || x !== lastX + 1) {
+        if (code < 0) { x++; continue; }
+        {
           if (code !== last) {
             last = code;
             const gc = code >> 1, gi = (gc / N) | 0, ci = gc - gi * N, floor = code & 1;
@@ -814,15 +848,19 @@ export class Renderer {
             sx = dist * drx; sy = dist * dry;
           }
           fx = px + dist * colRdx[x]; fy = py + dist * colRdy[x];
-        } else { fx += sx; fy += sy; }
-        lastX = x;
-        const k = row + x;
-        if (fl && floorDecal(fl, fx, fy, PJ / dist, assets, buf, glow, k, sh)) continue;
-        // Inside the map, coordinates are positive: | 0 floors them.
-        const i = (((fy - (fy | 0)) * th) & mh) * tw + (((fx - (fx | 0)) * tw) & mw);
-        const c = data[i];
-        if (bright[i]) { buf[k] = glow[k] = c | 0xff000000; continue; }
-        buf[k] = shade(c, sh);
+        }
+        // The run of this flat: everything about it is fixed, so only the texel is left to find.
+        let k = row + x;
+        const k0 = k, end = row + VW;
+        for (; k < end && flatCode[k] === code; k++, fx += sx, fy += sy) {
+          if (fl && floorDecal(fl, fx, fy, PJ / dist, assets, buf, glow, k, sh)) continue;
+          // Inside the map, coordinates are positive: | 0 floors them.
+          const i = (((fy - (fy | 0)) * th) & mh) * tw + (((fx - (fx | 0)) * tw) & mw);
+          const c = data[i];
+          if (bright[i]) buf[k] = glow[k] = c | 0xff000000;
+          else buf[k] = shade(c, sh);
+        }
+        x += k - k0;
       }
     }
 
@@ -875,6 +913,12 @@ export class Renderer {
   }
 
   /** True if a solid texel of a see-through wall nearer than `depth` covers pixel (x, y). */
+  /** The run of another storey's rows that pixel (x, y) shows, or -1 for the storey the eye is in. */
+  ownerAt(x, y) {
+    for (let n = this.ownN[x] - 1, o = x * MAX_OWN + n; n >= 0; n--, o--) if (y >= this.ownTop[o] && y < this.ownBot[o]) return o;
+    return -1;
+  }
+
   masked(x, y, depth) {
     for (let n = 0; n < this.maskN[x]; n++) {
       const m = this.masks[x * MAX_LAYERS + n];
