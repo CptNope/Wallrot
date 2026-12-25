@@ -12,7 +12,6 @@
   <a href="https://cptnope.github.io/Wallrot/">Play on GitHub Pages</a> ·
   <a href="https://cptnope.itch.io/wallrot/devlog">Devlog</a> ·
   <a href="https://cptnope.github.io/Wallrot/press/">Press kit</a> ·
-  <a href="https://cptnope.github.io/Wallrot/pipeline/">How the art was made</a> ·
   <a href="https://cptnope.github.io/Wallrot/editor/">Level editor</a> ·
   <a href="promo/comic/issue-01/wallrot-issue-01-day-zero-reader.pdf">Read the comic</a>
 </p>
@@ -138,7 +137,7 @@ The game is plain ES modules with no build step, so edit and reload.
 
 ## The art
 
-Every image is pixel art in one 40-colour palette, made by an image AI from a written prompt, then keyed, downscaled, quantised to the palette and cleaned up by hand ([ADR 0005](docs/adr/0005-ai-art-with-cleanup-pipeline.md)). Every image has an ID, a size, a frame count and a ready-made prompt in [`assets/manifest.json`](assets/manifest.json), and the game finds it by file name: until it exists, a placeholder drawn in code stands in.
+Every image is pixel art in one 40-colour palette, made by an image AI from a written prompt, then keyed, downscaled, quantised to the palette and cleaned up ([ADR 0005](docs/adr/0005-ai-art-with-cleanup-pipeline.md)). Every image has an ID, a size, a frame count and a ready-made prompt in [`assets/manifest.json`](assets/manifest.json), and the game finds it by file name: until it exists, a placeholder drawn in code stands in.
 
 <p align="center"><img src="assets/palette/wallrot-swatch.png" alt="The 40-colour palette" width="512"></p>
 
@@ -195,7 +194,7 @@ An AI agent generating sprites should start with [AGENTS.md](AGENTS.md). A perso
 | --- | --- |
 | Engine | Grid raycaster with floor and ceiling casting, HTML5 canvas ([ADR 0001](docs/adr/0001-raycaster-engine.md)) |
 | Resolution | 384 × 216 pixel-art HUD ([ADR 0002](docs/adr/0002-internal-resolution-384x216.md)); the 3D view renders at 1× to 4× of that, chosen automatically or in Settings ([ADR 0016](docs/adr/0016-render-scale-for-the-3d-view.md)). Shown through a WebGL filter pass: sharp pixel scaling to any screen, bloom on glowing colours, optional scanlines ([ADR 0012](docs/adr/0012-webgl-presenter-with-fallback.md)) |
-| Art | AI-generated, hand-finished pixel art in one 40-colour palette ([ADR 0003](docs/adr/0003-fixed-40-colour-palette.md), [ADR 0005](docs/adr/0005-ai-art-with-cleanup-pipeline.md)) |
+| Art | AI-generated pixel art in one 40-colour palette ([ADR 0003](docs/adr/0003-fixed-40-colour-palette.md), [ADR 0005](docs/adr/0005-ai-art-with-cleanup-pipeline.md)) |
 | Assets | 1,058 images in 292 assets; 151 for the vertical slice |
 | Levels | Hand-built scripted campaign plus procedural Scavenge runs, one level format ([ADR 0007](docs/adr/0007-shared-level-file-format.md), [ADR 0009](docs/adr/0009-campaign-handbuilt-scavenge-procedural.md)) |
 | Content | 7 zones, 8 weapons, 11 enemy types, 3 bosses |
