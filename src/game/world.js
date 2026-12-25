@@ -1057,6 +1057,7 @@ export class World {
     this.noise(e.x, e.y, 14);
     this.withStorey(st, () => {
       this.noise(e.x, e.y, 14);
+      if (!this.things.includes(v)) return; // it took the stairs while the shot was being aimed
       for (let i = 0; i < (atk.pellets || 1) && v.alive; i++) {
         const miss = (dist / atk.range) * 0.5 + atk.spread;
         if (this.crossSight(from, e.x, e.y, z(from, e), st.level, v.x, v.y, z(st.level, v)) && this.rand() > miss) v.damage(rollDamage(atk.damage, this.rand), this, { source: null });

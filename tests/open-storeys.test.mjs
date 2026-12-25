@@ -257,17 +257,22 @@ const wall = (keep) => {
 };
 
 test('raiders on the container stacks shoot the rot below, and what they hit climbs up after them', () => {
-  const w = wall((t, st) => st.id === 'stacks');
-  const stacks = w.storeys.find((s) => s.id === 'stacks');
-  const brute = new Enemy({ type: 'enm_brute', x: 52.5, y: 38.5, angle: 180 }, w.assets);
-  w.things.push(brute);
-  brute.wake(w);
-  const hp = brute.hp;
-  for (let i = 0; i < 60 * 30 && !stacks.things.includes(brute); i++) w.update(1 / 60, NO_INPUT);
-  assert.ok(brute.hp < hp, 'shot from the stacks');
-  assert.ok(stacks.things.includes(brute), `and up the stairs (at ${brute.x.toFixed(1)}, ${brute.y.toFixed(1)})`);
-  for (let i = 0; i < 60 * 12; i++) w.update(1 / 60, NO_INPUT);
-  assert.ok(stacks.things.includes(brute) && brute.x > 52, `across the planks at them, not back down (at ${brute.x.toFixed(1)}, ${brute.y.toFixed(1)})`);
+  const random = Math.random;
+  // 248 and 372: a shot aimed while it was below lands once it's up, which used to stop it dead.
+  try { for (const seed of [1, 248, 372]) { Math.random = seeded(seed); climb(); } } finally { Math.random = random; }
+  function climb() {
+    const w = wall((t, st) => st.id === 'stacks');
+    const stacks = w.storeys.find((s) => s.id === 'stacks');
+    const brute = new Enemy({ type: 'enm_brute', x: 52.5, y: 38.5, angle: 180 }, w.assets);
+    w.things.push(brute);
+    brute.wake(w);
+    const hp = brute.hp;
+    for (let i = 0; i < 60 * 30 && !stacks.things.includes(brute); i++) w.update(1 / 60, NO_INPUT);
+    assert.ok(brute.hp < hp, 'shot from the stacks');
+    assert.ok(stacks.things.includes(brute), `and up the stairs (at ${brute.x.toFixed(1)}, ${brute.y.toFixed(1)})`);
+    for (let i = 0; i < 60 * 12; i++) w.update(1 / 60, NO_INPUT);
+    assert.ok(stacks.things.includes(brute) && brute.x > 52, `across the planks at them, not back down (at ${brute.x.toFixed(1)}, ${brute.y.toFixed(1)})`);
+  }
 });
 
 test('stepping off a container top never leaves the player stuck in its side', () => {
