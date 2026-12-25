@@ -50,7 +50,9 @@ export const DEFAULT_SETTINGS = Object.freeze({
   master: 0.8, sfx: 0.9, music: 0.6, // 0..1
   sensitivity: 1, // mouse look multiplier
   invertY: false,
+  binds: null, // keys the player changed: { action: [KeyboardEvent.code] } (src/engine/binds.js)
   viewBob: true,
+  calm: false, // "Reduce flashing"; on from the start if the system asks for reduced motion
   showFps: false,
   difficulty: 'normal', // easy | normal | hard (src/game/difficulty.js)
   god: false, // "Invincible": take no damage
@@ -59,6 +61,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
 export function loadSettings() {
   const saved = store.json('wallrot.settings', {});
   const s = { ...DEFAULT_SETTINGS, ...saved };
+  if (saved.calm === undefined) s.calm = Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   // The video preset used to be saved on its own.
   const oldVideo = store.get('wallrot.video');
   if (!saved.video && oldVideo) s.video = oldVideo;

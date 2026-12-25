@@ -3,24 +3,7 @@
 // `device` is whichever was used last: 'keyboard' (keyboard and mouse), 'pad' or 'touch'.
 // Only the mouse needs pointer lock to play; a pad or a touchscreen plays straight away.
 
-const BIND = {
-  forward: ['KeyW', 'ArrowUp'],
-  back: ['KeyS', 'ArrowDown'],
-  left: ['KeyA'],
-  right: ['KeyD'],
-  turnLeft: ['ArrowLeft', 'KeyQ'],
-  turnRight: ['ArrowRight'],
-  lookUp: ['PageUp'],
-  lookDown: ['PageDown'],
-  lookCenter: ['Home', 'KeyC'],
-  fire: ['ControlLeft', 'ControlRight'],
-  use: ['KeyE', 'Space'],
-  reload: ['KeyR'],
-  walk: ['ShiftLeft', 'ShiftRight'],
-  map: ['Tab'],
-  enter: ['Enter'],
-  video: ['KeyV'],
-};
+import { resolveBinds } from './binds.js';
 
 // The standard gamepad layout (https://w3c.github.io/gamepad/#remapping).
 export const PAD = {
@@ -53,6 +36,7 @@ export class Input {
     this.target = target;
     this.sensitivity = 1; // look multiplier (Settings), for the mouse, touch and the right stick
     this.device = 'keyboard';
+    this.setBinds(null);
     // The pad: analog state read by poll(), and buttons pressed since the last snapshot.
     this.pad = { moveX: 0, moveY: 0, lookX: 0, lookY: 0, fire: 0, held: new Set() };
     this.padPressed = new Set(); // for the game, cleared by snapshot()
@@ -62,7 +46,7 @@ export class Input {
 
     addEventListener('keydown', (e) => {
       // Only while playing: in the menus these keys move focus, press buttons and move sliders.
-      if (this.locked && (e.code === 'Tab' || e.code === 'Space' || e.code.startsWith('Arrow'))) e.preventDefault();
+      if (this.locked && !e.ctrlKey && !e.metaKey && !e.altKey && (this.bound.has(e.code) || e.code === 'Tab' || e.code === 'Space' || e.code.startsWith('Arrow'))) e.preventDefault();
       if (!this.down.has(e.code)) this.pressed.add(e.code);
       this.down.add(e.code);
       this.device = 'keyboard';
@@ -108,12 +92,23 @@ export class Input {
     if (!this.locked) this.target.requestPointerLock?.();
   }
 
+  /** Use the player's keys (settings.binds: only what they changed), or the defaults. */
+  setBinds(changes) {
+    this.binds = { ...resolveBinds(changes), enter: ['Enter', 'NumpadEnter'] };
+    this.bound = new Set(Object.values(this.binds).flat());
+  }
+
+  /** Forget a press, once something outside the game has acted on it. */
+  consume(name) {
+    for (const c of this.binds[name]) this.pressed.delete(c);
+  }
+
   is(name) {
-    return BIND[name].some((c) => this.down.has(c));
+    return this.binds[name].some((c) => this.down.has(c));
   }
 
   was(name) {
-    return BIND[name].some((c) => this.pressed.has(c));
+    return this.binds[name].some((c) => this.pressed.has(c));
   }
 
   /** Read the first connected gamepad. Call once a frame. */

@@ -39,6 +39,7 @@ export class Player {
     this.floorT = 0; // timer for floor steps and floor damage
     this.floorTint = 0;
     this.vx = this.vy = 0;
+    this.calm = false; // "Reduce flashing" (Settings)
     this.hurt = 0; // red flash
     this.flash = 0; // pickup flash
     this.lastHurtAt = -10;
@@ -316,7 +317,7 @@ export class Player {
       else if (ws.state === 'fire') fy = d.type === 'melee' ? arc * 30 : -(1 - progress) * 8;
     }
     const layers = [{ tex, dx: bx + fx, dy: by + fy }];
-    if (ws.state === 'fire' && states.includes('flash') && progress < 0.5 && d.type === 'hitscan') {
+    if (ws.state === 'fire' && states.includes('flash') && !this.calm && progress < 0.5 && d.type === 'hitscan') {
       const fn = assets.frameCount(d.id, 'flash');
       layers.push({ tex: assets.frame(d.id, 'flash', Math.min(fn - 1, Math.floor(progress * 2 * fn))), dx: bx + fx, dy: by + fy, fullbright: true });
     }
@@ -326,8 +327,8 @@ export class Player {
   tints() {
     const out = [];
     if (this.power.nightVision > 0) out.push({ r: 59, g: 255, b: 106, a: 0.18 });
-    if (this.hurt > 0) out.push({ r: 192, g: 48, b: 40, a: this.hurt * 0.6 });
-    if (this.flash > 0) out.push({ r: 255, g: 210, b: 90, a: this.flash * 0.3 });
+    if (this.hurt > 0) out.push({ r: 192, g: 48, b: 40, a: this.hurt * (this.calm ? 0.15 : 0.6) });
+    if (this.flash > 0 && !this.calm) out.push({ r: 255, g: 210, b: 90, a: this.flash * 0.3 });
     if (this.dead) out.push({ r: 90, g: 16, b: 20, a: 0.45 });
     if (this.floorFx && this.floorTint > 0) out.push({ ...this.floorFx, a: this.floorFx.a * this.floorTint });
     return out;

@@ -19,6 +19,7 @@
     "build:assets": "node tools/build-assets.mjs",
     "check:assets": "node tools/check-assets.mjs",
     "bench": "node tools/bench.mjs",
+    "playtest": "node tools/playtest.mjs",
     "match:hd": "node tools/hd-match.mjs",
     "build:hd": "node tools/build-hd.mjs",
     "merge:hd": "node tools/hd-merge.mjs",

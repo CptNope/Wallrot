@@ -156,12 +156,17 @@ export class AssetStore {
   }
 }
 
+let calm = false;
+/** "Reduce flashing" in Settings: lights that flicker stay lit. */
+export const setCalm = (on) => { calm = Boolean(on); };
+
 /**
  * Fluorescent-tube flicker: lit (frame 0) about 95% of the time, with short,
  * irregular blips to the other frames. `seed` (a cell index) keeps neighbouring
  * lights out of step.
  */
 export function flickerFrame(t, seed, n) {
+  if (calm) return 0;
   const slot = Math.floor(t * 12);
   let h = Math.imul(slot ^ Math.imul(seed + 1, 0x9e3779b1), 0x85ebca6b);
   h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;

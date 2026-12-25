@@ -60,7 +60,7 @@ One commit per finished asset or per small batch, for example `art: enm_shambler
 
 ## Code
 
-The game itself is vanilla ES modules with no build step ([docs/ENGINE.md](docs/ENGINE.md)). Before committing code changes, run `npm test`; `tests/render.test.mjs` fails if the renderer's picture changes by a single pixel (for an intended change, `UPDATE_GOLDEN=1 npm test`). `npm run bench` measures render and simulation cost per level. The game must stay playable with zero PNGs, because placeholders stand in for anything missing. Don't hard-code art; refer to assets by manifest ID. Build and change levels in the editor (`/editor/`) or by editing `levels/*.json`; `npm test` runs the same level checks the editor shows.
+The game itself is vanilla ES modules with no build step ([docs/ENGINE.md](docs/ENGINE.md)). Before committing code changes, run `npm test`; `tests/render.test.mjs` fails if the renderer's picture changes by a single pixel (for an intended change, `UPDATE_GOLDEN=1 npm test`). `npm run bench` measures render and simulation cost per level. After changing levels, movement or combat, `npm run playtest -- --difficulty hard` plays the campaign with a bot and reports deaths and dead ends. The game must stay playable with zero PNGs, because placeholders stand in for anything missing. Don't hard-code art; refer to assets by manifest ID. Build and change levels in the editor (`/editor/`) or by editing `levels/*.json`; `npm test` runs the same level checks the editor shows.
 
 ## Levels
 

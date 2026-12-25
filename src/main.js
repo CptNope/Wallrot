@@ -13,7 +13,7 @@
 
 import { AudioSystem } from './audio/audio.js';
 import { ASSET_ROOT, TICK } from './config.js';
-import { AssetStore, browserImageLoader } from './engine/assets.js';
+import { AssetStore, browserImageLoader, setCalm } from './engine/assets.js';
 import { detailSource } from './engine/detail-source.js';
 import { detailBytes } from './engine/detail.js';
 import { P } from './engine/color.js';
@@ -135,6 +135,8 @@ class Game {
     else { this.auto.ceiling = 4; this.renderer.setScale(Math.min(this.renderer.scale, this.maxUsefulScale())); }
     this.audio.setVolumes({ master: s.master, sfx: s.sfx, music: s.music });
     this.input.sensitivity = s.sensitivity;
+    this.input.setBinds(s.binds);
+    setCalm(s.calm);
     this.setArtDetail(this.resolveArtDetail());
     if (this.world) this.applyToWorld();
     if (save) saveSettings(s);
@@ -168,6 +170,7 @@ class Game {
   applyToWorld() {
     const s = this.settings;
     this.world.god = s.god || params.has('god');
+    this.world.player.calm = s.calm;
     this.world.difficulty = difficultyOf(this.run ? this.run.difficulty : s.difficulty);
     this.world.player.invertY = s.invertY;
     this.world.player.bobScale = s.viewBob ? 1 : 0;
@@ -402,7 +405,7 @@ class Game {
       this.settings.video = this.presenter.cycle();
       this.applySettings();
       this.world?.message(`Video: ${this.presenter.label}`, 1.5);
-      this.input.pressed.delete('KeyV');
+      this.input.consume('video');
     }
     // Held upright, a phone shows "turn your device sideways" and the game waits underneath.
     const upright = this.input.device === 'touch' && innerHeight > innerWidth;

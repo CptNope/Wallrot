@@ -123,7 +123,8 @@ Seeded runs of generated floors in the zones reached in the campaign ([ADR 0009]
 - [x] Continue from the last campaign level reached
 - [x] Level import and export in the game
 - [x] Gamepad and touchscreen controls
-- [ ] Save games mid-level, key rebinding, more accessibility options (subtitles for sounds, flash reduction)
+- [x] Key rebinding and reduced flashing
+- [ ] Save games mid-level, subtitles for sounds
 
 ## High-res art (alongside phases 4 to 7)
 

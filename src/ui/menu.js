@@ -3,6 +3,7 @@
 // a mouse or a screen reader, and can open files.
 
 import { formatLevel } from '../editor/model.js';
+import { ACTIONS, keyName, rebind, refuse, resolveBinds } from '../engine/binds.js';
 import { PRESET_ORDER, PRESETS } from '../engine/present.js';
 import { customLevels, DEFAULT_SETTINGS, progress, store } from '../engine/storage.js';
 import { DIFFICULTIES, difficultyKey, difficultyOf } from '../game/difficulty.js';
@@ -12,18 +13,11 @@ import { cleanSeed, newSeed } from '../procgen/rng.js';
 import { validateLevel } from '../engine/validate.js';
 import { Skin } from './skin.js';
 
-const CONTROLS = [
-  ['W A S D / arrows', 'Move and strafe / turn'],
+// Keyboard and mouse, besides the keys that can be changed (src/engine/binds.js).
+const FIXED_CONTROLS = [
   ['Mouse', 'Look around, up and down (click the game to capture the mouse)'],
-  ['Page Up / Page Down', 'Look up / down'],
-  ['Home or C', 'Look straight ahead'],
-  ['Left click / Ctrl', 'Fire'],
-  ['E / Space', 'Use doors, switches and the exit'],
-  ['R', 'Reload'],
+  ['Left click', 'Fire'],
   ['1–8, mouse wheel', 'Choose a weapon'],
-  ['Shift', 'Walk'],
-  ['Tab', 'Automap'],
-  ['V', 'Next video preset'],
   ['Esc', 'Pause menu'],
   ['Enter', 'Continue after dying or finishing a level'],
 ];
@@ -75,6 +69,9 @@ export class Menu {
     // The menus wear the game's UI art and pixel font (?plainmenus for the unstyled HTML).
     this.skin = game.assets && !new URLSearchParams(location.search).has('plainmenus') ? new Skin(game.assets, root) : null;
     addEventListener('keydown', (e) => this.onKey(e), true);
+    this.binding = null; // the action waiting for a key, on the Controls screen
+    this.bindNote = '';
+    navigator.keyboard?.getLayoutMap?.().then((m) => { this.layout = m; }, () => {});
     root.addEventListener('focusin', (e) => {
       if (e.target.matches('button, input, select') && this.pointerFocus !== e.target) this.sound('ui_move');
       this.pointerFocus = null;
@@ -129,6 +126,7 @@ export class Menu {
 
   onKey(e) {
     if (!this.isOpen) return;
+    if (this.binding && this.screen === 'controls') { this.takeKey(e); return; }
     if (e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
@@ -175,6 +173,7 @@ export class Menu {
       title: () => this.title(), ending: () => this.ending(), pause: () => this.pause(), settings: () => this.settings(), levels: () => this.levelsScreen(), controls: () => this.controls(),
       difficulty: () => this.difficultyScreen(), scavenge: () => this.scavengeScreen(), floor: () => this.floorScreen(), runEnd: () => this.runEndScreen(),
     }[this.screen];
+    if (this.screen !== 'controls') { this.binding = null; this.bindNote = ''; }
     // Drawn again after a choice on the same screen: stay where the player was.
     const old = this.root.firstElementChild, same = old && this.root.dataset.screen === this.screen;
     const controls = (p) => [...p.querySelectorAll('button, input, select')];
@@ -332,7 +331,9 @@ export class Menu {
       el('h3', {}, 'Controls'),
       slider('Mouse sensitivity', 'sensitivity', 0.2, 3, 0.1, (v) => `${v.toFixed(1)}×`),
       toggle('Invert mouse up/down', 'invertY'),
+      el('nav', {}, this.button('Change keys', () => this.push('controls'), { quiet: true })),
       toggle('View bob', 'viewBob', 'The view and weapon sway as you walk'),
+      toggle('Reduce flashing', 'calm', 'No muzzle flash or flickering lights, and a fainter red when you\'re hit'),
       el('h3', {}, 'Game'),
       el('p', { class: 'label' }, 'Difficulty'),
       this.difficultyRow(),
@@ -344,10 +345,47 @@ export class Menu {
         this.button('Back', () => this.back(), { quiet: true })));
   }
 
+  /** A key pressed while an action waits for one: use it, say why not, or Esc to leave it as it was. */
+  takeKey(e) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (e.repeat) return;
+    const s = this.game.settings, action = this.binding, no = e.key === 'Escape' ? null : refuse(e.code);
+    if (no) { this.bindNote = no; this.render(); return; }
+    this.binding = null;
+    this.bindNote = '';
+    if (e.key !== 'Escape') {
+      const before = resolveBinds(s.binds);
+      s.binds = rebind(s.binds, action, e.code);
+      this.game.applySettings();
+      const now = resolveBinds(s.binds), lost = Object.keys(ACTIONS).filter((a) => before[a].length && !now[a].length);
+      if (lost.length) this.bindNote = `${lost.map((a) => ACTIONS[a]).join(', ')}: no key now.`;
+      this.sound('ui_select');
+    }
+    this.render();
+  }
+
+  /** The keys that can be changed: press the button, then the new key. */
+  keyRows() {
+    const binds = resolveBinds(this.game.settings.binds);
+    return Object.entries(ACTIONS).map(([action, label]) => {
+      const waiting = this.binding === action, keys = binds[action].map((c) => keyName(c, this.layout)).join(' or ') || 'Not set';
+      const note = this.bindAt === action ? this.bindNote || (waiting ? 'Press the new key, or Esc to keep the old one.' : '') : '';
+      return el('div', { class: 'setting bind' }, el('span', {}, label, note ? el('small', { role: 'status' }, note) : null),
+        this.button(waiting ? 'Press key' : keys, () => { this.binding = waiting ? null : action; this.bindAt = action; this.bindNote = ''; this.render(); },
+          { quiet: true, class: waiting ? 'on' : '', 'aria-label': waiting ? `${label}: press a key, or Escape to cancel` : `${label}: ${keys}. Change` }));
+    });
+  }
+
   controls() {
+    const s = this.game.settings;
     return el('div', { class: 'panel wide' },
       el('h2', {}, 'Controls'),
-      ...[['Keyboard and mouse', CONTROLS], ['Gamepad', PAD_CONTROLS], ['Touchscreen', TOUCH_CONTROLS]].flatMap(([head, rows]) => [
+      el('h3', {}, 'Keys'),
+      el('p', { class: 'hint' }, 'Choose a key to change it.'),
+      this.keyRows(),
+      el('nav', { class: 'row' }, this.button('Reset keys', () => { s.binds = null; this.binding = null; this.bindNote = ''; this.game.applySettings(); this.render(); }, { disabled: s.binds ? null : '' })),
+      ...[['Mouse and other keys', FIXED_CONTROLS], ['Gamepad', PAD_CONTROLS], ['Touchscreen', TOUCH_CONTROLS]].flatMap(([head, rows]) => [
         el('h3', {}, head),
         el('table', {}, el('tbody', {}, rows.map(([k, v]) => el('tr', {}, el('th', {}, k), el('td', {}, v))))),
       ]),

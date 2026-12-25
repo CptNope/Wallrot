@@ -48,6 +48,11 @@
     .segmented button.on:focus { background: var(--hot); color: var(--bg); }
     .setting { display: grid; grid-template-columns: 1fr 180px 52px; align-items: center; gap: 10px; padding: 5px 0; font-size: 12px; }
     .setting.toggle { grid-template-columns: 1fr auto; }
+    .setting.bind { grid-template-columns: 1fr 180px; }
+    .setting.bind button { padding: 5px 10px; font-size: 12px; text-align: center; }
+    .setting.bind button:focus::before { content: none; }
+    .setting.bind button.on { color: var(--hot); border-color: var(--hot); }
+    .setting.bind button.on:focus { color: var(--bg); }
     .setting small { display: block; color: var(--dim); text-transform: none; letter-spacing: 0; font-size: 11px; }
     .setting output { text-align: right; color: var(--hot); }
     input[type="range"] { width: 100%; accent-color: var(--hot); }
@@ -70,7 +75,7 @@
     .note { padding: 8px 10px; font-size: 12px; text-transform: none; letter-spacing: 0; border-left: 3px solid; }
     .note.ok { border-color: var(--eye); background: rgba(59, 255, 106, .06); }
     .note.error { border-color: var(--bad); background: rgba(224, 83, 63, .08); }
-    @media (max-width: 520px) { .setting { grid-template-columns: 1fr 1fr 44px; } ul.levels li { flex-wrap: wrap; } }
+    @media (max-width: 520px) { .setting { grid-template-columns: 1fr 1fr 44px; } .setting.bind { grid-template-columns: 1fr 140px; } ul.levels li { flex-wrap: wrap; } }
   </style>
 </head>
 <body>
