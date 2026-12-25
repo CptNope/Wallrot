@@ -246,7 +246,7 @@ export class Enemy extends Thing {
     if (foe === player && player.dead) {
       // Hunting the player on another storey (ADR 0024): make for the stairs up or down to them.
       // Or following a noise, or a shot from there, that it heard.
-      const h = this.heard, lure = (this.hunting && world.lure) || (h && world.time < h.until ? h : null), step = lure && !this.def.still && this.def.speed > 0 ? world.flowStep(this.x, this.y, world.flowTo(lure.x, lure.y)) : null;
+      const h = this.heard, lure = (this.hunting && world.stairsFor(this, world.lures)) || (h && world.time < h.until ? h : null), step = lure && !this.def.still && this.def.speed > 0 ? world.flowStep(this.x, this.y, world.flowTo(lure.x, lure.y)) : null;
       if (!step && !(lure && Math.hypot(lure.x - this.x, lure.y - this.y) < 1.5)) { this.play(this.idleState(assets), 4, true); return; }
       if (this.anim.state !== this.moveState()) this.play(this.moveState(), 8, true);
       const tx = (step ? step.x : lure.x) - this.x, ty = (step ? step.y : lure.y) - this.y, len = Math.hypot(tx, ty) || 1;

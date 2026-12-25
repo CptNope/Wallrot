@@ -151,6 +151,39 @@ test('galleries: about two floors in three have one, and the player and whoever 
   } finally { Math.random = random; }
 });
 
+test('an enemy on a gallery comes down to a player beside its steps, even with a nearer gallery that leads nowhere', () => {
+  const random = Math.random;
+  Math.random = seeded(1);
+  try {
+    // Two galleries on this floor; the player stands by one while the enemy is on the other, and close to its own steps.
+    const assets = placeholderAssets();
+    let two = 0;
+    for (let i = 0; i < 30 && two < 3; i++) {
+      const json = generateFloor({ seed: `B${i}`, zone: 'Z5', depth: 3, context });
+      const tops = json.storeys ? json.heights.rows.flatMap((r, y) => [...r].flatMap((c, x) => (c === 'c' ? [[x, y]] : []))) : [];
+      if (tops.length < 2) continue;
+      two++;
+      for (const [x, y] of tops) {
+        const w = new World(assets, json, { god: true });
+        for (const st of w.storeys) { st.things = st.things.filter((t) => !(t instanceof Enemy)); st.triggers.fire = () => {}; }
+        w.things = w.storey.things;
+        const up = w.storeys.find((s) => s.id === 'upstairs'), l = up.level;
+        const [sx, sy] = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([dx, dy]) => !l.walls[(y + dy) * l.w + x + dx] && l.heights[(y + dy) * l.w + x + dx] === 0);
+        // Beside the steps, on the side away from the gallery.
+        Object.assign(w.player, { x: x - sx * 1.4 + 0.5, y: y - sy * 1.4 + 0.5, z: 0, viewZ: 0 });
+        const e = new Enemy({ type: 'enm_dog', x: x + sx + 0.5, y: y + sy + 0.5 }, assets);
+        up.things.push(e);
+        w.withStorey(up, () => e.wake(w));
+        e.hunting = true;
+        let near = false;
+        for (let k = 0; k < 60 * 20 && !near; k++) { w.update(1 / 60, NO_INPUT); near = w.things.includes(e) && Math.hypot(e.x - w.player.x, e.y - w.player.y) < 1; }
+        assert.ok(near, `seed B${i}: from ${x},${y} it got to ${e.x.toFixed(1)},${e.y.toFixed(1)}`);
+      }
+    }
+    assert.equal(two, 3);
+  } finally { Math.random = random; }
+});
+
 test('seeds: new ones are six readable characters, typed ones are tidied', () => {
   const s = newSeed(new Rng(5).next.bind(new Rng(5)));
   assert.match(s, /^[A-HJ-NP-Z2-9]{6}$/);

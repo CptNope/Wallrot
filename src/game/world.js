@@ -35,7 +35,7 @@ export class World {
     // this.level, this.things, this.decals and this.triggers (see enterStorey).
     // Who storeys the player isn't on see instead of the player (ADR 0024): nobody.
     this.absent = { x: -1e4, y: -1e4, z: 0, viewZ: 0, angle: 0, pitch: 0, radius: 0.3, dead: true, alive: false, health: 0, damage() {}, give() { return false; } };
-    this.lure = null;
+    this.lures = null; // the stairs to the player's storey, while another storey runs
     this.storeys = storeysOf(levelJson).map(({ id, name, json }) => this.buildStorey(id, name, json));
     joinStoreys(this.storeys.map((st) => st.level));
     const first = this.storeys.find((s) => s.level.json.things?.some((t) => t.type === 'ed_player_start')) || this.storeys[0];
@@ -161,7 +161,7 @@ export class World {
    */
   runNeighbour(st, dt) {
     const real = this.player, here = this.level;
-    const lure = this.stairsToward(st.level, here, real);
+    const lures = this.stairsToward(st.level, here, real, this.flow);
     this.withStorey(st, () => {
       // Enemies that can see the player through the shaft notice them.
       for (const t of this.things) {
@@ -186,12 +186,12 @@ export class World {
         t.play(atk.state, 10, false);
       }
       this.player = this.absent;
-      this.lure = lure;
+      this.lures = lures;
       try {
         st.level.update(dt);
         for (const t of this.things) t.update(dt, this);
         this.things = this.things.filter((t) => !t.removed);
-      } finally { this.player = real; this.lure = null; }
+      } finally { this.player = real; this.lures = null; }
     });
     this.crossThings(st);
   }
@@ -229,22 +229,30 @@ export class World {
   }
 
   /**
-   * Where on storey `from` the stairs lead to storey `to`: the shaft cell, of those you cross
-   * on, nearest the player. Null if none.
+   * Where on storey `from` the stairs lead to storey `to`: the shaft cells you cross on, nearest
+   * p first. Only stairs that lead on to p, if any do (`reach`: a distance field to p on `to`).
    */
-  stairsToward(from, to, p) {
+  stairsToward(from, to, p, reach = null) {
     const shaft = from.up === to ? from.upShaft : from.down === to ? from.downShaft : null;
-    if (!shaft) return null;
-    let best = null, bestD = Infinity;
+    if (!shaft) return [];
+    const all = [];
     for (let c = 0; c < shaft.length; c++) {
       if (!shaft[c]) continue;
       // A step past halfway: stairs, not the floor at the bottom of a drop.
       const z = from.heights[c];
       if (from.up === to ? z < 0.5 : z >= -0.5 || z <= -1 + 1e-6) continue;
-      const x = (c % from.w) + 0.5, y = Math.floor(c / from.w) + 0.5, d = Math.hypot(x - p.x, y - p.y);
-      if (d < bestD) { bestD = d; best = { x, y }; }
+      const x = (c % from.w) + 0.5, y = Math.floor(c / from.w) + 0.5;
+      all.push({ x, y, d: Math.hypot(x - p.x, y - p.y), on: !reach || reach[c] >= 0 });
     }
-    return best;
+    const on = all.filter((s) => s.on);
+    return (on.length ? on : all).sort((a, b) => a.d - b.d);
+  }
+
+  /** The first of these stairs that t, on the storey being run, can walk to; null if none. */
+  stairsFor(t, stairs) {
+    const l = this.level, cell = Math.floor(t.y) * l.w + Math.floor(t.x);
+    for (const s of stairs || []) if (this.flowTo(s.x, s.y)?.[cell] >= 0) return { x: s.x, y: s.y };
+    return null;
   }
 
   /**
@@ -260,8 +268,7 @@ export class World {
       let to = null;
       if (t instanceof Enemy && t.alive && ci >= 0) {
         const z = l.heights[ci];
-        if (l.upShaft && l.upShaft[ci] && z >= 0.5) to = l.up;
-        else if (l.downShaft && l.downShaft[ci] && z < -0.5) to = l.down;
+        if (this.leadsOff(l, ci)) to = l.upShaft?.[ci] && z >= 0.5 ? l.up : l.down;
       }
       if (t.crossTo) { to = t.crossTo; t.crossTo = null; } // a bomb falling, or a shot on its way
       const dest = to && this.storeys.find((o) => o.level === to);
@@ -658,6 +665,11 @@ export class World {
     this.fillFlow(this.flow, start);
   }
 
+  /** Whether standing in cell c takes a body off storey `l`, up or down a shaft (crossThings). */
+  leadsOff(l, c) {
+    return Boolean((l.upShaft?.[c] && l.heights[c] >= 0.5) || (l.downShaft?.[c] && l.heights[c] < -0.5));
+  }
+
   /** Breadth-first distances, in cells, from `start` over walkable cells into `flow` (-1 = unreachable). */
   fillFlow(flow, start) {
     const { level } = this;
@@ -670,7 +682,8 @@ export class World {
     // With heights, a step is one way: from the lower cell up only if it's low enough to climb.
     // The field runs from the player outwards, so the walker goes from ni back to i.
     const H = level.hasHeights ? level.heights : null, C = level.ceilz;
-    const climb = (i, ni) => !H || (H[i] - H[ni] <= STEP_UP && H[ni] - H[i] <= MAX_DROP && C[ni] - H[ni] >= HEADROOM && C[i] - Math.max(H[i], H[ni]) >= HEADROOM);
+    // Nor across the part of a stair that leads off the storey, unless that's where it's going.
+    const climb = (i, ni) => !H || (!this.leadsOff(level, ni) && H[i] - H[ni] <= STEP_UP && H[ni] - H[i] <= MAX_DROP && C[ni] - H[ni] >= HEADROOM && C[i] - Math.max(H[i], H[ni]) >= HEADROOM);
     const queue = [start];
     flow[start] = 0;
     for (let qi = 0; qi < queue.length; qi++) {
@@ -693,10 +706,13 @@ export class World {
     if (!l.hasHeights) return true;
     const len = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(len / 0.25));
     let z = l.floorZ(x0, y0);
+    const end = Math.floor(y1) * l.w + Math.floor(x1);
     for (let k = 1; k <= n; k++) {
       const x = x0 + ((x1 - x0) * k) / n, y = y0 + ((y1 - y0) * k) / n;
       const nz = l.floorZ(x, y);
       if (nz - z > STEP_UP || z - nz > MAX_DROP || l.ceilZ(x, y) - Math.max(z, nz) < HEADROOM) return false;
+      const c = Math.floor(y) * l.w + Math.floor(x);
+      if (c !== end && this.leadsOff(l, c)) return false;
       z = nz;
     }
     return true;
@@ -748,7 +764,12 @@ export class World {
 
   spawnPickup(type, x, y) {
     if (!this.assets.has(type)) return;
-    this.things.push(new Pickup({ type, x, y }));
+    // Dropped over a shaft it lands on the storey below, where it can be picked up.
+    const l = this.level, c = Math.floor(y) * l.w + Math.floor(x);
+    const below = l.downShaft?.[c] && this.leadsOff(l, c) && this.storeys.find((s) => s.level === l.down);
+    const item = new Pickup({ type, x, y });
+    if (below) this.withStorey(below, () => this.things.push(item));
+    else this.things.push(item);
   }
 
   markerPos(at) {
@@ -1086,7 +1107,7 @@ export class World {
   climbTo(v, e) {
     const st = e && this.storeys.find((s) => (s === this.storey ? this.things : s.things).includes(e));
     if (!st || st === this.storey || !v.alive || v.faction !== 'rot') return;
-    const stairs = this.stairsToward(this.level, st.level, e);
+    const stairs = this.stairsFor(v, this.stairsToward(this.level, st.level, e));
     if (stairs) v.heard = { ...stairs, near: 0.1, by: e, until: this.time + 12, flow: this.flowTo(stairs.x, stairs.y) };
   }
 
@@ -1096,7 +1117,6 @@ export class World {
    */
   crossHit(e, atk, v, st, dist) {
     const from = this.level, z = (l, t) => l.floorZ(t.x, t.y) + 0.6;
-    const stairs = this.stairsToward(st.level, from, e);
     this.noise(e.x, e.y, 14);
     this.withStorey(st, () => {
       this.noise(e.x, e.y, 14);
@@ -1105,7 +1125,7 @@ export class World {
         const miss = (dist / atk.range) * 0.5 + atk.spread;
         if (this.crossSight(from, e.x, e.y, z(from, e), st.level, v.x, v.y, z(st.level, v)) && this.rand() > miss) v.damage(rollDamage(atk.damage, this.rand), this, { source: null });
       }
-      if (v.alive && stairs && v.faction === 'rot') v.heard = { ...stairs, near: 0.1, by: e, until: this.time + 12, flow: this.flowTo(stairs.x, stairs.y) };
+      if (v.alive) this.climbTo(v, e);
     });
   }
 
