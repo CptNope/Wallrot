@@ -352,6 +352,7 @@ function inspectThing(box, t) {
     if (on) t.flags.push(name);
     if (!t.flags.length) delete t.flags;
   }, label);
+  if (/^(pkp|wpk)_/.test(t.type)) box.append(field('flags', flag('easy', 'only on Easy'), flag('hard', 'only on Hard')));
   if (/^(enm|bos)_/.test(t.type)) {
     box.append(field('flags', flag('ambush', 'ambush (wakes on sight only)'), flag('hard', 'only on Hard')));
     const trig = [['', '(none)'], ...S.level.triggers.map((x) => x.id).filter(Boolean).map((x) => [x])];
@@ -619,6 +620,7 @@ function paint() {
       }
       if ((t.flags || []).includes('ambush')) label('A', cx + z * 0.3, cy - z * 0.25, '#C4853F');
       if ((t.flags || []).includes('hard')) label('H', cx - z * 0.45, cy - z * 0.25, '#C03028');
+      if ((t.flags || []).includes('easy')) label('E', cx - z * 0.45, cy - z * 0.25, '#3BFF6A');
       if (t.id && z >= 14) label(t.id, cx - z / 2, cy + z * 0.75, '#9A97A0');
     }
     if (selected) {

@@ -1,7 +1,7 @@
 // Difficulty (ADR 0025). Every number here multiplies what defs.js says, and is read as it's
 // used, so a change in Settings counts at once. Normal is all ones: defs.js as written.
-// The exception is things flagged "hard" in a level: they're only there on Hard, from when the
-// level starts (`present`).
+// The exceptions are things flagged "hard" or "easy" in a level, only there on that setting from
+// when the level starts (`present`), and an attack with `ease`, which defs.js softens on one setting.
 
 export const DIFFICULTIES = Object.freeze({
   easy: { name: 'Easy', hurt: 0.5, cooldown: 1.3, bossHp: 0.7, ammo: 1.5, score: 0.5,
@@ -15,5 +15,5 @@ export const DIFFICULTIES = Object.freeze({
 /** The key if it's a known difficulty, else 'normal' (old saves have none). */
 export const difficultyKey = (key) => (Object.hasOwn(DIFFICULTIES, key ?? '') ? key : 'normal');
 /** Whether a thing from a level file is there on this difficulty. */
-export const present = (spec, key) => !spec.flags?.includes('hard') || difficultyKey(key) === 'hard';
+export const present = (spec, key) => ['hard', 'easy'].every((d) => !spec.flags?.includes(d) || difficultyKey(key) === d);
 export const difficultyOf = (key) => DIFFICULTIES[difficultyKey(key)];

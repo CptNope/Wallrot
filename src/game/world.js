@@ -1049,6 +1049,11 @@ export class World {
     return atk.sidestep * Math.min(1, across / MOVE_SPEED);
   }
 
+  /** One bullet's damage to the player, before armour; `ease` on the attack softens it on the settings it names. */
+  gunDamage(atk) {
+    return rollDamage(atk.damage, this.rand) * (atk.ease?.[this.difficulty.name] ?? 1);
+  }
+
   /** An enemy's attack lands on what it is after: the player or another faction's enemy. */
   enemyAttack(e, atk) {
     if (e.crossShot) {
@@ -1063,7 +1068,7 @@ export class World {
       const p = v;
       for (let i = 0; i < (atk.pellets || 1); i++) {
         const miss = (dist / atk.range) * 0.5 + atk.spread + this.sidestep(e, atk);
-        if (!p.dead && this.crossSight(this.level, e.x, e.y, 0.6, level, p.x, p.y, (p.viewZ || 0) + EYE) && this.rand() > miss) p.damage(rollDamage(atk.damage, this.rand), this, e);
+        if (!p.dead && this.crossSight(this.level, e.x, e.y, 0.6, level, p.x, p.y, (p.viewZ || 0) + EYE) && this.rand() > miss) p.damage(this.gunDamage(atk), this, e);
       }
       return;
     }
@@ -1079,7 +1084,7 @@ export class World {
     } else if (atk.type === 'hitscan') {
       for (let i = 0; i < (atk.pellets || 1); i++) {
         const miss = (dist / atk.range) * 0.5 + atk.spread + (v === p ? this.sidestep(e, atk) : 0);
-        if (lineOfSight(this.level, e.x, e.y, v.x, v.y) && this.rand() > miss) hit(rollDamage(atk.damage, this.rand));
+        if (lineOfSight(this.level, e.x, e.y, v.x, v.y) && this.rand() > miss) hit(v === p ? this.gunDamage(atk) : rollDamage(atk.damage, this.rand));
       }
     } else if (atk.type === 'projectile') {
       const len = dist || 1;

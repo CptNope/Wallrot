@@ -50,7 +50,7 @@ New game asks for Easy, Normal or Hard, and Settings can change it at any time. 
 | Normal | ×1 | ×1 | ×1 | ×1 | ×1 |
 | Hard | ×1.4 | ×0.85 | ×1 | ×1 | ×1.5 |
 
-Hard also has more enemies in the first three levels: things flagged `"hard"` in the level files.
+Hard also has more enemies in the first three levels: things flagged `"hard"` in the level files. Six of the ammo boxes in levels 4 to 6 are flagged `"easy"`, so Normal and Hard run leaner there. The Warden's bullets do a quarter less on Normal (`ease` in `defs.js`).
 
 ## Weapons
 

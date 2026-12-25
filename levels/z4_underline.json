@@ -206,10 +206,10 @@
     { "type": "enm_crawler", "x": 58.5, "y": 13.5, "angle": 90, "flags": ["ambush"] },
     { "type": "enm_spitter", "x": 66.5, "y": 20.5, "angle": 180 },
     { "type": "enm_shambler", "x": 65.5, "y": 27.5, "angle": 270 },
-    { "type": "bos_abomination", "x": 51.5, "y": 6.5, "angle": 0, "flags": ["ambush"], "onHalf": "t_boss_half", "onDeath": "t_boss_dead" },
+    { "id": "abomination", "type": "bos_abomination", "x": 51.5, "y": 6.5, "angle": 0, "flags": ["ambush"], "onHalf": "t_boss_half", "onDeath": "t_boss_dead" },
     { "type": "pkp_ammo_shells", "x": 7, "y": 3 },
     { "type": "pkp_bandage", "x": 3.5, "y": 12.5 },
-    { "type": "pkp_ammo_9mm_box", "x": 16.5, "y": 8.5 },
+    { "type": "pkp_ammo_9mm_box", "x": 16.5, "y": 8.5, "flags": ["easy"] },
     { "type": "pkp_backpack", "x": 12.5, "y": 5.5 },
     { "type": "pkp_ammo_shells_box", "x": 14.5, "y": 5.5 },
     { "type": "pkp_ammo_nails", "x": 29.5, "y": 16 },
@@ -227,7 +227,7 @@
     { "type": "pkp_ammo_fuel", "x": 57.5, "y": 12.5 },
     { "type": "pkp_ammo_nails", "x": 67.5, "y": 17.5 },
     { "type": "pkp_trauma", "x": 58, "y": 28 },
-    { "type": "pkp_ammo_shells_box", "x": 64.5, "y": 9.5 },
+    { "type": "pkp_ammo_shells_box", "x": 64.5, "y": 9.5, "flags": ["easy"] },
     { "type": "pkp_ammo_rifle_box", "x": 64.5, "y": 2.5 },
     { "type": "pkp_medkit", "x": 35, "y": 6.5 },
     { "type": "pkp_riot", "x": 37, "y": 5.5 },
@@ -307,7 +307,9 @@
       { "do": "close", "target": "door_arena" },
       { "do": "lock", "target": "door_arena" },
       { "do": "sound", "id": "roar" },
-      { "do": "message", "text": "Something huge stirs in the collector.", "seconds": 3 }
+      { "do": "message", "text": "Something huge stirs in the collector.", "seconds": 3 },
+      { "do": "wait", "seconds": 1.2 },
+      { "do": "wake", "target": "abomination" }
     ]},
     { "id": "t_boss_half", "actions": [
       { "do": "message", "text": "It's tearing itself open! Acid everywhere!", "seconds": 3 },

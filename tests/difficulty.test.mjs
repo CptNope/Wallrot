@@ -6,7 +6,8 @@ import { ScavengeRun } from '../src/game/scavenge.js';
 import { World } from '../src/game/world.js';
 import { Enemy } from '../src/game/entities.js';
 import { DEFAULT_SETTINGS } from '../src/engine/storage.js';
-import { placeholderAssets } from './helpers.mjs';
+import { ENEMIES } from '../src/game/defs.js';
+import { placeholderAssets, seeded } from './helpers.mjs';
 
 const assets = placeholderAssets();
 const load = (id) => JSON.parse(readFileSync(new URL(`../levels/${id}.json`, import.meta.url)));
@@ -107,4 +108,20 @@ test('running across the Warden\'s aim makes him miss more; standing or running 
   assert.equal(at(0, 4.2), e.def.attack.sidestep);
   assert.ok(Math.abs(at(0, -2.1) - e.def.attack.sidestep / 2) < 1e-9);
   assert.equal(w.sidestep(e, { type: 'hitscan' }), 0, 'raiders are as they were');
+});
+
+test('ammo flagged "easy" is only there on Easy, and never the only thing of its kind left', () => {
+  for (const id of ['z4_underline', 'z5_foundry', 'z6_wall']) {
+    const ammo = (d) => world(d, id).storeys.flatMap((s) => s.things).filter((t) => t.type.startsWith('pkp_ammo')).map((t) => t.type);
+    assert.equal(ammo('easy').length, ammo('normal').length + 2, id);
+    assert.deepEqual(ammo('normal'), ammo('hard'));
+    assert.ok(ammo('normal').filter((t) => t.includes('shells')).length >= 2, `${id}: shells on Normal`);
+  }
+});
+
+test('the Warden\'s bullets do a quarter less on Normal, and are as written on Hard', () => {
+  const atk = ENEMIES.bos_warden.attack;
+  const mean = (d) => { const w = world(d, 'z6_wall'); let n = 0; w.rand = seeded(3); for (let i = 0; i < 4000; i++) n += w.gunDamage(atk); return n / 4000; };
+  assert.ok(Math.abs(mean('normal') / mean('hard') - 0.75) < 0.01);
+  assert.equal(world('normal').gunDamage({ damage: [6, 6] }), 6, 'other guns are untouched');
 });

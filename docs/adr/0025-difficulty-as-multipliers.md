@@ -41,6 +41,8 @@ Without the extra enemies, Hard cost the bot 0, 55 and 140 health and armour in 
 
 The Bloom didn't change between the two sets of runs, so 2.2 and 6.0 on Normal show how much luck there is in four runs.
 
+**Also later that day** the bot started playing with the real sprites instead of placeholders. Shots only count where the sprite is, and the placeholder Hive Heart is far smaller than the real one, so the Bloom's numbers above are much too high: with real sprites the bot dies there about 0.1 times on Normal. That left the Warden as the one spike. His attack now has `ease: { Normal: 0.75 }`, a multiplier for one attack on one setting. In the fight alone, with the same gear, the damage he does on Normal fell from 327 to 251 and deaths from 2.3 to 1.6 (10 and 20 runs). Things can also be flagged `"easy"`, only there on Easy: six ammo boxes in levels 4 to 6 are, so Normal and Hard run leaner.
+
 ## Consequences
 
 A level works on all three settings with no changes, and a new weapon or enemy gets them for free. Extra enemies for Hard are optional and live in the same file, with a checkbox in the editor. Best runs in Scavenge now say which difficulty they were on; ones saved before this count as Normal.
