@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { levelPrint, packWorld, unpackWorld } from '../src/game/save.js';
+import { levelPrint, packWorld, saves, unpackWorld } from '../src/game/save.js';
+import { ScavengeRun } from '../src/game/scavenge.js';
+import { generatorContext } from '../src/procgen/generate.js';
 import { Renderer } from '../src/engine/renderer.js';
 import { Enemy, Projectile } from '../src/game/entities.js';
 import { World } from '../src/game/world.js';
-import { NO_INPUT, placeholderAssets, readJson, seeded } from './helpers.mjs';
+import { manifest, NO_INPUT, placeholderAssets, readJson, seeded } from './helpers.mjs';
 
 const assets = placeholderAssets();
 const LEVELS = readJson('levels/index.json').map((l) => l.file);
@@ -102,4 +104,34 @@ test('the fields that go into a save haven\'t changed without anyone noticing', 
   if (process.env.UPDATE_GOLDEN) writeFileSync(file, `${JSON.stringify(shape, null, 1)}\n`);
   assert.deepEqual(shape, JSON.parse(readFileSync(file)),
     'Fields changed. If a save from before would load wrongly (say, a new field that can\'t be undefined), raise SAVE_VERSION in src/game/save.js. Then run UPDATE_GOLDEN=1 npm test.');
+});
+
+test('a Scavenge run put aside comes back the same, on the same floor', () => {
+  const kept = new Map();
+  globalThis.localStorage = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, String(v)), removeItem: (k) => kept.delete(k) };
+  try {
+    const context = generatorContext(manifest);
+    const run = new ScavengeRun({ zone: 'Z2', seed: 'K7Q2M9', difficulty: 'hard' });
+    const w = new World(assets, run.floor(context), { difficulty: 'hard' });
+    run.clearFloor({ kills: 6, secrets: 1 }, w.player.snapshot());
+    const floor = run.floor(context), w2 = new World(assets, floor, { kit: run.kit, difficulty: 'hard' });
+    withRandom(2, () => { for (let i = 0; i < 300; i++) w2.update(1 / 60, input(i)); });
+    assert.ok(saves.putRun(run, { world: w2, json: floor }));
+    const s = saves.get('run'), back = ScavengeRun.from(s.run);
+    assert.deepEqual({ ...back }, { ...run });
+    assert.equal(back.zoneName, run.zoneName);
+    const again = back.floor(context);
+    assert.equal(s.print, levelPrint(again), 'the seed gives the same floor');
+    assert.equal(unpackWorld(s.data, assets, again, { difficulty: 'hard' }).player.x, w2.player.x);
+    // At the exit there's no floor to keep, only the choice.
+    assert.ok(saves.putRun(run, { result: { clear: 1, kills: 2, secrets: 3, total: 6 } }));
+    assert.deepEqual([saves.get('run').data, saves.get('run').result.total], [null, 6]);
+    // From a build with other saves, the run still counts; its floor starts over.
+    kept.set('wallrot.save.run', JSON.stringify({ ...s, v: 0 }));
+    assert.deepEqual([saves.get('run').data, saves.get('run').run.score], [null, run.score]);
+    kept.set('wallrot.save.run', '{"v":1,"run":{"zone":"Z99"}}');
+    assert.equal(saves.get('run'), null);
+    saves.clear('run');
+    assert.equal(saves.get('run'), null);
+  } finally { delete globalThis.localStorage; }
 });

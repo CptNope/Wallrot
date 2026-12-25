@@ -15,12 +15,15 @@ The game kept only the campaign level you had reached and the gear you arrived w
 - A save carries a fingerprint of its level file and a version. If the level has changed, or the save is damaged, the level starts over with the gear you brought and says so.
 - Two slots, for campaign levels: *auto*, written when the game pauses or the page closes and used by Continue; and *manual*, the player's Save game. Dying offers the manual save if it's on that level.
 
+**Scavenge runs** have their own slot, with one more rule: it's there only while the run isn't being played. Pausing, quitting or closing the tab writes it; playing on, dying, extracting or starting another run removes it. So a run can wait for days, but a save can't undo a death, which [ADR 0019](0019-scavenge-runs.md) needs for its choice to mean anything. Closed at a floor's exit, a run comes back to the choice to extract or go deeper. If an update changes the floor or the save format, the run keeps its score and gear and the floor starts over.
+
 ## Consequences
 
 - A loaded game plays on exactly like the one it was saved from. `tests/save.test.mjs` proves it on every campaign level: 15 seconds of fighting, a save, then 10 more seconds on both copies with the same random numbers, and every value must match.
 - New fields and new kinds of thing are saved with no extra work. A new class must be added to `CLASSES`; until it is, saving fails loudly in the tests.
 - Changing a class can break saves players already have. The same tests keep a list of every class's fields (`tests/golden/save-shape.json`) and fail when it changes, as a reminder to raise `SAVE_VERSION` if older saves would load wrongly.
 - A save is about 80 KB on Main Street and always under 1 MB; browsers allow about 5 MB.
+- Nothing stops a player copying the run's save out of browser storage and back. Scores are only their own, so that's theirs to decide.
 - Every change to a level file voids saves made on it, even moving one crate.
 
 ## Alternatives considered

@@ -14,6 +14,7 @@ import * as defs from './defs.js';
 import { DIFFICULTIES, present } from './difficulty.js';
 import { Anim, Effect, Enemy, Marker, Pickup, Projectile, Prop, Thing } from './entities.js';
 import { Player } from './player.js';
+import { ScavengeRun } from './scavenge.js';
 import { TriggerRunner } from './triggers.js';
 import { World, absentPlayer } from './world.js';
 
@@ -130,9 +131,10 @@ export function levelPrint(json) {
 }
 
 // ------------------------------------------------------------------ slots
-// Two, for the campaign: `auto` is where you stopped, written when the game is paused or closed
-// and used by Continue; `manual` is the player's own Save game.
-const KEY = { auto: 'wallrot.save.auto', manual: 'wallrot.save.manual' };
+// Two for the campaign: `auto` is where you stopped, written when the game is paused or closed
+// and used by Continue; `manual` is the player's own Save game. `run` is a Scavenge run put
+// aside: it's there only while the run isn't being played, so it can't be used to undo a death.
+const KEY = { auto: 'wallrot.save.auto', manual: 'wallrot.save.manual', run: 'wallrot.save.run' };
 
 export const saves = {
   /** Save the world. Returns false if it can't be: storage full or blocked, or something unsaveable. */
@@ -146,9 +148,28 @@ export const saves = {
       return false;
     }
   },
+  /**
+   * Put a Scavenge run aside. In the middle of a floor `world` and `json` are that floor; at its
+   * exit, with the choice to extract still to make, they're null and `result` is what it was worth.
+   */
+  putRun(run, { world = null, json = null, result = null }) {
+    try {
+      const floor = world ? { print: levelPrint(json), data: packWorld(world, json) } : { print: null, data: null };
+      return store.set(KEY.run, JSON.stringify({ v: SAVE_VERSION, run, result, difficulty: run.difficulty, at: Date.now(), ...floor }));
+    } catch (err) {
+      console.error('Saving the run failed:', err);
+      return false;
+    }
+  },
   /** The save in a slot, or null: none, or from a build whose saves no longer load. */
   get(slot) {
     const s = store.json(KEY[slot]);
+    if (slot === 'run') {
+      if (!s?.run) return null;
+      try { ScavengeRun.from(s.run); } catch { return null; }
+      if (s.v !== SAVE_VERSION) s.data = null; // the run itself still counts: its floor starts over
+      return s;
+    }
     return s?.v === SAVE_VERSION && s.data ? s : null;
   },
   clear(slot) { store.remove(KEY[slot]); },

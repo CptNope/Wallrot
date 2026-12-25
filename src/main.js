@@ -123,7 +123,7 @@ class Game {
     // Switching apps or tabs pauses (on a phone there's no Esc).
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.mode === 'playing') this.pause(); });
     // The tab is closing or reloading: keep the place.
-    addEventListener('pagehide', () => { if (this.mode !== 'title') this.saveGame('auto'); });
+    addEventListener('pagehide', () => { if (this.mode !== 'title') this.keepPlace(); });
     this.touch = new TouchControls(this.input, () => { if (this.mode === 'playing') this.pause(); });
     this.touch.icons((i) => textureURL(assets.frame('ui_icons_touch', null, i)));
     window.wallrot = this; // handy from the dev console
@@ -215,7 +215,7 @@ class Game {
     this.world = null;
     if (save) {
       try {
-        if (save.print !== levelPrint(json)) throw new Error('The level has changed since it was saved');
+        if (!save.data || save.print !== levelPrint(json)) throw new Error('The level has changed since it was saved');
         this.world = unpackWorld(save.data, this.assets, json, { difficulty: save.difficulty });
         this.levelDifficulty = save.difficulty;
       } catch (err) { console.warn('Starting the level over:', err.message); }
@@ -306,6 +306,37 @@ class Game {
     return ok;
   }
 
+  /** Remember where the player stopped: the campaign level, or the Scavenge run. */
+  keepPlace() {
+    if (this.run) this.saveRun(); else this.saveGame('auto');
+  }
+
+  /** Put the Scavenge run aside. Nothing to keep once the player is dead. */
+  saveRun() {
+    const w = this.world;
+    if (this.capture) return false;
+    if (this.betweenFloors) return saves.putRun(this.run, { result: this.floorResult });
+    if (!w || this.levelId !== '@scavenge' || w.player.dead) return false;
+    if (w.state === 'complete') { // at the exit, before the choice: come back to the choice
+      const run = ScavengeRun.from(this.run.toJSON());
+      return saves.putRun(run, { result: run.clearFloor(w.stats(), w.player.snapshot()) });
+    }
+    return w.state === 'playing' && saves.putRun(this.run, { world: w, json: this.levelJson });
+  }
+
+  /** Take up the Scavenge run put aside. */
+  resumeRun() {
+    const save = saves.get('run');
+    if (!save) return;
+    this.run = ScavengeRun.from(save.run);
+    this.runResult = null;
+    if (save.result) {
+      this.floorResult = save.result;
+      this.betweenFloors = true;
+      this.showScreen('floor');
+    } else this.startLevel('@scavenge', this.run.kit, save); // no floor data: the floor from its start
+  }
+
   /** Load the player's own save, from the title, the pause menu or after dying. */
   loadSave() {
     const save = saves.get('manual');
@@ -325,6 +356,8 @@ class Game {
   startScavenge(zone, seed) {
     this.run = new ScavengeRun({ zone, seed, difficulty: this.settings.difficulty });
     this.runResult = this.floorResult = null;
+    this.betweenFloors = false;
+    saves.clear('run');
     store.set('wallrot.scavenge.last', zone);
     this.startLevel('@scavenge', null);
   }
@@ -343,17 +376,22 @@ class Game {
     const w = this.world;
     if (w.state === 'dead') return this.loseRun();
     this.floorResult = this.run.clearFloor(w.stats(), w.player.snapshot());
+    this.betweenFloors = true;
+    this.saveRun();
     this.showScreen('floor');
     return null;
   }
 
   goDeeper() {
+    this.betweenFloors = false;
     this.startLevel('@scavenge', this.run.kit);
   }
 
   extract() {
     const run = this.run;
     this.run = null;
+    this.betweenFloors = false;
+    saves.clear('run');
     this.runResult = { extracted: true, run, place: scavengeRecords.add(run.record()) };
     this.showScreen('runEnd');
   }
@@ -364,6 +402,8 @@ class Game {
     if (!run) return;
     const lost = this.world && this.levelId === '@scavenge' ? run.liveScore(this.world.stats()) : run.score;
     this.run = null;
+    this.betweenFloors = false;
+    saves.clear('run');
     this.runResult = { extracted: false, run, lost };
     this.showScreen('runEnd');
   }
@@ -371,6 +411,7 @@ class Game {
   play() {
     this.menu.close();
     this.mode = 'playing';
+    if (this.run) saves.clear('run'); // being played again: dying now is for good
     this.input.snapshot();
     this.audio.duck(false);
   }
@@ -378,7 +419,7 @@ class Game {
   pause() {
     if (this.input.locked) document.exitPointerLock?.();
     this.mode = 'paused';
-    this.saveGame('auto');
+    this.keepPlace();
     this.menu.open('pause');
     this.audio.duck(true);
   }
@@ -403,8 +444,9 @@ class Game {
   }
 
   quitToTitle() {
-    this.saveGame('auto');
-    this.run = null; // leaving a run gives it up
+    this.keepPlace(); // the campaign level, or a Scavenge run, to come back to
+    this.run = null;
+    this.betweenFloors = false;
     document.exitPointerLock?.();
     this.world = null;
     this.mode = 'title';

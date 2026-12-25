@@ -95,7 +95,7 @@ Most of these can be put on other keys, under **Controls**.
 
 **Phones and tablets:** hold the device sideways. Put a thumb down anywhere on the left half for a move stick, drag on the right half to look, and hold FIRE to shoot (slide on it to aim while firing). The buttons beside it use, reload, change weapon, open the automap and pause. The game goes full screen where the browser allows.
 
-**Saving** (campaign): the pause menu has Save game and Load save. Your place is also kept when you pause, quit or close the tab, and Continue picks it up. Saves live in your browser.
+**Saving** (campaign): the pause menu has Save game and Load save. Your place is also kept when you pause, quit or close the tab, and Continue picks it up. A Scavenge run you leave waits for you too, on the Scavenge screen. Saves live in your browser.
 
 **Settings** (title or pause menu): video preset, render resolution (Auto, or 1× to 4× for sharper distant walls and sprites), master, effects and music volume, mouse sensitivity, invert mouse, view bob, reduced flashing, difficulty, invincible, FPS counter. They're saved in your browser. **Levels** lists the campaign and your own levels, and imports and exports level files.
 

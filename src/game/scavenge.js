@@ -23,6 +23,16 @@ export class ScavengeRun {
     this.kit = null; // the gear carried into the current floor (null on floor 1: the start kit)
   }
 
+  /** The run as plain data, for a save, and back. */
+  toJSON() {
+    const { zone, seed, difficulty, depth, score, kills, kit } = this;
+    return { zone, seed, difficulty, depth, score, kills, kit };
+  }
+
+  static from(data) {
+    return Object.assign(new ScavengeRun(data), structuredClone(data), { difficulty: difficultyKey(data.difficulty) });
+  }
+
   get zoneName() { return KITS[this.zone].name; }
 
   /** The current floor's level file. */

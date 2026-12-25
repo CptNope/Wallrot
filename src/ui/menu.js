@@ -214,7 +214,7 @@ export class Menu {
         savedLevel ? this.button(`Continue: ${savedLevel.name}`, () => g.continueGame(), { autofocus: true, quiet: true }) : null,
         this.loadButton(),
         this.button('New game', () => this.push('difficulty'), { autofocus: !savedLevel, quiet: true }),
-        this.button('Scavenge', () => this.push('scavenge'), { quiet: true }),
+        this.button(saves.get('run') ? 'Scavenge: run waiting' : 'Scavenge', () => this.push('scavenge'), { quiet: true }),
         this.button('Levels', () => this.push('levels'), { quiet: true }),
         this.button('Level editor', () => g.openEditor()),
         this.button('Settings', () => this.push('settings'), { quiet: true }),
@@ -270,7 +270,7 @@ export class Menu {
     return el('div', { class: 'panel' },
       el('h2', {}, 'Paused'),
       el('p', { class: 'tag' }, g.levelName || ''),
-      run ? el('p', { class: 'hint' }, `Scavenge run, seed ${run.seed}. ${run.score.toLocaleString('en-US')} points from cleared floors, not banked yet. Quitting or abandoning loses them.`) : null,
+      run ? el('p', { class: 'hint' }, `Scavenge run, seed ${run.seed}. ${run.score.toLocaleString('en-US')} points from cleared floors, not banked yet. Quit or close the tab and the run waits for you under Scavenge. Abandoning loses it.`) : null,
       el('nav', {},
         this.button('Resume', () => g.resume(), { autofocus: true, quiet: true }),
         g.canSave ? this.button('Save game', () => {
@@ -464,9 +464,19 @@ export class Menu {
     const firstOpen = ZONES.find((z) => z === last && open.has(z)) || ZONES.find((z) => open.has(z));
     const fmt = (n) => n.toLocaleString('en-US');
     const best = scavengeRecords.list();
+    const waiting = saves.get('run');
     return el('div', { class: 'panel wide' },
       el('h2', {}, 'Scavenge'),
       el('p', { class: 'hint' }, 'Generated floors in a zone you have reached in the campaign. At each floor\'s exit, extract to bank your score, or go deeper with your gear for more points and worse odds. Die, and the run\'s score is lost.'),
+      waiting ? [
+        el('h3', {}, 'Your run'),
+        el('ul', { class: 'levels' }, el('li', {},
+          el('span', { class: 'name' }, `${KITS[waiting.run.zone].name}, ${waiting.result ? `floor ${waiting.run.depth - 1} cleared` : `floor ${waiting.run.depth}`}`,
+            el('small', {}, `${fmt(waiting.run.score)} points not banked · ${difficultyOf(waiting.run.difficulty).name} · seed ${waiting.run.seed} · left ${ago(waiting.at)}`)),
+          el('span', { class: 'actions' }, this.button('Continue run', () => g.resumeRun(), { quiet: true, autofocus: true })))),
+        el('p', { class: 'hint' }, 'Starting a new run gives this one up.'),
+        el('h3', {}, 'New run'),
+      ] : null,
       el('div', { class: 'seed' }, el('span', { class: 'label' }, 'Seed'), seedInput,
         this.button('New seed', () => { this.seed = newSeed(); this.render(); })),
       el('p', { class: 'hint' }, 'The same seed and zone always give the same floors: share one to race a friend.'),
@@ -479,7 +489,7 @@ export class Menu {
         const ok = open.has(z);
         return el('li', {}, el('span', { class: 'name' }, KITS[z].name, el('small', {}, ok ? z : `Reach ${level?.name || z} in the campaign`)),
           el('span', { class: 'actions' }, this.button(ok ? 'Start run' : 'Locked', () => g.startScavenge(z, this.seed || newSeed()),
-            { quiet: true, disabled: ok ? null : '', autofocus: z === firstOpen ? '' : null })));
+            { quiet: true, disabled: ok ? null : '', autofocus: !waiting && z === firstOpen ? '' : null })));
       })),
       el('h3', {}, 'Best runs'),
       best.length
