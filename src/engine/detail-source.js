@@ -4,6 +4,7 @@
 // workers (very old browsers), the same work runs on the main thread.
 
 import { detailLevels, levelsFrom } from './detail.js';
+import { fileURL } from './files.js';
 
 /**
  * @param {string} root      where assets-hd/ is
@@ -34,10 +35,11 @@ export function detailSource(root, index, loadImage) {
         const t = await loadImage(hdPath(file));
         return t && detailLevels(t, index.density);
       }
+      const from = await fileURL(root, hdPath(file));
       const data = await new Promise((resolve) => {
         const job = ++id;
         waiting.set(job, resolve);
-        pool[next++ % pool.length].postMessage({ id: job, url: new URL(root + hdPath(file), location.href).href, density: index.density });
+        pool[next++ % pool.length].postMessage({ id: job, url: new URL(from, location.href).href, density: index.density });
       });
       return data && levelsFrom(data);
     },

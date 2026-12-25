@@ -3,6 +3,7 @@
 // placeholder of the same size, so the game always runs.
 
 import { clearDetailCache } from './detail.js';
+import { fileURL } from './files.js';
 import { makePlaceholder } from './placeholder.js';
 import { Texture } from './texture.js';
 
@@ -24,7 +25,7 @@ export function browserImageLoader(root) {
         resolve(tex.finalize());
       };
       img.onerror = () => resolve(null);
-      img.src = root + file;
+      fileURL(root, file).then((url) => { img.src = url; }, () => resolve(null));
     });
 }
 

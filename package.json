@@ -27,6 +27,7 @@
     "promo:export": "node tools/promo-export.mjs",
     "capture": "node tools/capture.mjs",
     "promo:video": "node tools/promo-video.mjs",
+    "build:itch": "node tools/build-itch.mjs",
     "build:readme-art": "node tools/build-readme-art.mjs"
   },
   "devDependencies": {
