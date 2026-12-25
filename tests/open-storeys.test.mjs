@@ -378,3 +378,27 @@ test('the fallen deck on the Overpass: down one slab, up the other, and the houn
     assert.ok(p.x > 44.5);
   } finally { Math.random = random; }
 });
+
+test('Main Street: up the flight in the yard, over the barricade, and the breach comes up after the player', () => {
+  const random = Math.random;
+  Math.random = seeded(1);
+  try {
+    const w = new World(placeholderAssets(), readJson('levels/z1_main_street.json'), { god: true });
+    w.rand = seeded(1);
+    for (const st of w.storeys) st.things = st.things.filter((t) => !(t instanceof Enemy));
+    w.things = w.storey.things;
+    const p = w.player;
+    const walk = (deg, there) => { p.angle = (deg * Math.PI) / 180; for (let i = 0; i < 300 && !there(); i++) w.update(1 / 60, { ...NO_INPUT, forward: 1 }); };
+    Object.assign(p, { x: 32, y: 15.5, z: 0, viewZ: 0 });
+    walk(0, () => p.x > 35.5);
+    walk(90, () => p.y > 17);
+    assert.equal(w.storey.id, 'roofs');
+    walk(180, () => p.x < 29.8);
+    walk(270, () => p.y < 8);
+    assert.equal(w.storey.id, 'roofs');
+    assert.ok(p.y < 8, `across the walkway (${p.x.toFixed(1)}, ${p.y.toFixed(1)})`);
+    // Entering the yard set the breach off: two runners and three shamblers.
+    for (let i = 0; i < 60 * 40; i++) w.update(1 / 60, NO_INPUT);
+    assert.equal(w.things.filter((t) => t instanceof Enemy).length, 5, 'all of them find the way up');
+  } finally { Math.random = random; }
+});
