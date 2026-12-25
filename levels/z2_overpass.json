@@ -90,15 +90,15 @@
    "oooooooooooooooooooooooooooooooooooooooooooooooo",
    "oooooooooooooooooooooooooooooooooooooooooooooooo",
    "oooooooooooooooooooooooooooooooooooooooooooooooo",
-   "owwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwo",
-   "oaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaao",
-   "oalalalalalalalalalalalalalalalalalalalalalalalo",
-   "oaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaao",
-   "oaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaao",
-   "oaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaao",
-   "oalalalalalalalalalalalalalalalalalalalalalalalo",
-   "oaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaao",
-   "owwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwo",
+   "owwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww.....wwwo",
+   "oaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.....aaao",
+   "oalalalalalalalalalalalalalalalalalalal.....lalo",
+   "oaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.....aaao",
+   "oaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.....aaao",
+   "oaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.....aaao",
+   "oalalalalalalalalalalalalalalalalalalal.....lalo",
+   "oaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.....aaao",
+   "owwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww.....wwwo",
    "ooaaaaaaoooooooooooooooooooooooooooooooooooooooo",
    "ooaaaaaaoooooogooooooooooogooooooooooooooooooooo",
    "ooaaaaaaoooogggggggggggggggggggooooooooooooooooo",
@@ -390,18 +390,6 @@
    "angle": 180
   },
   {
-   "type": "enm_dog",
-   "x": 40.5,
-   "y": 13.5,
-   "angle": 180
-  },
-  {
-   "type": "enm_dog",
-   "x": 42.5,
-   "y": 17.5,
-   "angle": 180
-  },
-  {
    "type": "enm_bloater",
    "x": 44.5,
    "y": 15.5,
@@ -524,11 +512,6 @@
    "y": 17.2
   },
   {
-   "type": "prp_car_burnt",
-   "x": 40.0,
-   "y": 18.4
-  },
-  {
    "type": "prp_barrier",
    "x": 9.5,
    "y": 11.4
@@ -634,11 +617,6 @@
    "y": 19.0
   },
   {
-   "type": "prp_corpse_a",
-   "x": 39.5,
-   "y": 16.5
-  },
-  {
    "type": "prp_corpse_pile",
    "x": 30.0,
    "y": 11.6
@@ -652,11 +630,6 @@
    "type": "prp_trash",
    "x": 3.5,
    "y": 25.5
-  },
-  {
-   "type": "prp_rubble",
-   "x": 43.5,
-   "y": 12.0
   },
   {
    "type": "prp_wire",
@@ -854,6 +827,325 @@
     },
     {
      "do": "end"
+    }
+   ]
+  }
+ ],
+ "storeys": [
+  {
+   "id": "street",
+   "name": "Under the overpass",
+   "z": -1,
+   "ambient": 120,
+   "walls": {
+    "legend": {
+     "R": "tex_z2_retaining",
+     "r": "tex_z2_retaining_b",
+     "C": "tex_z0_conc_a",
+     "P": "tex_z2_pillar",
+     "W": "tex_z2_wreckwall"
+    },
+    "rows": [
+     "rRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRR",
+     "RRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRR",
+     "RRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrWWWWWRRRR",
+     "RRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrR.....RRRr",
+     "RrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRR.....RRrR",
+     "rRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRR.....RrRR",
+     "RRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRR.....rRRR",
+     "RRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRr.....RRRR",
+     "RRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrR.....RRRr",
+     "RrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRR.....RRrR",
+     "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC.....CCCC",
+     "CCCCCCCCCCCCCCCCCCCCCCCCCC.....................C",
+     "CCCCCCCCCCCCCCCCCCCCCCCCCC.....................C",
+     "CCCCCCCCCCCCCCCCCCCCCCCCCC...P....P............C",
+     "CCCCCCCCCCCCCCCCCCCCCCCCCC.....................C",
+     "CCCCCCCCCCCCCCCCCCCCCCCCCC.....................C",
+     "CCCCCCCCCCCCCCCCCCCCCCCCCC.....................C",
+     "CCCCCCCCCCCCCCCCCCCCCCCCCC...P....P..........P.C",
+     "CCCCCCCCCCCCCCCCCCCCCCCCCC.....................C",
+     "CCCCCCCCCCCCCCCCCCCCCCCCCC.....................C",
+     "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC.....CCCC",
+     "RRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRR.....rRRR",
+     "RRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRr.....RRRR",
+     "RRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrR.....RRRr",
+     "RrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRR.....RRrR",
+     "rRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRR.....RrRR",
+     "RRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRR.....rRRR",
+     "RRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrWWWWWRRRR",
+     "RRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRr",
+     "RrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrRRRRrR"
+    ]
+   },
+   "floors": {
+    "legend": {
+     "a": "flr_asphalt",
+     "l": "flr_asphalt_line",
+     "w": "flr_asphalt_weeds",
+     "o": "flr_conc"
+    },
+    "rows": [
+     "oooooooooooooooooooooooooooooooooooooooooooooooo",
+     "oooooooooooooooooooooooooooooooooooooooooooooooo",
+     "oooooooooooooooooooooooooooooooooooooooooooooooo",
+     "oooooooooooooooooooooooooooooooooooooooaalaaoooo",
+     "oooooooooooooooooooooooooooooooooooooooaaaaaoooo",
+     "oooooooooooooooooooooooooooooooooooooooaalaaoooo",
+     "oooooooooooooooooooooooooooooooooooooooaaaaaoooo",
+     "oooooooooooooooooooooooooooooooooooooooaalaaoooo",
+     "oooooooooooooooooooooooooooooooooooooooaaaaaoooo",
+     "oooooooooooooooooooooooooooooooooooooooaalaaoooo",
+     "oooooooooooooooooooooooooooooooooooooooaaaaaoooo",
+     "oooooooooooooooooooooooooooooooooooooowaalaawooo",
+     "oooooooooooooooooooooooooooooooooooooowaaaaawooo",
+     "oooooooooooooooooooooooooooooooooooooowaalaawooo",
+     "oooooooooooooooooooooooooooooooooooooowaaaaawooo",
+     "oooooooooooooooooooooooooooooooooooooowaalaawooo",
+     "oooooooooooooooooooooooooooooooooooooowaaaaawooo",
+     "oooooooooooooooooooooooooooooooooooooowaalaawooo",
+     "oooooooooooooooooooooooooooooooooooooowaaaaawooo",
+     "oooooooooooooooooooooooooooooooooooooowaalaawooo",
+     "oooooooooooooooooooooooooooooooooooooooaaaaaoooo",
+     "oooooooooooooooooooooooooooooooooooooooaalaaoooo",
+     "oooooooooooooooooooooooooooooooooooooooaaaaaoooo",
+     "oooooooooooooooooooooooooooooooooooooooaalaaoooo",
+     "oooooooooooooooooooooooooooooooooooooooaaaaaoooo",
+     "oooooooooooooooooooooooooooooooooooooooaalaaoooo",
+     "oooooooooooooooooooooooooooooooooooooooaaaaaoooo",
+     "oooooooooooooooooooooooooooooooooooooooooooooooo",
+     "oooooooooooooooooooooooooooooooooooooooooooooooo",
+     "oooooooooooooooooooooooooooooooooooooooooooooooo"
+    ]
+   },
+   "ceilings": {
+    "legend": {
+     "k": "cel_conc"
+    },
+    "rows": [
+     "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+     "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+     "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+     "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.....kkkk",
+     "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.....kkkk",
+     "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.....kkkk",
+     "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.....kkkk",
+     "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.....kkkk",
+     "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.....kkkk",
+     "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.....kkkk",
+     "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+     "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.....kkkk",
+     "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.....kkkk",
+     "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.....kkkk",
+     "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.....kkkk",
+     "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.....kkkk",
+     "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.....kkkk",
+     "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.....kkkk",
+     "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.....kkkk",
+     "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.....kkkk",
+     "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+     "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.....kkkk",
+     "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.....kkkk",
+     "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.....kkkk",
+     "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.....kkkk",
+     "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.....kkkk",
+     "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.....kkkk",
+     "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+     "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+     "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+    ]
+   },
+   "heights": {
+    "legend": {
+     "a": 0.25,
+     "b": 0.5,
+     "c": 0.75
+    },
+    "rows": [
+     "................................................",
+     "................................................",
+     "................................................",
+     "................................................",
+     "................................................",
+     "................................................",
+     "................................................",
+     "................................................",
+     "................................................",
+     "................................................",
+     "................................................",
+     "................................................",
+     ".........................................abc....",
+     ".........................................abc....",
+     "................................................",
+     "................................................",
+     "................................................",
+     ".......................................cba......",
+     ".......................................cba......",
+     "................................................",
+     "................................................",
+     "................................................",
+     "................................................",
+     "................................................",
+     "................................................",
+     "................................................",
+     "................................................",
+     "................................................",
+     "................................................",
+     "................................................"
+    ]
+   },
+   "lights": [
+    {
+     "area": [
+      26,
+      11,
+      12,
+      9
+     ],
+     "level": 70
+    },
+    {
+     "area": [
+      30,
+      13,
+      5,
+      5
+     ],
+     "level": 110
+    },
+    {
+     "area": [
+      44,
+      11,
+      3,
+      9
+     ],
+     "level": 75
+    }
+   ],
+   "things": [
+    {
+     "type": "enm_dog",
+     "x": 40.5,
+     "y": 8.5,
+     "angle": 90
+    },
+    {
+     "type": "enm_shambler",
+     "x": 42.5,
+     "y": 21.5,
+     "angle": 270
+    },
+    {
+     "type": "enm_shambler_hivis",
+     "x": 36.5,
+     "y": 15.5,
+     "angle": 0
+    },
+    {
+     "type": "enm_crawler",
+     "x": 31.5,
+     "y": 17.5,
+     "angle": 0
+    },
+    {
+     "type": "enm_runner",
+     "x": 27.5,
+     "y": 12.5,
+     "angle": 0,
+     "flags": [
+      "ambush"
+     ]
+    },
+    {
+     "type": "enm_shambler",
+     "x": 41.5,
+     "y": 24.5,
+     "angle": 270
+    },
+    {
+     "type": "pkp_medkit",
+     "x": 45.5,
+     "y": 18.5
+    },
+    {
+     "type": "pkp_ammo_nails",
+     "x": 26.8,
+     "y": 18.4
+    },
+    {
+     "type": "pkp_ammo_shells_box",
+     "x": 27.5,
+     "y": 15.5
+    },
+    {
+     "type": "pkp_bandage",
+     "x": 42.5,
+     "y": 4
+    },
+    {
+     "type": "prp_car_burnt",
+     "x": 42,
+     "y": 6.5,
+     "angle": 90
+    },
+    {
+     "type": "prp_van",
+     "x": 41.8,
+     "y": 23,
+     "angle": 90
+    },
+    {
+     "type": "prp_rubble",
+     "x": 42.6,
+     "y": 17.6
+    },
+    {
+     "type": "prp_rubble",
+     "x": 39.6,
+     "y": 14.4
+    },
+    {
+     "type": "prp_corpse_a",
+     "x": 37.5,
+     "y": 13
+    },
+    {
+     "type": "prp_corpse_pile",
+     "x": 30.5,
+     "y": 14.6
+    },
+    {
+     "type": "prp_firebarrel",
+     "x": 32.5,
+     "y": 15
+    },
+    {
+     "type": "prp_lamp_broken",
+     "x": 44.3,
+     "y": 11.4
+    }
+   ],
+   "triggers": [
+    {
+     "id": "t_street",
+     "rect": [
+      38,
+      11,
+      7,
+      9
+     ],
+     "actions": [
+      {
+       "do": "sound",
+       "id": "rumble"
+      },
+      {
+       "do": "message",
+       "text": "The deck came down on the street. There's a slab up the far side.",
+       "seconds": 4
+      }
+     ]
     }
    ]
   }

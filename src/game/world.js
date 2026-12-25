@@ -263,6 +263,8 @@ export class World {
       const dest = to && this.storeys.find((o) => o.level === to);
       if (!dest) { stay.push(t); continue; }
       if (dest === this.storey) { t.hunting = false; t.target = null; }
+      // Off the player's storey on its way to them (down one slab and up the next): still after them.
+      else if (st === this.storey && t.awake && !t.heard?.by && t.victim(this) === this.player) t.hunting = true;
       // Up (or down) after whoever shot it: now it goes for them.
       const by = t.heard?.by;
       t.heard = null;

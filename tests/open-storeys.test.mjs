@@ -346,3 +346,35 @@ test("crossing the Underline's footbridge brings a pack up the tracks, up the st
     assert.ok(near.length >= 3, `${near.length} of them have reached the player`);
   } finally { Math.random = random; }
 });
+
+test('the fallen deck on the Overpass: down one slab, up the other, and the hounds run it too', () => {
+  const random = Math.random;
+  Math.random = seeded(1);
+  try {
+    const w = new World(placeholderAssets(), readJson('levels/z2_overpass.json'), { god: true });
+    w.rand = seeded(1);
+    for (const st of w.storeys) st.things = st.things.filter((t) => !(t instanceof Enemy));
+    w.things = w.storey.things;
+    const p = w.player;
+    // The hounds the east deck sends come from the far side of the gap.
+    Object.assign(p, { x: 35.4, y: 15.5, z: 0, viewZ: 0 });
+    const below = new Set();
+    for (let i = 0; i < 60 * 8; i++) {
+      w.update(1 / 60, NO_INPUT);
+      for (const t of w.storeys.find((s) => s.id === 'street').things) if (t.type === 'enm_dog') below.add(t);
+    }
+    const dogs = w.things.filter((t) => t.type === 'enm_dog' && Math.hypot(t.x - p.x, t.y - p.y) < 2.5);
+    assert.equal(dogs.length, 3, 'all three reach the player');
+    assert.ok(dogs.every((t) => below.has(t)), 'through the street, not over the gap');
+    // And the player's way on to the exit.
+    w.things = w.things.filter((t) => !(t instanceof Enemy));
+    const walk = (deg, there) => { p.angle = (deg * Math.PI) / 180; for (let i = 0; i < 300 && !there(); i++) w.update(1 / 60, { ...NO_INPUT, forward: 1 }); };
+    Object.assign(p, { x: 38, y: 17.5 });
+    walk(0, () => p.x > 41.4);
+    assert.equal(w.storey.id, 'street');
+    walk(270, () => p.y < 13);
+    walk(0, () => p.x > 45);
+    assert.equal(w.storey.id, 'main', `up the far slab (${p.x.toFixed(1)}, ${p.y.toFixed(1)})`);
+    assert.ok(p.x > 44.5);
+  } finally { Math.random = random; }
+});
