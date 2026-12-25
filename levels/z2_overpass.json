@@ -402,6 +402,61 @@
    "angle": 180
   },
   {
+   "type": "enm_dog",
+   "x": 11.5,
+   "y": 13.5,
+   "angle": 90,
+   "flags": [
+    "hard"
+   ]
+  },
+  {
+   "type": "enm_runner",
+   "x": 6.5,
+   "y": 13.5,
+   "angle": 90,
+   "flags": [
+    "ambush",
+    "hard"
+   ]
+  },
+  {
+   "type": "enm_raider_gun",
+   "x": 21.5,
+   "y": 13.5,
+   "angle": 180,
+   "flags": [
+    "hard"
+   ]
+  },
+  {
+   "type": "enm_raider_fire",
+   "x": 30.5,
+   "y": 15.5,
+   "angle": 180,
+   "flags": [
+    "hard"
+   ]
+  },
+  {
+   "type": "enm_spitter",
+   "x": 24.5,
+   "y": 19.5,
+   "angle": 180,
+   "flags": [
+    "hard"
+   ]
+  },
+  {
+   "type": "enm_shambler_hivis",
+   "x": 38.5,
+   "y": 15.5,
+   "angle": 180,
+   "flags": [
+    "hard"
+   ]
+  },
+  {
    "type": "pkp_ammo_9mm_mag",
    "x": 6.5,
    "y": 24.5
@@ -1062,6 +1117,33 @@
      "x": 41.5,
      "y": 24.5,
      "angle": 270
+    },
+    {
+     "type": "enm_raider_gun",
+     "x": 44.5,
+     "y": 12.5,
+     "angle": 180,
+     "flags": [
+      "hard"
+     ]
+    },
+    {
+     "type": "enm_spitter",
+     "x": 34.5,
+     "y": 18.5,
+     "angle": 0,
+     "flags": [
+      "hard"
+     ]
+    },
+    {
+     "type": "enm_dog",
+     "x": 28.5,
+     "y": 18.5,
+     "angle": 0,
+     "flags": [
+      "hard"
+     ]
     },
     {
      "type": "pkp_medkit",

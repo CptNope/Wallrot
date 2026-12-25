@@ -50,6 +50,8 @@ New game asks for Easy, Normal or Hard, and Settings can change it at any time. 
 | Normal | ×1 | ×1 | ×1 | ×1 | ×1 |
 | Hard | ×1.4 | ×0.85 | ×1 | ×1 | ×1.5 |
 
+Hard also has more enemies in the first three levels: things flagged `"hard"` in the level files.
+
 ## Weapons
 
 | Slot | Weapon | Role | Ammo |

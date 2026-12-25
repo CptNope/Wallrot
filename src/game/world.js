@@ -6,7 +6,7 @@ import { Level, joinStoreys, storeysOf } from '../engine/level.js';
 import { castRay, heightClear, lineOfSight } from '../engine/raycast.js';
 import { Decals, faceOf } from '../engine/decals.js';
 import { PICKUPS, PROPS, WEAPONS, hostile, rollDamage } from './defs.js';
-import { difficultyOf } from './difficulty.js';
+import { difficultyOf, present } from './difficulty.js';
 import { Effect, Enemy, Marker, Pickup, Projectile, Prop, createThing } from './entities.js';
 import { Player } from './player.js';
 import { TriggerRunner } from './triggers.js';
@@ -33,6 +33,7 @@ export class World {
     this.assets = assets;
     this.rand = opts.rand || Math.random;
     this.difficulty = difficultyOf(opts.difficulty);
+    this.present = (spec) => present(spec, opts.difficulty);
     // Every storey is built up front; the active one's level, things, decals and triggers are
     // this.level, this.things, this.decals and this.triggers (see enterStorey).
     // Who storeys the player isn't on see instead of the player (ADR 0024): nobody.
@@ -74,7 +75,7 @@ export class World {
       // Decals placed in the level lie on its floors and walls; the rest of the things live.
       this.decals = st.decals = new Decals(level);
       for (const spec of level.things) if (spec.type.startsWith('dcl_')) this.placeDecal(spec);
-      this.things = st.things = level.things.filter((spec) => !spec.type.startsWith('dcl_')).map((spec) => createThing(spec, this.assets));
+      this.things = st.things = level.things.filter((spec) => !spec.type.startsWith('dcl_') && this.present(spec)).map((spec) => createThing(spec, this.assets));
       this.triggers = st.triggers = new TriggerRunner(this, level.triggers);
     });
     for (const t of level.things) {

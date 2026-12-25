@@ -57,3 +57,34 @@ test('a Scavenge run keeps its difficulty, and the score shown live is the score
   const n = total('normal');
   assert.ok(Math.abs(total('easy') - n / 2) <= 2 && Math.abs(total('hard') - n * 1.5) <= 2);
 });
+
+test('things flagged "hard" are only there on Hard, and nothing else changes', () => {
+  for (const id of ['z1_main_street', 'z2_overpass', 'z3_st_agnes']) {
+    const json = load(id);
+    const specs = [json, ...(json.storeys || [])].flatMap((s) => s.things);
+    const extra = specs.filter((t) => t.flags?.includes('hard'));
+    assert.ok(extra.length >= 5, id);
+    assert.ok(extra.every((t) => t.type.startsWith('enm_') && !t.id), `${id}: only plain enemies are Hard-only`);
+    const count = (d) => world(d, id).totalEnemies;
+    assert.equal(count('normal'), count('easy'));
+    assert.equal(count('hard'), count('normal') + extra.length);
+  }
+});
+
+test('Hard-only enemies stand on open floor, clear of walls, props and each other', () => {
+  for (const id of ['z1_main_street', 'z2_overpass', 'z3_st_agnes']) {
+    const w = world('hard', id);
+    for (const st of w.storeys) {
+      const solid = st.things.filter((t) => t.blocks);
+      for (const e of solid.filter((t) => t instanceof Enemy && t.flags.includes('hard'))) {
+        const at = `${id} ${st.id} ${e.type} ${e.x},${e.y}`;
+        for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+          const x = Math.floor(e.x + dx * e.radius), y = Math.floor(e.y + dy * e.radius);
+          assert.ok(!st.level.isWall(x, y) && st.level.floors[y * st.level.w + x] !== null, `${at}: in a wall or over a drop`);
+        }
+        for (const o of solid) if (o !== e) assert.ok(Math.hypot(o.x - e.x, o.y - e.y) >= o.radius + e.radius, `${at}: overlaps ${o.type}`);
+        if (st === w.storey) assert.ok(Math.hypot(e.x - w.player.x, e.y - w.player.y) > 6, `${at}: too close to the start`);
+      }
+    }
+  }
+});

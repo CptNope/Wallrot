@@ -13,23 +13,28 @@ Difficulty is five numbers per setting in `src/game/difficulty.js`: damage to th
 
 - New game asks; Settings can change it at any time, and it counts at once.
 - Boss health is applied as extra damage to the boss, so changing the setting mid-fight never jumps the health bar.
+- A thing in a level file flagged `"hard"` is only there on Hard. The first three levels have 32 such enemies between them, since multipliers alone left them just as gentle. They're chosen when the level starts, so switching to Hard mid-level brings them in from the next start or restart.
 - A Scavenge run keeps the difficulty it started on, because the difficulty scales its score. The floors are the same for a seed on every difficulty, so a seed can still be shared.
 
-Four campaign runs of the bot on each, all of which finished every level. Average deaths per run:
+Four campaign runs of the bot on each, all of which finished every level. Average deaths per run (the last levels vary a lot from run to run: Hard in the Bloom has come out anywhere from 25 to 46):
 
 | | Easy | Normal | Hard |
 | --- | --- | --- | --- |
-| Main Street to St. Agnes | 0 | 0 | 0 |
-| The Underline | 0 | 0 | 2.2 |
-| The Foundry | 0 | 0 | 0.5 |
-| The Wall | 1.5 | 6.8 | 17.2 |
-| The Bloom | 1.5 | 19.5 | 29.2 |
+| Main Street | 0 | 0 | 0 |
+| The Overpass | 0 | 0 | 1.0 |
+| St. Agnes | 0 | 0 | 0 |
+| The Underline | 0 | 0 | 3.8 |
+| The Foundry | 0 | 0 | 0.2 |
+| The Wall | 1.5 | 6.8 | 12.5 |
+| The Bloom | 1.5 | 19.5 | 46.0 |
+
+Without the extra enemies, Hard cost the bot 0, 55 and 140 health and armour in the first three levels. With them it costs 26, 163 and 156.
 
 ## Consequences
 
-Levels need no changes, and a new weapon or enemy gets all three settings for free. Hard is the same fights with less room for error, not new fights. The first three levels are gentle on every setting. Best runs in Scavenge now say which difficulty they were on; ones saved before this count as Normal.
+A level works on all three settings with no changes, and a new weapon or enemy gets them for free. Extra enemies for Hard are optional and live in the same file, with a checkbox in the editor. Best runs in Scavenge now say which difficulty they were on; ones saved before this count as Normal.
 
 ## Alternatives considered
 
-- **Different enemies per difficulty, as the 1990s games did:** better variety, but three versions of each level to build and check. It can be added later on top of this.
+- **A full set of enemies per difficulty, as the 1990s games did:** better variety, but three versions of each level to build and check. Hard-only extras get most of it for one more pass.
 - **Soften the last two bosses for everyone:** the bot can't dodge, so its deaths overstate how hard they are. Better to let players choose, then listen.

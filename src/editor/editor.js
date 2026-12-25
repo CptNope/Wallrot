@@ -353,7 +353,7 @@ function inspectThing(box, t) {
     if (!t.flags.length) delete t.flags;
   }, label);
   if (/^(enm|bos)_/.test(t.type)) {
-    box.append(field('flags', flag('ambush', 'ambush (wakes on sight only)')));
+    box.append(field('flags', flag('ambush', 'ambush (wakes on sight only)'), flag('hard', 'only on Hard')));
     const trig = [['', '(none)'], ...S.level.triggers.map((x) => x.id).filter(Boolean).map((x) => [x])];
     box.append(field('on death', select(trig, t.onDeath || '', (v) => { if (v) t.onDeath = v; else delete t.onDeath; })));
     box.append(field('at half health', select(trig, t.onHalf || '', (v) => { if (v) t.onHalf = v; else delete t.onHalf; })));
@@ -618,6 +618,7 @@ function paint() {
         ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * z * 0.6, cy + Math.sin(a) * z * 0.6); ctx.stroke();
       }
       if ((t.flags || []).includes('ambush')) label('A', cx + z * 0.3, cy - z * 0.25, '#C4853F');
+      if ((t.flags || []).includes('hard')) label('H', cx - z * 0.45, cy - z * 0.25, '#C03028');
       if (t.id && z >= 14) label(t.id, cx - z / 2, cy + z * 0.75, '#9A97A0');
     }
     if (selected) {
