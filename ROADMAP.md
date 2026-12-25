@@ -124,7 +124,8 @@ Seeded runs of generated floors in the zones reached in the campaign ([ADR 0009]
 - [x] Level import and export in the game
 - [x] Gamepad and touchscreen controls
 - [x] Key rebinding and reduced flashing
-- [ ] Save games mid-level, subtitles for sounds
+- [x] Save games mid-level ([ADR 0026](docs/adr/0026-save-the-whole-world.md))
+- [ ] Save a Scavenge run in progress; subtitles for sounds
 
 ## High-res art (alongside phases 4 to 7)
 

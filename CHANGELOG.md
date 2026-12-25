@@ -14,6 +14,7 @@ Everything so far, newest first within each section. Nothing has been tagged yet
 
 - **Easy, Normal and Hard.** New game asks which, and Settings can change it mid-level. Easy halves the damage you take, slows enemy attacks, shortens the boss fights and stretches ammo; Hard hits 40% harder, attacks more often and puts 32 more enemies in the first three levels; Normal is unchanged. Scavenge runs keep the difficulty they started on, and score ×0.5 or ×1.5. See [ADR 0025](docs/adr/0025-difficulty-as-multipliers.md).
 - **The Warden can be outplayed.** Running sideways across his aim makes him miss more. His bullets land at once, so until now nothing you did mattered. Every other enemy is unchanged.
+- **Save in the middle of a level.** Save game and Load save are in the pause menu, and dying offers your save. Your place is also kept whenever you pause, quit or close the tab, and Continue picks it up. Campaign levels only for now. See [ADR 0026](docs/adr/0026-save-the-whole-world.md).
 - **Choose your own keys.** Controls lists every key and lets you change it.
 - **Reduce flashing**, in Settings: no muzzle flash or flickering lights, and a fainter red when you're hit. It starts on if your system asks for reduced motion.
 - F fires from the keyboard now, instead of Ctrl. Holding Ctrl while walking forward pressed Ctrl+W, which closes the browser tab.

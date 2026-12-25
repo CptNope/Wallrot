@@ -23,6 +23,7 @@ import { PRESETS, Presenter } from './engine/present.js';
 import { Renderer } from './engine/renderer.js';
 import { customLevels, loadSettings, progress, saveSettings, store, renamedLevel } from './engine/storage.js';
 import { Enemy } from './game/entities.js';
+import { levelPrint, saves, unpackWorld } from './game/save.js';
 import { difficultyKey, difficultyOf } from './game/difficulty.js';
 import { ScavengeRun, scavengeRecords, unlocks } from './game/scavenge.js';
 import { generatorContext } from './procgen/generate.js';
@@ -121,6 +122,8 @@ class Game {
     });
     // Switching apps or tabs pauses (on a phone there's no Esc).
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.mode === 'playing') this.pause(); });
+    // The tab is closing or reloading: keep the place.
+    addEventListener('pagehide', () => { if (this.mode !== 'title') this.saveGame('auto'); });
     this.touch = new TouchControls(this.input, () => { if (this.mode === 'playing') this.pause(); });
     this.touch.icons((i) => textureURL(assets.frame('ui_icons_touch', null, i)));
     window.wallrot = this; // handy from the dev console
@@ -177,8 +180,11 @@ class Game {
   }
 
   // ---------------------------------------------------------------- levels
-  /** Load a level. `kit` is the gear carried in from the last level (null = the level's startKit). */
-  async loadLevel(id, kit = null) {
+  /**
+   * Load a level. `kit` is the gear carried in from the last level (null = the level's startKit).
+   * `save` (src/game/save.js) picks it up in the middle instead.
+   */
+  async loadLevel(id, kit = null, save = null) {
     let entry, json;
     if (id === '@editor') {
       json = store.json('wallrot.editor.playtest');
@@ -199,25 +205,41 @@ class Game {
     }
     if (id !== '@scavenge') this.run = null; // playing anything else gives up a Scavenge run
     const difficulty = this.run ? this.run.difficulty : this.settings.difficulty;
-    await this.assets.load(World.assetIds(json, difficulty));
+    // A save made on Hard holds enemies that are only there on Hard, whatever the setting is now.
+    await this.assets.load(World.assetIds(json, save?.difficulty === 'hard' ? 'hard' : difficulty));
     this.levelId = entry.id;
     this.levelName = entry.name || json.name;
     this.levelKit = kit; // dying restarts the level with the gear you entered it with
-    this.world = new World(this.assets, json, { kit, difficulty });
+    this.levelJson = json;
+    this.levelDifficulty = difficulty; // which enemies are here: decided when the level starts
+    this.world = null;
+    if (save) {
+      try {
+        if (save.print !== levelPrint(json)) throw new Error('The level has changed since it was saved');
+        this.world = unpackWorld(save.data, this.assets, json, { difficulty: save.difficulty });
+        this.levelDifficulty = save.difficulty;
+      } catch (err) { console.warn('Starting the level over:', err.message); }
+    }
+    const loaded = Boolean(this.world);
+    this.world ||= new World(this.assets, json, { kit, difficulty });
+    this.world.canReload = saves.get('manual')?.levelId === entry.id;
     this.world.runMode = id === '@scavenge'; // dying ends the run instead of restarting the level
     this.applyToWorld();
-    this.world.message(this.levelName, 3);
-    if (!entry.id.startsWith('@')) progress.set(entry.id, kit);
+    this.world.message(loaded || !save ? this.levelName : 'This level has changed since you saved. Starting it over.', loaded || !save ? 3 : 5);
+    if (!entry.id.startsWith('@')) {
+      progress.set(entry.id, kit);
+      if (!loaded) saves.clear('auto'); // a fresh start: nothing to pick up yet
+    }
     this.audio.playMusic(this.world.level.zone);
   }
 
   /** Start a level from a menu: grab the mouse now (while the click still counts), then load. */
-  async startLevel(id, kit = null) {
+  async startLevel(id, kit = null, save = null) {
     this.menu.close();
     this.input.lock();
     this.mode = 'loading';
     try {
-      await this.loadLevel(id, kit);
+      await this.loadLevel(id, kit, save);
     } catch (err) {
       console.error(err);
       this.mode = 'title';
@@ -232,6 +254,7 @@ class Game {
     this.settings.difficulty = difficultyKey(difficulty);
     saveSettings(this.settings);
     progress.clear();
+    saves.clear('auto');
     // The first New game in this browser opens with the story.
     if (!store.get('wallrot.introSeen')) {
       this.playIntro(() => this.startLevel(this.levels[0].id));
@@ -263,8 +286,30 @@ class Game {
 
   continueGame() {
     const p = progress.get();
-    if (p) this.startLevel(p.levelId, p.kit);
+    const save = saves.get('auto');
+    if (p && save?.levelId === p.levelId) this.startLevel(p.levelId, p.kit, save); // where you stopped
+    else if (p) this.startLevel(p.levelId, p.kit);
     else this.newGame();
+  }
+
+  // ---------------------------------------------------------------- saving (src/game/save.js)
+  /** Whether there's something to save: alive, in the middle of a campaign level. */
+  get canSave() {
+    return Boolean(this.world && this.world.state === 'playing' && !this.world.player.dead && this.levelId && !this.levelId.startsWith('@') && !this.capture);
+  }
+
+  /** Save to a slot: 'auto' (where you stopped) or 'manual' (Save game). */
+  saveGame(slot) {
+    if (!this.canSave) return false;
+    const ok = saves.put(slot, this.world, this.levelJson, { levelId: this.levelId, levelName: this.levelName, kit: this.levelKit, difficulty: this.levelDifficulty });
+    if (ok && slot === 'manual') this.world.canReload = true;
+    return ok;
+  }
+
+  /** Load the player's own save, from the title, the pause menu or after dying. */
+  loadSave() {
+    const save = saves.get('manual');
+    if (save) this.startLevel(save.levelId, save.kit, save);
   }
 
   restart() {
@@ -333,6 +378,7 @@ class Game {
   pause() {
     if (this.input.locked) document.exitPointerLock?.();
     this.mode = 'paused';
+    this.saveGame('auto');
     this.menu.open('pause');
     this.audio.duck(true);
   }
@@ -357,6 +403,7 @@ class Game {
   }
 
   quitToTitle() {
+    this.saveGame('auto');
     this.run = null; // leaving a run gives it up
     document.exitPointerLock?.();
     this.world = null;
@@ -374,6 +421,8 @@ class Game {
   async advance() {
     const w = this.world;
     if (this.levelId === '@scavenge') return this.endFloor();
+    const save = w.state === 'dead' && w.canReload ? saves.get('manual') : null;
+    if (save?.levelId === this.levelId) return this.loadLevel(save.levelId, save.kit, save);
     if (w.state === 'dead' || this.levelId === '@editor') return this.loadLevel(this.levelId, this.levelKit);
     if (this.levelId.startsWith('@custom:')) {
       const next = w.next && (this.levels.find((l) => l.id === w.next) ? w.next : customLevels.get(w.next) ? `@custom:${w.next}` : null);

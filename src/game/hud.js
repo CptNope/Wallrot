@@ -90,7 +90,7 @@ export class Hud {
     if (world.state !== 'playing') r.tint({ r: 0, g: 0, b: 0, a: 0.5 });
     if (world.state === 'dead' && !world.tallied) {
       this.center(buf, 'YOU DIED', 70, P('b3'), 3);
-      this.center(buf, world.runMode ? this.next() : `${this.confirm} TO TRY AGAIN`, 96, P('n7'));
+      this.center(buf, world.runMode ? this.next() : `${this.confirm} TO ${world.canReload ? 'LOAD YOUR SAVE' : 'TRY AGAIN'}`, 96, P('n7'));
     }
     if (world.state === 'complete' && !world.tallied) {
       // The intermission: the city map, and the tally on a panel in the middle of it.

@@ -28,6 +28,9 @@ const NO_LADDERS = new Set(['enm_dog', 'enm_crawler', 'enm_bloater', 'enm_brute'
 /** Attacks that reach the storey above or below through a shaft. */
 const FAR = ['hitscan', 'projectile'];
 
+/** Who the storeys the player isn't on see instead of the player (ADR 0024): nobody. */
+export const absentPlayer = () => ({ x: -1e4, y: -1e4, z: 0, viewZ: 0, angle: 0, pitch: 0, radius: 0.3, dead: true, alive: false, health: 0, damage() {}, give() { return false; } });
+
 export class World {
   constructor(assets, levelJson, opts = {}) {
     this.assets = assets;
@@ -36,8 +39,7 @@ export class World {
     this.present = (spec) => present(spec, opts.difficulty);
     // Every storey is built up front; the active one's level, things, decals and triggers are
     // this.level, this.things, this.decals and this.triggers (see enterStorey).
-    // Who storeys the player isn't on see instead of the player (ADR 0024): nobody.
-    this.absent = { x: -1e4, y: -1e4, z: 0, viewZ: 0, angle: 0, pitch: 0, radius: 0.3, dead: true, alive: false, health: 0, damage() {}, give() { return false; } };
+    this.absent = absentPlayer();
     this.lures = null; // the stairs to the player's storey, while another storey runs
     this.storeys = storeysOf(levelJson).map(({ id, name, json }) => this.buildStorey(id, name, json));
     joinStoreys(this.storeys.map((st) => st.level));
@@ -569,7 +571,7 @@ export class World {
   onPlayerDied() {
     this.sfx('player_death');
     this.state = 'dead';
-    this.message(this.runMode ? 'You died. The run is over.' : 'You died. Press Enter to try again.', 999);
+    this.message(this.runMode ? 'You died. The run is over.' : this.canReload ? 'You died. Press Enter to load your save.' : 'You died. Press Enter to try again.', 999);
   }
 
   complete(next) {

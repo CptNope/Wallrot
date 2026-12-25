@@ -35,14 +35,11 @@ export class Anim {
   }
 }
 
-let nextUid = 1;
-
 /** Pickup art fills its whole canvas, so it's drawn at 3/4 size to sit at a believable scale. */
 export const PICKUP_SCALE = 0.75;
 
 export class Thing {
   constructor(spec) {
-    this.uid = nextUid++;
     this.id = spec.id || null;
     this.type = spec.type;
     this.x = spec.x;

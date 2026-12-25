@@ -142,6 +142,7 @@ Browser storage (`src/engine/storage.js`) keeps:
 | --- | --- |
 | `wallrot.settings` | Video preset, volumes, mouse sensitivity, invert, view bob, invincible, FPS counter |
 | `wallrot.progress` | The campaign level you're on and the gear you arrived with, for Continue |
+| `wallrot.save.auto`, `wallrot.save.manual` | A level in progress: where you stopped, and your own Save game ([ADR 0026](adr/0026-save-the-whole-world.md)) |
 | `wallrot.introSeen` | The intro has played once, so New game goes straight to the level |
 | `wallrot.customLevels` | Your levels: imported files and levels sent from the editor with Add to game |
 | `wallrot.editor.autosave`, `wallrot.editor.playtest` | The editor's work in progress and its playtest level |

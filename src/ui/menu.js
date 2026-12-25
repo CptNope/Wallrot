@@ -7,6 +7,7 @@ import { ACTIONS, keyName, rebind, refuse, resolveBinds } from '../engine/binds.
 import { PRESET_ORDER, PRESETS } from '../engine/present.js';
 import { customLevels, DEFAULT_SETTINGS, progress, store } from '../engine/storage.js';
 import { DIFFICULTIES, difficultyKey, difficultyOf } from '../game/difficulty.js';
+import { saves } from '../game/save.js';
 import { scavengeRecords, unlocks } from '../game/scavenge.js';
 import { KITS, ZONES } from '../procgen/kits.js';
 import { cleanSeed, newSeed } from '../procgen/rng.js';
@@ -55,6 +56,13 @@ function el(tag, attrs = {}, ...kids) {
   return e;
 }
 
+/** How long ago a time was, roughly: "5 minutes ago". */
+export function ago(at, now = Date.now()) {
+  const m = Math.max(0, Math.round((now - at) / 60000));
+  const say = (n, unit) => `${n} ${unit}${n === 1 ? '' : 's'} ago`;
+  return m < 1 ? 'just now' : m < 60 ? say(m, 'minute') : m < 1440 ? say(Math.round(m / 60), 'hour') : say(Math.round(m / 1440), 'day');
+}
+
 export class Menu {
   /**
    * @param game  the running game: settings, levels, assetIds, audio, and the actions
@@ -89,6 +97,7 @@ export class Menu {
 
   open(screen) {
     this.stack = [screen];
+    this.saved = null; // what the pause menu says about Save game
     this.render();
   }
 
@@ -203,6 +212,7 @@ export class Menu {
       el('p', { class: 'tag' }, 'Cross the dead city. Reach the wall.'),
       el('nav', {},
         savedLevel ? this.button(`Continue: ${savedLevel.name}`, () => g.continueGame(), { autofocus: true, quiet: true }) : null,
+        this.loadButton(),
         this.button('New game', () => this.push('difficulty'), { autofocus: !savedLevel, quiet: true }),
         this.button('Scavenge', () => this.push('scavenge'), { quiet: true }),
         this.button('Levels', () => this.push('levels'), { quiet: true }),
@@ -211,6 +221,12 @@ export class Menu {
         this.button('Controls', () => this.push('controls'), { quiet: true }),
         this.button('Intro', () => g.playIntro())),
       g.artCount.total ? el('p', { class: 'foot' }, `Art: ${g.artCount.done} of ${g.artCount.total} images finished`) : null);
+  }
+
+  /** Load save, with the level and how long ago; nothing if there's no save. */
+  loadButton() {
+    const s = saves.get('manual');
+    return s ? this.button(`Load save: ${s.levelName}`, () => this.game.loadSave(), { quiet: true, title: `Saved ${ago(s.at)}` }) : null;
   }
 
   /** New game asks how hard. The last choice has the focus, so Enter twice still starts a game. */
@@ -257,12 +273,19 @@ export class Menu {
       run ? el('p', { class: 'hint' }, `Scavenge run, seed ${run.seed}. ${run.score.toLocaleString('en-US')} points from cleared floors, not banked yet. Quitting or abandoning loses them.`) : null,
       el('nav', {},
         this.button('Resume', () => g.resume(), { autofocus: true, quiet: true }),
+        g.canSave ? this.button('Save game', () => {
+          this.saved = g.saveGame('manual') ? 'Saved.' : 'Couldn\'t save: this browser is blocking storage, or it\'s full.';
+          this.render();
+        }) : null,
+        this.saved ? el('p', { class: 'hint', role: 'status' }, this.saved) : null,
+        run ? null : this.loadButton(),
         run ? this.button('Abandon run', () => g.loseRun()) : this.button('Restart level', () => g.restart()),
         this.button('Levels', () => this.push('levels'), { quiet: true }),
         this.button('Settings', () => this.push('settings'), { quiet: true }),
         this.button('Controls', () => this.push('controls'), { quiet: true }),
         this.button('Level editor', () => g.openEditor()),
-        this.button('Quit to title', () => g.quitToTitle())));
+        this.button('Quit to title', () => g.quitToTitle())),
+      g.canSave ? el('p', { class: 'hint' }, 'Your place is kept when you pause, quit or close the tab. Continue picks it up.') : null);
   }
 
   settings() {

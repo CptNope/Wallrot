@@ -29,3 +29,4 @@ Each ADR records one decision: the context, what was decided, and what it costs.
 | [0023](0023-floor-and-ceiling-heights.md) | Give cells floor and ceiling heights, drawn by a second renderer | Accepted | 2026-12-21 |
 | [0024](0024-open-storeys.md) | See between storeys through shafts, and walk between them on real stairs | Accepted | 2026-12-24 |
 | [0025](0025-difficulty-as-multipliers.md) | Make difficulty a handful of multipliers over one balance | Accepted | 2026-12-25 |
+| [0026](0026-save-the-whole-world.md) | Save mid-level by writing out the whole world | Accepted | 2026-12-25 |
