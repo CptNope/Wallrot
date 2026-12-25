@@ -24,6 +24,8 @@ export const ALWAYS_LOAD = [
 const LIFT_CLOSE = 0.35, LIFT_RIDE = 1.1, LADDER_TIME = 0.7;
 /** Enemies that can't climb a ladder after the player. */
 const NO_LADDERS = new Set(['enm_dog', 'enm_crawler', 'enm_bloater', 'enm_brute']);
+/** Attacks that reach the storey above or below through a shaft. */
+const FAR = ['hitscan', 'projectile'];
 
 export class World {
   constructor(assets, levelJson, opts = {}) {
@@ -171,10 +173,11 @@ export class World {
           t.hunting = true;
         }
       }
-      // Hunters with a gun shoot across the shaft at a player they can see and reach.
+      // Hunters with a gun, or something to throw or spit, use it across the shaft on a player
+      // they can see and reach.
       for (const t of this.things) {
         if (!(t instanceof Enemy) || !t.alive || !t.awake || !t.hunting || t.mode !== 'chase' || t.cooldown > 0) continue;
-        const atk = [t.def.attack, t.def.alt].find((a) => a && a.type === 'hitscan');
+        const atk = [t.def.attack, t.def.alt].find((a) => a && FAR.includes(a.type));
         if (!atk || real.dead || Math.hypot(t.x - real.x, t.y - real.y) > atk.range) continue;
         if (!this.crossSight(st.level, t.x, t.y, 0.6, here, real.x, real.y, (real.viewZ || 0) + EYE)) continue;
         t.mode = 'attack'; t.current = atk; t.attackDone = false; t.crossShot = { thing: real, level: here, st: null };
@@ -202,7 +205,7 @@ export class World {
     const eye = (lv, t) => lv.floorZ(t.x, t.y) + 0.6;
     for (const e of [...list]) {
       if (!(e instanceof Enemy) || !e.alive || e.cooldown > 0 || (e.awake ? e.mode !== 'chase' : e.ambush)) continue;
-      const atk = [e.def.attack, e.def.alt].find((a) => a && a.type === 'hitscan');
+      const atk = [e.def.attack, e.def.alt].find((a) => a && FAR.includes(a.type));
       if (!atk || (e.crossAim = (e.crossAim || 0) - dt) > 0) continue;
       e.crossAim = 0.3;
       const own = e.target instanceof Enemy ? e.target : st === this.storey ? this.player : null;
@@ -260,8 +263,10 @@ export class World {
         if (l.upShaft && l.upShaft[ci] && z >= 0.5) to = l.up;
         else if (l.downShaft && l.downShaft[ci] && z < -0.5) to = l.down;
       }
+      if (t.crossTo) { to = t.crossTo; t.crossTo = null; } // a bomb falling, or a shot on its way
       const dest = to && this.storeys.find((o) => o.level === to);
       if (!dest) { stay.push(t); continue; }
+      if (t instanceof Projectile) { if (dest === this.storey) this.things.push(t); else dest.things.push(t); continue; }
       if (dest === this.storey) { t.hunting = false; t.target = null; }
       // Off the player's storey on its way to them (down one slab and up the next): still after them.
       else if (st === this.storey && t.awake && !t.heard?.by && t.victim(this) === this.player) t.hunting = true;
@@ -998,8 +1003,9 @@ export class World {
       // storey above or below.
       const { thing: v, level, st } = e.crossShot;
       e.crossShot = null;
-      this.sfx('raider_shot', e.x, e.y);
+      this.sfx(atk.type === 'hitscan' ? 'raider_shot' : atk.fire ? 'throw' : 'spit', e.x, e.y);
       const dist = Math.hypot(v.x - e.x, v.y - e.y);
+      if (atk.type === 'projectile') { this.throwAcross(e, atk, v, level, dist); return; }
       if (st) { this.crossHit(e, atk, v, st, dist); return; }
       const p = v;
       for (let i = 0; i < (atk.pellets || 1); i++) {
@@ -1039,6 +1045,7 @@ export class World {
           this.totalEnemies++;
           e.summoned.push(s);
           s.wake(this);
+          s.hunting = e.hunting;
           this.spawnEffect('fx_spawn_dirt', sx, sy, { z: 0.3 });
           break;
         }
@@ -1048,6 +1055,24 @@ export class World {
       this.message('A scream echoes. Everything nearby heard it.', 2);
       for (const t of this.things) if (t instanceof Enemy && Math.hypot(t.x - e.x, t.y - e.y) < atk.range) t.wake(this);
     }
+  }
+
+  /** Something spat or thrown at v on `level`, the storey above or below: it flies there (Projectile.fly). */
+  throwAcross(e, atk, v, level, dist) {
+    const z = this.level.floorZ(e.x, e.y) + 0.6, len = Math.max(0.3, dist);
+    const to = (v instanceof Enemy ? level.floorZ(v.x, v.y) : v.z || 0) + 0.5 + (level === this.level.up ? 1 : -1);
+    this.things.push(new Projectile({
+      fx: atk.fx, x: e.x, y: e.y, dx: (v.x - e.x) / len, dy: (v.y - e.y) / len, speed: atk.speed, aimed: true, z, dz: (to - z) / len,
+      damage: atk.damage, owner: 'enemy', hitFx: atk.hitFx, fire: atk.fire, source: e, faction: e.faction,
+    }, this.assets));
+  }
+
+  /** Rot on this storey, hit by e from the storey above or below, goes for it by the stairs, if any. */
+  climbTo(v, e) {
+    const st = e && this.storeys.find((s) => (s === this.storey ? this.things : s.things).includes(e));
+    if (!st || st === this.storey || !v.alive || v.faction !== 'rot') return;
+    const stairs = this.stairsToward(this.level, st.level, e);
+    if (stairs) v.heard = { ...stairs, near: 0.1, by: e, until: this.time + 12, flow: this.flowTo(stairs.x, stairs.y) };
   }
 
   /**

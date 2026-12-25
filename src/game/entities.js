@@ -227,6 +227,21 @@ export class Enemy extends Thing {
     // chase
     this.targetTimer -= dt;
     if (this.targetTimer <= 0) { this.targetTimer = 0.5; this.pickTarget(world); }
+    // Summoners grow new enemies from their body every few seconds, up to a limit alive at once
+    // (also for a player on a joined storey).
+    const sm = this.def.summon;
+    if (sm && (!player.dead || this.hunting)) {
+      this.summonT -= dt;
+      this.summoned = this.summoned.filter((t) => t.alive);
+      if (this.summonT <= 0 && this.summoned.length < sm.max) {
+        this.summonT = sm.every;
+        this.mode = 'attack';
+        this.current = { type: 'summon', ...sm };
+        this.attackDone = false;
+        this.play(sm.state, 8, false);
+        return;
+      }
+    }
     const foe = this.victim(world);
     if (foe === player && player.dead) {
       // Hunting the player on another storey (ADR 0024): make for the stairs up or down to them.
@@ -243,20 +258,6 @@ export class Enemy extends Thing {
     const fx = foe.x - this.x, fy = foe.y - this.y, fdist = Math.hypot(fx, fy);
     const sees = lineOfSight(level, this.x, this.y, foe.x, foe.y);
     if (!sees && foe !== player) { this.target = null; this.targetTimer = 0; }
-    // Summoners grow new enemies from their body every few seconds, up to a limit alive at once.
-    const sm = this.def.summon;
-    if (sm) {
-      this.summonT -= dt;
-      this.summoned = this.summoned.filter((t) => t.alive);
-      if (this.summonT <= 0 && this.summoned.length < sm.max) {
-        this.summonT = sm.every;
-        this.mode = 'attack';
-        this.current = { type: 'summon', ...sm };
-        this.attackDone = false;
-        this.play(sm.state, 8, false);
-        return;
-      }
-    }
     for (const atk of [this.def.attack, this.def.alt].filter(Boolean)) {
       if (this.cooldown <= 0 && fdist <= atk.range && sees) {
         this.mode = 'attack';
@@ -592,12 +593,14 @@ export class Projectile extends Thing {
     if (this.friction) this.speed = Math.max(0, this.speed - this.friction * dt);
     const nx = this.x + this.dx * this.speed * dt;
     const ny = this.y + this.dy * this.speed * dt;
+    if (this.aimed) { this.fly(world, nx, ny, dt); return; }
     if (this.fuse != null) {
       // Thrown bombs bounce off walls and go off when the fuse runs out.
       if (this.blocked(world, nx, this.y)) this.dx = -this.dx * 0.5;
       else this.x = nx;
       if (this.blocked(world, this.x, ny)) this.dy = -this.dy * 0.5;
       else this.y = ny;
+      this.drop(dt, world);
       if (this.age >= this.fuse) this.impact(world);
       return;
     }
@@ -631,6 +634,43 @@ export class Projectile extends Thing {
     if (this.age > 6) this.removed = true;
   }
 
+  /** A thrown bomb falls to the floor under it, off a ledge or down a shaft to the storey below. */
+  drop(dt, world) {
+    const l = world.level;
+    if (!l.hasHeights) return;
+    const cx = Math.floor(this.x), cy = Math.floor(this.y), fz = l.floorZ(this.x, this.y);
+    if (this.baseZ === undefined || fz > this.baseZ) this.baseZ = fz;
+    if (fz >= this.baseZ) { this.fallV = 0; return; }
+    this.fallV = (this.fallV || 0) + 9 * dt;
+    this.baseZ = Math.max(fz, this.baseZ - this.fallV * dt);
+    if (this.baseZ < -0.5 && l.down && l.downShaft?.[cy * l.w + cx]) { this.baseZ += 1; this.crossTo = l.down; }
+  }
+
+  /**
+   * An enemy's shot at someone on the storey above or below (`aimed`: `z` is its height on the
+   * storey it is on, `dz` its rise per unit): through a shaft it passes to that storey
+   * (World.crossThings), and anywhere else a floor, ceiling or wall stops it.
+   */
+  fly(world, nx, ny, dt) {
+    const l = world.level, cx = Math.floor(nx), cy = Math.floor(ny), z = this.z + this.dz * this.speed * dt;
+    if (this.age > 6 || !l.inside(cx, cy) || l.blocks(cx, cy)) { this.impact(world); return; }
+    const c = cy * l.w + cx;
+    this.x = nx; this.y = ny; this.z = z;
+    if (z >= 1 && l.upShaft?.[c]) { this.z -= 1; this.crossTo = l.up; return; }
+    if (z < 0 && l.downShaft?.[c]) { this.z += 1; this.crossTo = l.down; return; }
+    if (z <= l.floorZ(nx, ny) || (z >= 1 && l.ceilings[c])) { this.impact(world); return; }
+    const near = (t, tz, r) => Math.hypot(t.x - nx, t.y - ny) < r && Math.abs(tz + 0.5 - z) < 0.55;
+    const p = world.player;
+    if (!p.dead && near(p, p.z || 0, 0.4)) { p.damage(rollDamage(this.damage), world, this.source); this.impact(world); return; }
+    for (const t of world.things) {
+      if (!(t instanceof Enemy) || !t.alive || t === this.source || !hostile(this.faction, t.faction) || !near(t, l.floorZ(t.x, t.y), t.radius + 0.1)) continue;
+      t.damage(rollDamage(this.damage), world, { source: null });
+      world.climbTo(t, this.source);
+      this.impact(world);
+      return;
+    }
+  }
+
   impact(world) {
     if (this.removed) return;
     this.removed = true;
@@ -638,14 +678,16 @@ export class Projectile extends Thing {
     if (this.hitFx) {
       world.sfx(this.fire ? 'fire' : 'acid', this.x, this.y);
       const hurt = this.fire ? { damage: 6, radius: 0.9, every: 0.4 } : null;
-      world.spawnEffect(this.hitFx, this.x, this.y, this.fire ? { loopFor: this.fire, hurt, fullbright: true } : {});
+      world.spawnEffect(this.hitFx, this.x, this.y, this.fire ? { loopFor: this.fire, hurt, fullbright: true } : this.aimed ? { z: this.z - world.level.floorZ(this.x, this.y) } : {});
     }
   }
 
   sprite(world) {
     const t = this.anim.tex(world.assets);
     // It flies level from the floor it was fired from (heights): the floor under it may be lower.
-    const l = world.level, fz = l.hasHeights ? l.floorZ(this.x, this.y) : 0, base = this.baseZ ?? fz;
+    const l = world.level, fz = l.hasHeights ? l.floorZ(this.x, this.y) : 0;
+    if (this.aimed) return { x: this.x, y: this.y, z: this.z - fz - (t.h / 64) / 2, tex: t, fullbright: true };
+    const base = this.baseZ ?? fz;
     return { x: this.x, y: this.y, z: Math.max(0, 0.4 - (t.h / 64) / 2) + base - fz, tex: t, fullbright: true };
   }
 }

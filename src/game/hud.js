@@ -42,7 +42,9 @@ export class Hud {
     world.messages.slice(-4).forEach((m, i) => this.text(buf, m.text, 4, 4 + i * 8, P('n7')));
 
     // Boss health, bottom centre of the view, while a boss is awake
-    const boss = world.things.find((t) => t.def?.boss && t.awake && t.alive && t.def.name);
+    const isBoss = (t) => t.def?.boss && t.awake && t.alive && t.def.name;
+    // Or on the storey above or below, still in the fight.
+    const boss = world.things.find(isBoss) || world.neighbours?.().flatMap((st) => st.things).find(isBoss);
     if (boss && !this.showMap) this.bossBar(buf, boss, world.time);
 
     // Power-up timers, top right

@@ -402,3 +402,65 @@ test('Main Street: up the flight in the yard, over the barricade, and the breach
     assert.equal(w.things.filter((t) => t instanceof Enemy).length, 5, 'all of them find the way up');
   } finally { Math.random = random; }
 });
+
+/** The Bloom with only the enemies that match `keep` near the Hive Heart, the player on a storey. */
+function heartRoom(keep, storey, x, y) {
+  const w = new World(placeholderAssets(), readJson('levels/z7_bloom.json'), { god: true });
+  w.rand = seeded(1);
+  for (const st of w.storeys) st.things = st.things.filter((t) => !(t instanceof Enemy) || (keep.test(t.type) && Math.hypot(t.x - 30, t.y - 13) < 15));
+  w.things = w.storey.things;
+  Object.assign(w.player, { x: 29.5, y: 22.8, z: 0, viewZ: 0 });
+  for (let i = 0; i < 30; i++) w.update(1 / 60, NO_INPUT); // into the chamber: it wakes
+  if (w.storey.id !== storey) w.enterStorey(w.storeys.find((s) => s.id === storey));
+  Object.assign(w.player, { x, y, z: 0, viewZ: 0 });
+  return w;
+}
+const fixed = (fn) => () => { const r = Math.random; Math.random = seeded(1); try { fn(); } finally { Math.random = r; } };
+
+test('the ledge round the Hive Heart is no safe spot: its spores reach it and its crawlers climb', fixed(() => {
+  const w = heartRoom(/bos_hiveheart/, 'ledge', 20, 13);
+  let hits = 0;
+  w.player.damage = () => { hits++; };
+  for (let i = 0; i < 60 * 30; i++) w.update(1 / 60, NO_INPUT);
+  assert.ok(hits > 15, `${hits} hits in 30 s`);
+  assert.ok(w.things.some((t) => t.type === 'enm_crawler'), 'a crawler it grew came up');
+}));
+
+test('spitters on the ledge spit down at the player, and nothing passes through a slab', fixed(() => {
+  const count = (x, y) => {
+    const w = heartRoom(/enm_spitter/, 'main', x, y);
+    let hits = 0;
+    w.player.damage = () => { hits++; };
+    for (let i = 0; i < 60 * 4; i++) w.update(1 / 60, NO_INPUT); // before they take the steps down
+    return hits;
+  };
+  assert.ok(count(24.5, 12.5) > 1, 'in the open');
+  assert.equal(count(18.5, 12), 0, 'under the ledge');
+}));
+
+test('the Hive Heart killed from the ledge still opens the way out', fixed(() => {
+  const w = heartRoom(/bos_/, 'ledge', 20, 13);
+  const main = w.storeys.find((s) => s.id === 'main');
+  const cut = (t) => w.withStorey(main, () => t.damage(t.hp + 1, w));
+  for (const t of main.things.filter((o) => o.type === 'bos_tendril')) cut(t);
+  for (let i = 0; i < 30; i++) w.update(1 / 60, NO_INPUT);
+  const heart = main.things.find((t) => t.type === 'bos_hiveheart');
+  assert.equal(heart.shielded, false);
+  cut(heart);
+  for (let i = 0; i < 180; i++) w.update(1 / 60, NO_INPUT);
+  assert.equal(main.level.blocks(29, 5), false, 'the evac gate');
+}));
+
+test('a pipe bomb thrown off a ledge falls to the storey below and goes off there', fixed(() => {
+  const w = heartRoom(/bos_tendril/, 'ledge', 20, 13);
+  const main = w.storeys.find((s) => s.id === 'main');
+  const near = main.things.find((t) => t.type === 'bos_tendril' && t.x < 27);
+  w.player.angle = 0;
+  w.playerThrow({ fuse: 1.6, damage: [90, 110], radius: 3 });
+  const bomb = w.things.at(-1);
+  for (let i = 0; i < 60; i++) w.update(1 / 60, NO_INPUT);
+  assert.ok(main.things.includes(bomb));
+  assert.equal(bomb.baseZ, main.level.floorZ(bomb.x, bomb.y), 'on the floor');
+  for (let i = 0; i < 60; i++) w.update(1 / 60, NO_INPUT);
+  assert.ok(near.hp < near.def.hp);
+}));
