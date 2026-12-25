@@ -748,6 +748,7 @@ export class World {
       const e = new Enemy({ type, x: sx, y: sy }, this.assets);
       this.things.push(e);
       this.totalEnemies++;
+      e.hunting = true; // sent for the player, on whichever joined storey they are
       e.wake(this);
       this.spawnEffect('fx_spawn_dirt', sx, sy, { z: 0.3 });
     }

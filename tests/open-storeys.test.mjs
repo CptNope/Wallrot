@@ -322,3 +322,27 @@ test('the horde gets out of the container instead of jamming in its door', () =>
   const stuck = w.things.filter((t) => t instanceof Enemy && t.alive && t.x > 64 && t.y > 40);
   assert.equal(stuck.length, 0, `${stuck.length} still in the container`);
 });
+
+test("crossing the Underline's footbridge brings a pack up the tracks, up the stairs and to the player", () => {
+  const random = Math.random;
+  Math.random = seeded(1);
+  try {
+    const w = new World(placeholderAssets(), readJson('levels/z4_underline.json'), { god: true });
+    w.rand = seeded(1);
+    for (const st of w.storeys) st.things = st.things.filter((t) => !(t instanceof Enemy));
+    w.things = w.storey.things;
+    const p = w.player, mezz = w.storeys.find((s) => s.id === 'mezzanine');
+    const walk = (deg, there) => { p.angle = (deg * Math.PI) / 180; for (let i = 0; i < 400 && !there(); i++) w.update(1 / 60, { ...NO_INPUT, forward: 1 }); };
+    Object.assign(p, { x: 12.5, y: 16.4, z: 0, viewZ: 0 });
+    walk(0, () => p.x > 28);
+    assert.equal(w.storey, mezz, `up the steps and along the deck (x = ${p.x.toFixed(1)})`);
+    walk(90, () => p.y > 19.4);
+    const below = () => w.storeys[0].things.filter((t) => t instanceof Enemy);
+    for (let i = 0; i < 60 * 5; i++) w.update(1 / 60, NO_INPUT);
+    assert.equal(below().length, 6, 'the pack is on the tracks');
+    for (let i = 0; i < 60 * 40; i++) w.update(1 / 60, NO_INPUT);
+    assert.equal(below().length, 0, 'and none stay there');
+    const near = w.things.filter((t) => t instanceof Enemy && Math.hypot(t.x - p.x, t.y - p.y) < 3);
+    assert.ok(near.length >= 3, `${near.length} of them have reached the player`);
+  } finally { Math.random = random; }
+});
