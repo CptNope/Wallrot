@@ -23,6 +23,8 @@ The game had no sound at all. It needs about 80 effects (eight weapons, reloads,
 - Rendering a zone's music takes a few hundred milliseconds, off the main thread. Effects render on first use, and the common ones are rendered when sound starts.
 - Browsers only allow sound after a click or key press; sound starts on the first one.
 
+**Update, 2026-12-25:** nearly everything now has a recording, and a review found what that had broken. The title music, and sometimes the first zone's, was asked for before the list of recordings had loaded, so the synthesized loop played instead. Recorded music ignored fights. Names like "roar" in level scripts skipped the recordings. Recordings came at any loudness (a rifle shot 5 dB over a shotgun's, doors over both pistol and shotgun) and some started late (the reload by almost a second). All 22 MB loaded and unpacked at once, 255 MB in memory; it is now about 57 MB. The fixes are described in [ENGINE.md](../ENGINE.md#audio).
+
 ## Alternatives considered
 
 - **Recorded or AI-generated audio files now:** needs a source, licensing checks and a download for every effect before the game makes any sound.

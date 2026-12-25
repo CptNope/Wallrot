@@ -204,6 +204,7 @@ class Game {
       json = await fetchJson(entry.file);
       unlocks.reach(this.levels.indexOf(entry));
     }
+    this.audio.expectMusic(json.zone);
     if (id !== '@scavenge') this.run = null; // playing anything else gives up a Scavenge run
     const difficulty = this.run ? this.run.difficulty : this.settings.difficulty;
     // A save made on Hard holds enemies that are only there on Hard, whatever the setting is now.

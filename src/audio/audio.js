@@ -6,9 +6,15 @@
 // See docs/ENGINE.md#audio and ADR 0014.
 
 import { HEAR } from '../config.js';
+import { average, gainTo, joinLoop, leadIn, loudest, targetLevel } from './mix.js';
 import { RATE, renderMusic, renderSound, SOUND_ALIASES, SOUNDS, soundVariants } from './synth.js';
 
 const MAX_VOICES = 28;
+const MUSIC_LEVEL = -17; // dB, every recorded track
+/** Recorded music is one mix, so a fight opens it up instead of adding drums: calm, it's this quiet and muffled. */
+const CALM = { gain: 0.75, hz: 1400 }, FIGHT = { gain: 1, hz: 18000 };
+
+const channelsOf = (b) => Array.from({ length: b.numberOfChannels }, (_, i) => b.getChannelData(i));
 
 export class AudioSystem {
   constructor({ root = './' } = {}) {
@@ -16,13 +22,15 @@ export class AudioSystem {
     this.ctx = null;
     this.vol = { master: 0.8, sfx: 0.9, music: 0.6 };
     this.buffers = new Map(); // id -> [AudioBuffer]
-    this.overrides = new Map(); // id -> AudioBuffer from a recording
+    this.gains = new Map(); // id -> its gain in the mix
+    this.overrides = new Map(); // id -> { buffer, gain, offset } from a recording
     this.music = { zone: null, nodes: null, cache: new Map() };
     this.listener = { x: 0, y: 0, angle: 0 };
     this.last = new Map(); // id -> ctx time, to stop the same sound stacking in one instant
     this.voices = []; // end times of the sounds playing now
     this.clock = null; // in a capture: the capture's time, which drives an offline context (startOffline)
-    this.overrideList = null;
+    this.overrideList = {}; // id -> file, once sounds.json is read
+    this.listed = null; // resolves when it is
     this.worker = null;
     this.jobs = new Map();
   }
@@ -72,7 +80,12 @@ export class AudioSystem {
     this.sfxBus.connect(this.master);
     this.musicBus.connect(this.duckGain).connect(this.master);
     this.reverbIn.connect(this.reverb).connect(this.master);
-    this.master.connect(c.destination);
+    // Several loud things at once would clip: catch the peaks, and leave everything else alone.
+    const limit = c.createDynamicsCompressor();
+    limit.threshold.value = -6; limit.knee.value = 6; limit.ratio.value = 12; limit.attack.value = 0.002; limit.release.value = 0.12;
+    const back = c.createGain(); // the browser's compressor makes everything louder by itself: undo that
+    back.gain.value = 0.85;
+    this.master.connect(limit).connect(back).connect(c.destination);
     this.applyVolumes();
     this.loadOverrides();
   }
@@ -104,32 +117,47 @@ export class AudioSystem {
     this.listener = { x, y, angle };
   }
 
-  async loadOverrides() {
+  /** Read the list of recordings and load the effects. Music is big, so each track waits until it's wanted (stems). */
+  loadOverrides() {
+    this.listed = fetch(`${this.root}assets/audio/sounds.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({})) // none: synthesized sounds only
+      .then((list) => { this.overrideList = list; });
+    this.listed.then(() => Object.keys(this.overrideList).filter((id) => !id.startsWith('music_')).forEach(async (id) => {
+      const buffer = await this.fetchSound(id);
+      if (!buffer) return;
+      const ch = channelsOf(buffer);
+      this.overrides.set(id, { buffer, gain: gainTo(loudest(ch, buffer.sampleRate), targetLevel(id)), offset: leadIn(ch, buffer.sampleRate) });
+    }));
+  }
+
+  /** The recording listed for an id, decoded, or null (then the synthesized one plays). */
+  async fetchSound(id) {
+    const file = this.overrideList[id];
+    if (!file) return null;
     try {
-      const res = await fetch(`${this.root}assets/audio/sounds.json`);
-      if (!res.ok) return;
-      const list = await res.json();
-      this.overrideList = list;
-      await Promise.all(Object.entries(list).map(async ([id, file]) => {
-        try {
-          const data = await (await fetch(this.root + 'assets/' + file.replace(/^assets\//, ''))).arrayBuffer();
-          this.overrides.set(id, await this.ctx.decodeAudioData(data));
-        } catch (err) {
-          console.warn(`Couldn't load sound "${id}" from ${file}; using the synthesized one.`, err);
-        }
-      }));
-    } catch { /* no overrides: synthesized sounds only */ }
+      const res = await fetch(this.root + 'assets/' + file.replace(/^assets\//, ''));
+      if (!res.ok) throw new Error(`${res.status}`);
+      return await this.ctx.decodeAudioData(await res.arrayBuffer());
+    } catch (err) {
+      console.warn(`Couldn't load sound "${id}" from ${file}; using the synthesized one.`, err);
+      return null;
+    }
   }
 
   /** The sound to play for an id, falling back from a missing enemy voice to the zombie's. */
   resolve(id) {
-    if (this.overrides.has(id) || SOUNDS[SOUND_ALIASES[id] || id]) return id;
+    id = SOUND_ALIASES[id] || id; // 'roar' in a level is the boss's own, recording and all
+    if (this.overrides.has(id) || SOUNDS[id]) return id;
     const kind = id.match(/_(wake|pain|die|attack)$/)?.[1];
     return kind ? `zombie_${kind}` : null;
   }
 
+  /** A synthesized sound at the level its recording would have, so either can stand in for the other. */
+  synthGain(id, buffer) {
+    if (!this.gains.has(id)) this.gains.set(id, gainTo(loudest([buffer.getChannelData(0)], RATE), targetLevel(id)));
+    return this.gains.get(id);
+  }
+
   buffer(id) {
-    if (this.overrides.has(id)) return this.overrides.get(id);
     let list = this.buffers.get(id);
     if (!list) {
       list = [];
@@ -184,10 +212,11 @@ export class AudioSystem {
     }
     if (gain < 0.01) return;
     const src = c.createBufferSource();
-    src.buffer = this.buffer(rid);
+    const rec = this.overrides.get(rid);
+    src.buffer = rec ? rec.buffer : this.buffer(rid);
     src.playbackRate.value = rate * (0.96 + Math.random() * 0.08);
     const g = c.createGain();
-    g.gain.value = gain;
+    g.gain.value = gain * (rec?.gain ?? this.synthGain(rid, src.buffer));
     const p = c.createStereoPanner ? c.createStereoPanner() : null;
     if (p) p.pan.value = pan;
     src.connect(g);
@@ -195,9 +224,9 @@ export class AudioSystem {
     const send = c.createGain();
     send.gain.value = wet;
     g.connect(send).connect(this.reverbIn);
-    this.voices.push(now + src.buffer.duration / src.playbackRate.value);
+    this.voices.push(now + (src.buffer.duration - (rec?.offset || 0)) / src.playbackRate.value);
     src.onended = () => { src.disconnect(); g.disconnect(); send.disconnect(); };
-    src.start(now);
+    src.start(now, rec?.offset || 0);
   }
 
   // ---------------------------------------------------------------- music
@@ -211,7 +240,8 @@ export class AudioSystem {
     const c = this.ctx;
     const start = this.now() + 0.05;
     const nodes = {};
-    for (const [name, buf] of Object.entries(stems)) {
+    for (const name of ['ambient', 'combat']) {
+      const buf = stems[name];
       if (!buf) continue;
       const src = c.createBufferSource();
       src.buffer = buf;
@@ -219,11 +249,24 @@ export class AudioSystem {
       const g = c.createGain();
       g.gain.value = 0;
       g.gain.setTargetAtTime(name === 'combat' ? 0 : 1, start, 1.2);
-      src.connect(g).connect(this.musicBus);
-      src.start(start);
+      if (stems.loop) {
+        // A recording: its own level, then the filter and gain a fight opens up (setThreat).
+        Object.assign(src, { loopStart: stems.loop.from, loopEnd: stems.loop.to });
+        const level = c.createGain(), mood = c.createGain(), filter = c.createBiquadFilter();
+        level.gain.value = stems.gain;
+        filter.type = 'lowpass'; filter.Q.value = 0.5;
+        // The title has no fights to wait for, so it plays in full.
+        const at = zone === 'title' ? FIGHT : CALM;
+        filter.frequency.value = at.hz; mood.gain.value = at.gain;
+        src.connect(level).connect(filter).connect(mood).connect(g);
+        if (zone !== 'title') nodes.mood = { gain: mood.gain, hz: filter.frequency };
+      } else src.connect(g);
+      g.connect(this.musicBus);
+      src.start(start, stems.loop?.begin || 0);
       nodes[name] = { src, g };
     }
     this.music.nodes = nodes;
+    this.threat = 0;
   }
 
   stopMusic() {
@@ -236,24 +279,47 @@ export class AudioSystem {
     this.music.nodes = null;
     if (!old || !this.ctx) return;
     const t = this.now();
-    for (const { src, g } of Object.values(old)) {
+    for (const { src, g } of [old.ambient, old.combat].filter(Boolean)) {
       g.gain.setTargetAtTime(0, t, fade / 4);
       src.stop(t + fade + 0.1);
     }
   }
 
-  /** 0 = calm (ambient only) .. 1 = fighting (drums and guitar at full). */
+  /** 0 = calm .. 1 = fighting. Synthesized music brings in drums and guitar; a recording gets louder and clearer. */
   setThreat(level) {
-    const n = this.music.nodes?.combat;
-    if (n) n.g.gain.setTargetAtTime(Math.max(0, Math.min(1, level)), this.now(), level > (this.threat || 0) ? 0.4 : 2.5);
-    this.threat = level;
+    const { combat, mood } = this.music.nodes || {};
+    const v = Math.max(0, Math.min(1, level)), t = this.ctx ? this.now() : 0;
+    const quick = v > (this.threat || 0) ? 0.4 : 2.5; // in with the first growl, out slowly
+    if (combat) combat.g.gain.setTargetAtTime(v, t, quick);
+    if (mood) {
+      mood.gain.setTargetAtTime(CALM.gain + (FIGHT.gain - CALM.gain) * v, t, quick);
+      mood.hz.setTargetAtTime(CALM.hz * (FIGHT.hz / CALM.hz) ** v, t, quick);
+    }
+    this.threat = v;
   }
 
+  /** Start fetching a zone's music while its level loads, so it isn't silent at first. */
+  expectMusic(zone) {
+    if (this.ctx) this.stems(zone);
+  }
+
+  /** A zone's music: its recording, loaded the first time it's wanted, or the synthesized layers. */
   async stems(zone) {
-    const key = `music_${zone}`;
-    if (this.overrides.has(key)) return { ambient: this.overrides.get(key), combat: null };
-    if (!this.music.cache.has(zone)) this.music.cache.set(zone, this.render(zone));
-    return this.music.cache.get(zone);
+    const { cache } = this.music;
+    if (!cache.has(zone)) {
+      // Unpacked, a track is about 30 MB: keep this one and the last, for going back to it.
+      for (const old of [...cache.keys()].slice(0, -1)) cache.delete(old);
+      cache.set(zone, this.recorded(zone).then((r) => r || this.render(zone)));
+    }
+    return cache.get(zone);
+  }
+
+  async recorded(zone) {
+    await this.listed;
+    const buffer = await this.fetchSound(`music_${zone}`);
+    if (!buffer) return null;
+    const ch = channelsOf(buffer), rate = buffer.sampleRate;
+    return { ambient: buffer, combat: null, gain: gainTo(average(ch, rate), MUSIC_LEVEL), loop: joinLoop(ch, rate) };
   }
 
   async render(zone) {

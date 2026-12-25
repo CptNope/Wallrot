@@ -56,7 +56,7 @@ test('audio on a capture clock: scheduled by the clock, and voices free up by ti
     createGain: node, createStereoPanner: node, createBuffer: () => ({ copyToChannel() {}, duration: 0.5 }) };
   a.sfxBus = a.reverbIn = node();
   a.clock = 2.5;
-  a.buffer = () => ({ duration: 0.5 });
+  a.buffer = () => ({ duration: 0.5, getChannelData: () => new Float32Array(100).fill(0.5) });
   assert.ok(a.ready, 'an offline capture is ready without a running context');
   a.play('pistol');
   assert.deepEqual(started, [2.5], 'starts at the capture clock, not the context time');

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { AudioSystem } from '../src/audio/audio.js';
 import { MUSIC, RATE, renderMusic, renderSound, SOUND_ALIASES, SOUNDS, soundVariants } from '../src/audio/synth.js';
 import { TICK } from '../src/config.js';
 import { ENEMIES, voiceOf, WEAPONS } from '../src/game/defs.js';
@@ -79,4 +80,27 @@ test('gameplay emits sound events: firing, doors, pickups, enemies', () => {
   for (let i = 0; i < 30; i++) tick();
   assert.ok(heard.includes('zombie_wake'), 'gunfire wakes the zombie, which growls');
   assert.ok(heard.includes('flesh_hit'));
+});
+
+test('a level\'s "roar" is the boss recording when there is one', () => {
+  const a = new AudioSystem();
+  assert.equal(a.resolve('roar'), 'boss_wake');
+  assert.equal(a.resolve('siren'), 'alarm');
+  assert.equal(a.resolve('hazmat_wake'), 'zombie_wake', 'no voice of its own');
+  assert.equal(a.resolve('nonsense'), null);
+});
+
+test('a fight opens up recorded music, and it settles again after', () => {
+  const a = new AudioSystem(), set = {};
+  const param = (name) => ({ setTargetAtTime: (v, t, slow) => { set[name] = { v, slow }; } });
+  a.ctx = { currentTime: 0 };
+  a.music.nodes = { ambient: {}, mood: { gain: param('gain'), hz: param('hz') } };
+  a.setThreat(0);
+  const calm = { ...set };
+  a.setThreat(1);
+  assert.ok(set.gain.v > calm.gain.v && set.hz.v > calm.hz.v * 5, 'louder and clearer');
+  const { slow } = set.hz;
+  a.setThreat(0);
+  assert.equal(set.hz.v, calm.hz.v);
+  assert.ok(set.hz.slow > slow, 'in quickly, out slowly');
 });
