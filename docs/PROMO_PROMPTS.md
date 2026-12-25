@@ -960,7 +960,7 @@ Note: 1 slide at 1080 × 1920. Letter the copy in the brand fonts inside the saf
 
 ### `reel_trailer`
 
-**capture** · Trailer (28 s) · 1080×1920
+**capture** · Trailer (30 s) · 1080×1920
 
 Output: `promo/video/reel_trailer.mp4`
 
@@ -970,18 +970,19 @@ Note: Cut from real gameplay by `npm run capture` then `npm run promo:video`. H.
 | --- | --- | --- |
 | 0.0–3.4 s | Main Street: shamblers coming down the street at dusk (clip c_street) | ELEVEN YEARS AFTER THE ROT |
 | 3.4–5.8 s | The shotgun on Main Street (clip c_shotgun) |  |
-| 5.8–7.8 s | The Overpass: the dead and a Rot Hound (clip c_overpass) | SEVEN ZONES |
-| 7.8–9.6 s | St. Agnes: a Riot Brute (clip c_ward) | SEVEN ZONES |
-| 9.6–11.1 s | The Underline: the flamethrower (clip c_flamer) | SEVEN ZONES |
-| 11.1–14.5 s | The Abomination (clip c_abomination) | THREE BOSSES |
-| 14.5–17.5 s | A Scavenge floor (clip c_scavenge) | ENDLESS RUNS |
-| 17.5–19.7 s | Screenshot s12_extract, slowly pushed in | EXTRACT OR GO DEEPER? |
-| 19.7–24.1 s | The Warden: floodlights on, then the fight (clip c_warden) | HE NEVER LEFT HIS POST |
-| 24.1–27.6 s | End card: the logo on Night | PLAY FREE IN YOUR BROWSER |
+| 5.8–8.2 s | Main Street: holding the rooftops over the yard (clip c_rooftops) | TAKE THE HIGH GROUND |
+| 8.2–10.2 s | The Overpass: the dead and a Rot Hound (clip c_overpass) | SEVEN ZONES |
+| 10.2–12.0 s | St. Agnes: a Riot Brute (clip c_ward) | SEVEN ZONES |
+| 12.0–13.5 s | The Underline: the flamethrower (clip c_flamer) | SEVEN ZONES |
+| 13.5–16.9 s | The Abomination (clip c_abomination) | THREE BOSSES |
+| 16.9–19.9 s | A Scavenge floor (clip c_scavenge) | ENDLESS RUNS |
+| 19.9–22.1 s | Screenshot s12_extract, slowly pushed in | EXTRACT OR GO DEEPER? |
+| 22.1–26.5 s | The Warden: floodlights on, then the fight (clip c_warden) | HE NEVER LEFT HIS POST |
+| 26.5–30.0 s | End card: the logo on Night | PLAY FREE IN YOUR BROWSER |
 
 ### `trailer_16x9`
 
-**capture** · Trailer, 16:9 (28 s) · 1920×1080
+**capture** · Trailer, 16:9 (30 s) · 1920×1080
 
 Output: `promo/video/trailer_16x9.mp4`
 

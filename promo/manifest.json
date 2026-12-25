@@ -2197,7 +2197,7 @@
     1080,
     1920
    ],
-   "title": "Trailer (28 s)",
+   "title": "Trailer (30 s)",
    "file": "promo/video/reel_trailer.mp4",
    "shots": [
     [
@@ -2211,42 +2211,47 @@
      ""
     ],
     [
-     "5.8–7.8 s",
+     "5.8–8.2 s",
+     "Main Street: holding the rooftops over the yard (clip c_rooftops)",
+     "TAKE THE HIGH GROUND"
+    ],
+    [
+     "8.2–10.2 s",
      "The Overpass: the dead and a Rot Hound (clip c_overpass)",
      "SEVEN ZONES"
     ],
     [
-     "7.8–9.6 s",
+     "10.2–12.0 s",
      "St. Agnes: a Riot Brute (clip c_ward)",
      "SEVEN ZONES"
     ],
     [
-     "9.6–11.1 s",
+     "12.0–13.5 s",
      "The Underline: the flamethrower (clip c_flamer)",
      "SEVEN ZONES"
     ],
     [
-     "11.1–14.5 s",
+     "13.5–16.9 s",
      "The Abomination (clip c_abomination)",
      "THREE BOSSES"
     ],
     [
-     "14.5–17.5 s",
+     "16.9–19.9 s",
      "A Scavenge floor (clip c_scavenge)",
      "ENDLESS RUNS"
     ],
     [
-     "17.5–19.7 s",
+     "19.9–22.1 s",
      "Screenshot s12_extract, slowly pushed in",
      "EXTRACT OR GO DEEPER?"
     ],
     [
-     "19.7–24.1 s",
+     "22.1–26.5 s",
      "The Warden: floodlights on, then the fight (clip c_warden)",
      "HE NEVER LEFT HIS POST"
     ],
     [
-     "24.1–27.6 s",
+     "26.5–30.0 s",
      "End card: the logo on Night",
      "PLAY FREE IN YOUR BROWSER"
     ]
@@ -2262,7 +2267,7 @@
     1920,
     1080
    ],
-   "title": "Trailer, 16:9 (28 s)",
+   "title": "Trailer, 16:9 (30 s)",
    "file": "promo/video/trailer_16x9.mp4",
    "note": "The same cut at 1920 × 1080, for YouTube and the press page (press/index.html)."
   },
