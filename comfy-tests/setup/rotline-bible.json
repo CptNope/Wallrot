@@ -1,0 +1,17 @@
+{
+ "game": "Rotline",
+ "generate_at": [
+  1024,
+  1024
+ ],
+ "seeds": [
+  1000,
+  99999
+ ],
+ "batch": 4,
+ "workflow": "moss-sprite_api.json",
+ "lora": {
+  "file": ""
+ },
+ "notes": "Rules live in Rotline docs/ART_BIBLE.md; prompts come from assets/manifest.json"
+}
