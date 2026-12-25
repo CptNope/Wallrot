@@ -476,12 +476,14 @@ export class World {
       { reach: 1.4, height: 0.3 + this.rand() * 0.35, size: 0.4 + this.rand() * 0.3, dynamic: 'blood' });
   }
 
-  static assetIds(levelJson) {
-    const ids = [...new Set(storeysOf(levelJson).flatMap(({ json }) => new Level(json).assetIds()))];
+  /** Everything a level needs loaded. With a `difficulty`, not what only appears on another one. */
+  static assetIds(levelJson, difficulty = 'hard') {
+    const storeys = storeysOf(levelJson).map(({ json }) => ({ ...json, things: (json.things || []).filter((t) => present(t, difficulty)) }));
+    const ids = [...new Set(storeys.flatMap((json) => new Level(json).assetIds()))];
     // A prop with views (`<id>_views`, see Prop.view) needs them too; ids that don't exist are skipped by the loader.
     // So does whatever a breakable prop can leave behind.
     const drops = ids.flatMap((id) => PROPS[id]?.drops || []);
-    const named = storeysOf(levelJson).flatMap(({ json }) => (json.things || []).map((t) => t.drops).filter((d) => typeof d === 'string'));
+    const named = storeys.flatMap((json) => json.things.map((t) => t.drops).filter((d) => typeof d === 'string'));
     return [...new Set([...ids, ...ids.map((id) => `${id}_views`), ...ids.map((id) => `${id}_angles`), ...drops, ...named, ...ALWAYS_LOAD])];
   }
 

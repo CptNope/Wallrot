@@ -88,3 +88,11 @@ test('Hard-only enemies stand on open floor, clear of walls, props and each othe
     }
   }
 });
+
+test('Normal doesn\'t load art for enemies that are only there on Hard', () => {
+  const json = load('z1_main_street');
+  const ids = (d) => new Set(World.assetIds(json, d));
+  assert.ok(ids('hard').has('enm_spitter') && !ids('normal').has('enm_spitter'));
+  assert.ok(ids('normal').has('enm_runner'), 'Main Street has a runner on every difficulty');
+  assert.deepEqual(ids(), ids('hard'), 'with no difficulty, everything');
+});

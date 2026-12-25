@@ -194,12 +194,13 @@ class Game {
       json = await fetchJson(entry.file);
       unlocks.reach(this.levels.indexOf(entry));
     }
-    await this.assets.load(World.assetIds(json));
     if (id !== '@scavenge') this.run = null; // playing anything else gives up a Scavenge run
+    const difficulty = this.run ? this.run.difficulty : this.settings.difficulty;
+    await this.assets.load(World.assetIds(json, difficulty));
     this.levelId = entry.id;
     this.levelName = entry.name || json.name;
     this.levelKit = kit; // dying restarts the level with the gear you entered it with
-    this.world = new World(this.assets, json, { kit, difficulty: this.run ? this.run.difficulty : this.settings.difficulty });
+    this.world = new World(this.assets, json, { kit, difficulty });
     this.world.runMode = id === '@scavenge'; // dying ends the run instead of restarting the level
     this.applyToWorld();
     this.world.message(this.levelName, 3);
