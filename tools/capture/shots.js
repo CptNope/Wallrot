@@ -177,6 +177,20 @@ export const SHOTS = {
     await d.fight(5, { range: 10 });
   } },
 
+  c_rooftops: { kind: 'clip', seconds: 5, title: 'Main Street: holding the rooftops over the yard', async run(d) {
+    await d.level('z1_main_street', { at: [32, 12.5, 90] }); // into the yard: the barricade goes
+    d.arm('wpn_shotgun', AMMO);
+    d.world.enterStorey(d.world.storeys.find((s) => s.id === 'roofs'));
+    d.place(37.6, 17, 180);
+    await d.settle(0.3);
+    await d.fight(2.5, { range: 10 }); // the two already up here first
+    d.arm('wpn_shotgun', AMMO);
+    d.place(37.6, 16.6, 200, -20); // at the head of the steps
+    d.recording = true;
+    await d.wait(0.8);
+    await d.fight(4.2, { range: 14, across: true });
+  } },
+
   c_overpass: { kind: 'clip', seconds: 3, title: 'The Overpass: the dead and a Rot Hound', async run(d) {
     await d.level('z2_overpass', { at: [7.5, 17.5, 345] });
     d.arm('wpn_shotgun', AMMO);

@@ -6,6 +6,7 @@
 // Loaded by tools/capture.mjs, which receives the frames and the soundtrack.
 
 import { lineOfSight } from '../../src/engine/raycast.js';
+import { EYE, MAX_PITCH, PROJ } from '../../src/config.js';
 
 const FPS = 30;
 
@@ -132,6 +133,26 @@ export class Director {
     return Math.abs(off - step) < 0.04;
   }
 
+  /** Look up or down at an enemy that stands higher or lower. True when lined up. */
+  tiltTo(e, dt = 1 / FPS) {
+    const w = this.world, p = this.player;
+    const st = w.storeys.find((s) => s !== w.storey && s.things.includes(e)) || w.storey;
+    if (st === w.storey && !w.level.hasHeights) return true;
+    const rise = (st.level.z || 0) - (w.level.z || 0) + st.level.floorZ(e.x, e.y) + 0.5 - (p.viewZ || 0) - EYE;
+    const off = (rise / Math.max(0.5, Math.hypot(e.x - p.x, e.y - p.y))) * PROJ - p.pitch;
+    const step = Math.max(-240 * dt, Math.min(240 * dt, off));
+    p.pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, p.pitch + step));
+    return Math.abs(off - step) < 8;
+  }
+
+  /** Enemies on the other joined storeys that the player can see, nearest first. */
+  enemiesAcross(maxDist = 99) {
+    const w = this.world, p = this.player;
+    return w.storeys.filter((s) => s !== w.storey).flatMap((s) => s.things
+      .filter((t) => t.def && t.hp > 0 && t.alive && Math.hypot(t.x - p.x, t.y - p.y) <= maxDist
+        && w.crossSight(s.level, t.x, t.y, 0.6, w.level, p.x, p.y, (p.viewZ || 0) + EYE)));
+  }
+
   /** Every frame from now: what to do. `fn(d)` runs before each frame. */
   async play(seconds, fn = null) {
     const frames = Math.round(seconds * FPS);
@@ -156,12 +177,13 @@ export class Director {
   }
 
   /** Fight: turn to the nearest enemy in range and fire when lined up, until none are left or time runs out. */
-  async fight(seconds, { range = 12, hold = false, strafe = 0 } = {}) {
+  async fight(seconds, { range = 12, hold = false, strafe = 0, across = false } = {}) {
+    const near = (a, b) => Math.hypot(a.x - this.player.x, a.y - this.player.y) - Math.hypot(b.x - this.player.x, b.y - this.player.y);
     await this.play(seconds, (d) => {
-      const e = d.enemies(range)[0];
+      const e = (across ? [...d.enemies(range), ...d.enemiesAcross(range)].sort(near) : d.enemies(range))[0];
       d.move.strafe = strafe;
       if (!e) { d.firing = false; return; }
-      const lined = d.turnTo(e.x, e.y);
+      const level = d.tiltTo(e), lined = d.turnTo(e.x, e.y) && level;
       d.firing = lined || (hold && Math.abs(d.bearing(e.x, e.y).off) < 0.15);
     });
     this.firing = false;

@@ -15,9 +15,10 @@ const URL = 'CPTNOPE.GITHUB.IO/WALLROT';
 const END = (line, seconds = 3) => ({ card: true, seconds, captions: [line], sub: URL });
 
 export const REELS = {
-  reel_trailer: { title: 'Trailer', wide: true, poster: 13.2, segments: [
+  reel_trailer: { title: 'Trailer', wide: true, poster: 15.6, segments: [
     { clip: 'c_street', from: 0.6, seconds: 3.4, captions: ['ELEVEN YEARS|AFTER THE ROT'] },
     { clip: 'c_shotgun', from: 0, seconds: 2.4 },
+    { clip: 'c_rooftops', from: 0, seconds: 2.4, captions: ['TAKE THE|HIGH GROUND'] },
     { clip: 'c_overpass', from: 0.4, seconds: 2, captions: ['SEVEN ZONES'] },
     { clip: 'c_ward', from: 0.3, seconds: 1.8, captions: ['SEVEN ZONES'] },
     { clip: 'c_flamer', from: 0, seconds: 1.5, captions: ['SEVEN ZONES'] },

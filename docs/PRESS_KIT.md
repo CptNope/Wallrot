@@ -159,7 +159,7 @@ Action shots take a burst and keep the frame the script names. To choose again, 
 - **Layout:** captions in the band under the top safe zone, lettered in the game's own 8 × 8 font at ×6. The middle 1080 × 1080 of the game's frame sits pixel for pixel, never rescaled. The logo goes below it.
 - **Sound:** the game's own music and sound, normalised to -14 LUFS.
 - **The cut:** `tools/capture/reels.js`, and PROMO_PROMPTS.md shows it as a table.
-- **The six:** a 28-second trailer (also cut at 16:9 as `trailer_16x9.mp4` for YouTube and the press page), *Extract or go deeper?*, *Classic vs High*, *One shotgun, one street*, *Meet the Warden*, and a motion-comic teaser built from Issue #1's slides over the title music.
+- **The six:** a 30-second trailer (also cut at 16:9 as `trailer_16x9.mp4` for YouTube and the press page), *Extract or go deeper?*, *Classic vs High*, *One shotgun, one street*, *Meet the Warden*, and a motion-comic teaser built from Issue #1's slides over the title music.
 
 **When the art changes, capture again.** St. Agnes and the Bloom still have placeholder walls and props, so the shots frame around them. Once they're finished, `npm run capture && npm run promo:video` refreshes the whole kit, and a shot can then move somewhere better. The raw clips (`promo/video/clips/`) are big and not committed. The finished files are.
 
